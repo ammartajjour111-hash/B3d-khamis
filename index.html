@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>&#x0627;&#x0644;&#x0628;&#x0639;&#x062f; &#x0627;&#x0644;&#x062e;&#x0627;&#x0645;&#x0633;</title>
+<title>البعد الخامس</title>
 <link href="https://fonts.googleapis.com/css?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#0A0E1A;color:#FFF5E6;font-family:'Tajawal',sans-serif;line-height:1.7}
@@ -19,7 +19,7 @@ nav button{background:none;color:#4A9EFF;margin:0;font-size:14px}
 </style>
 </head>
 <body>
-<main id="app">&#x062c;&#x0627;&#x0631;&#x064d; &#x0627;&#x0644;&#x062a;&#x062d;&#x0645;&#x064a;&#x0644;...</main>
+<main id="app">جارٍ التحميل...</main>
 <nav id="nav"></nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -27,11 +27,12 @@ nav button{background:none;color:#4A9EFF;margin:0;font-size:14px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({
-  apiKey: "AIzaSyCLBTevkq7251MbYY9-4FZiy6D1u88DrxM",
-  authDomain: "b3d-khamis.firebaseapp.com",
-  projectId: "b3d-khamis",
-  messagingSenderId: "80026816073",
-  appId: "1:80026816073:android:d3ea3e169715d4eea13998"
+  apiKey: "AIzaSyA8lWEPZvwbwqwZdROnIyyUMeLEUaXkhL0",
+  authDomain: "b3dkhamis.firebaseapp.com",
+  projectId: "b3dkhamis",
+  storageBucket: "b3dkhamis.firebasestorage.app",
+  messagingSenderId: "683089454321",
+  appId: "1:683089454321:web:7a08619c459e2c80cfb550"
 });
 
 const auth = firebase.auth();
@@ -52,7 +53,7 @@ const input = (id, t, type) => `<input id="${id}" placeholder="${t}" type="${typ
 const day = () => new Date().toLocaleDateString('en-CA');
 
 function run(p) {
-  return Promise.resolve(p).catch(e => alert('\u062a\u0639\u0630\u0631 \u0627\u0644\u062a\u0646\u0641\u064a\u0630: ' + (e && e.message ? e.message : e)));
+  return Promise.resolve(p).catch(e => alert('تعذر التنفيذ: ' + (e && e.message ? e.message : e)));
 }
 
 async function read(path) {
@@ -84,20 +85,20 @@ auth.onAuthStateChanged(async u => {
 function login() {
   $('nav').innerHTML = '';
   $('app').innerHTML =
-    '<div class="logo">\ud83d\udd25\u221e</div>' +
-    '<h1>\u0627\u0644\u0628\u0639\u062f \u0627\u0644\u062e\u0627\u0645\u0633</h1>' +
-    '<p style="text-align:center">\u0645\u0646 \u0627\u0644\u0626\u0646\u0648\u064a\u0629 \u0625\u0644\u0649 \u0627\u0644\u0648\u062d\u062f\u0627\u0646\u064a\u0629</p>' +
-    card('\u062d\u0633\u0627\u0628 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645',
-      input('name', '\u0627\u0644\u0627\u0633\u0645 (\u0644\u0644\u062d\u0633\u0627\u0628 \u0627\u0644\u062c\u062f\u064a\u062f)') +
-      input('email', '\u0627\u0644\u0628\u0631\u064a\u062f', 'email') +
-      input('pass', '\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631', 'password') +
-      btn('\u062f\u062e\u0648\u0644', 'signIn()') +
-      btn('\u0625\u0646\u0634\u0627\u0621 \u062d\u0633\u0627\u0628', 'signUp()')
+    '<div class="logo">🔥∞</div>' +
+    '<h1>البعد الخامس</h1>' +
+    '<p style="text-align:center">من الأئتونية إلى الوحدانية</p>' +
+    card('حساب المستخدم',
+      input('name', 'الاسم (للحساب الجديد)') +
+      input('email', 'البريد', 'email') +
+      input('pass', 'كلمة السر', 'password') +
+      btn('دخول', 'signIn()') +
+      btn('إنشاء حساب', 'signUp()')
     ) +
-    card('\u062f\u062e\u0648\u0644 \u0627\u0644\u0645\u0639\u0644\u0645',
-      input('tname', '\u0627\u0633\u0645 \u0627\u0644\u0645\u0639\u0644\u0645') +
-      input('code', '\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631', 'password') +
-      btn('\u062f\u062e\u0648\u0644 \u0627\u0644\u0645\u0639\u0644\u0645', 'teacher()')
+    card('دخول المعلم',
+      input('tname', 'اسم المعلم') +
+      input('code', 'كلمة السر', 'password') +
+      btn('دخول المعلم', 'teacher()')
     );
 }
 
@@ -107,7 +108,7 @@ function signIn() {
 
 function signUp() {
   const name = val('name'), email = val('email'), pass = val('pass');
-  if (!name) return alert('\u0627\u0643\u062a\u0628 \u0627\u0633\u0645\u0643');
+  if (!name) return alert('اكتب اسمك');
   run(auth.createUserWithEmailAndPassword(email, pass).then(async c => {
     await db.doc('users/' + c.user.uid).set({ name, email, status: 'pending' });
     await render();
@@ -120,14 +121,14 @@ function teacher() {
     const adminDoc = await read('admins/' + c.user.uid);
     if (adminDoc.name !== name) {
       await auth.signOut();
-      alert('\u0627\u0633\u0645 \u0627\u0644\u0645\u0639\u0644\u0645 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d');
+      alert('اسم المعلم غير صحيح');
     }
   }));
 }
 
 const open_ = url => {
   if (/^https:\/\//.test(url || '')) location.href = url;
-  else alert('\u0644\u0645 \u064a\u0636\u0641 \u0627\u0644\u0645\u0639\u0644\u0645 \u0627\u0644\u0631\u0627\u0628\u0637 \u0628\u0639\u062f');
+  else alert('لم يضف المعلم الرابط بعد');
 };
 
 async function go(path) {
@@ -136,7 +137,7 @@ async function go(path) {
 
 async function whatsapp(text) {
   const num = String((await read('config/pay')).whatsapp || '').replace(/\D/g, '');
-  if (!num) return alert('\u0644\u0645 \u064a\u0636\u0641 \u0627\u0644\u0645\u0639\u0644\u0645 \u0631\u0642\u0645 \u0648\u0627\u062a\u0633\u0627\u0628 \u0628\u0639\u062f');
+  if (!num) return alert('لم يضف المعلم رقم واتساب بعد');
   location.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
 }
 
@@ -150,12 +151,12 @@ async function render() {
   me = await read('users/' + uid);
   canApprove = !!(await read('mods/' + uid)).approve;
   const tabs = {
-    home: '\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629',
-    library: '\u0627\u0644\u0645\u0643\u062a\u0628\u0629',
-    groups: '\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0627\u062a'
+    home: 'الرئيسية',
+    library: 'المكتبة',
+    groups: 'المجموعات'
   };
   if (isTeacher || canApprove) {
-    tabs.admin = isTeacher ? '\ud83d\udc51 \u0627\u0644\u0644\u0648\u062d\u0629' : '\u2b50 \u0627\u0644\u0625\u0634\u0631\u0627\u0641';
+    tabs.admin = isTeacher ? '👑 اللوحة' : '⭐ الإشراف';
   }
   $('nav').innerHTML = Object.entries(tabs).map(([k, t]) => btn(t, `show('${k}')`)).join('');
   const views = { home, library, groups, admin };
@@ -166,31 +167,31 @@ async function home() {
   const posts = await rows('bayader');
   const chosen = await read('config/hudhud');
   const n = Math.floor(Date.parse(day()) / 86400000);
-  let msg = posts.length ? (posts[n % posts.length].data().text || '') : '\u0644\u0627 \u062a\u0648\u062c\u062f \u0631\u0633\u0627\u0644\u0629 \u0628\u0639\u062f';
+  let msg = posts.length ? (posts[n % posts.length].data().text || '') : 'لا توجد رسالة بعد';
   if (chosen.date === day() && chosen.text) msg = chosen.text;
 
   const q = [
-    ['\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 \u0627\u0644\u0646\u0627\u064a \u0643\u064a\u0641 \u064a\u062d\u0643\u064a\u060c \u0648\u0645\u0646 \u0623\u0644\u0645 \u0627\u0644\u0641\u0631\u0627\u0642 \u064a\u0634\u0643\u0648.', 1],
-    ['\u0643\u0644 \u0645\u0646 \u0627\u0628\u062a\u0639\u062f \u0639\u0646 \u0623\u0635\u0644\u0647\u060c \u064a\u0637\u0644\u0628 \u0645\u0646 \u062c\u062f\u064a\u062f \u0632\u0645\u0627\u0646 \u0648\u0635\u0627\u0644\u0647.', 4],
-    ['\u0645\u0646 \u0644\u0627 \u064a\u0631\u0639\u0627\u0647 \u0627\u0644\u0639\u0634\u0642 \u064a\u0628\u0642\u0649 \u0643\u0637\u0627\u0626\u0631 \u0628\u0644\u0627 \u062c\u0646\u0627\u062d.', 31]
+    ['استمع إلى الناي كيف يحكي، ومن ألم الفراق يشكو.', 1],
+    ['كل من ابتعد عن أصله، يطلب من جديد زمان وصاله.', 4],
+    ['من لا يرعاه العشق يبقى كطائر بلا جناح.', 31]
   ][n % 3];
 
   return (
-    `<h1>\u0623\u0647\u0644\u0627\u064b ${esc(me.name || '')}</h1>` +
-    card('\u0647\u062f\u0647\u062f \u0627\u0644\u0631\u0648\u062d', esc(msg)) +
-    card('\u0645\u0642\u0648\u0644\u0629 \u0627\u0644\u064a\u0648\u0645', `${esc(q[0])}<br><small>\u0627\u0644\u0631\u0648\u0645\u064a\u060c \u0627\u0644\u0645\u062b\u0646\u0648\u064a 1\u060c \u0627\u0644\u0628\u064a\u062a ${q[1]}</small>`) +
-    card('\u0637\u0644\u0628 \u0627\u0633\u062a\u0634\u0627\u0631\u0629 \u062e\u0627\u0635\u0629',
-      '<textarea id="ask" placeholder="\u0633\u0626\u0627\u0644\u0643"></textarea>' +
-      btn('\u0625\u0631\u0633\u0627\u0644 \u0639\u0628\u0631 \u0648\u0627\u062a\u0633\u0627\u0628', "whatsapp('\u0637\u0644\u0628 \u0627\u0633\u062a\u0634\u0627\u0631\u0629: ' + val('ask'))")
+    `<h1>أهلاً ${esc(me.name || '')}</h1>` +
+    card('هدهد الروح', esc(msg)) +
+    card('مقولة اليوم', `${esc(q[0])}<br><small>الرومي، المثنوي 1، البيت ${q[1]}</small>`) +
+    card('طلب استشارة خاصة',
+      '<textarea id="ask" placeholder="سؤالك"></textarea>' +
+      btn('إرسال عبر واتساب', "whatsapp('طلب استشارة: ' + val('ask'))")
     ) +
-    btn('\u0645\u0634\u0627\u0631\u0643\u0629 \u0627\u0644\u062a\u0637\u0628\u064a\u0642', 'share()') +
-    btn('\u062e\u0631\u0648\u062c', 'auth.signOut()')
+    btn('مشاركة التطبيق', 'share()') +
+    btn('خروج', 'auth.signOut()')
   );
 }
 
 function share() {
   if (navigator.share) navigator.share({ url: location.href });
-  else prompt('\u0627\u0646\u0633\u062e \u0627\u0644\u0631\u0627\u0628\u0637', location.href);
+  else prompt('انسخ الرابط', location.href);
 }
 
 async function library() {
@@ -199,16 +200,16 @@ async function library() {
     return card(
       esc(c.title),
       esc(c.about) + (c.price ? '<br>' + esc(c.price) : '') +
-      (c.type === 'book' ? btn('\u0637\u0644\u0628 \u0639\u0628\u0631 \u0648\u0627\u062a\u0633\u0627\u0628', `order('${d.id}')`) : '') +
-      (isTeacher ? btn('\u062d\u0630\u0641', `remove_('courses/${d.id}')`) : '')
+      (c.type === 'book' ? btn('طلب عبر واتساب', `order('${d.id}')`) : '') +
+      (isTeacher ? btn('حذف', `remove_('courses/${d.id}')`) : '')
     );
   }).join('');
-  return '<h1>\u0627\u0644\u0643\u0648\u0631\u0633\u0627\u062a \u0648\u0627\u0644\u0643\u062a\u0628</h1>' + (list || '<p>\u0644\u0627 \u064a\u0648\u062c\u062f \u0645\u062d\u062a\u0648\u0649 \u0628\u0639\u062f</p>');
+  return '<h1>الكورسات والكتب</h1>' + (list || '<p>لا يوجد محتوى بعد</p>');
 }
 
 async function order(id) {
   const doc = await read('courses/' + id);
-  whatsapp('\u0623\u0631\u063a\u0628 \u0628\u0643\u062a\u0627\u0628: ' + (doc.title || id));
+  whatsapp('أرغب بكتاب: ' + (doc.title || id));
 }
 
 function remove_(path) {
@@ -219,21 +220,21 @@ async function groups() {
   const approved = me.status === 'approved';
   const paid = !!(me.telegramUntil && me.telegramUntil.toDate() > new Date());
   const pay = await read('config/pay');
-  let h = '<h1>\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0627\u062a</h1>';
+  let h = '<h1>المجموعات</h1>';
   if (approved) {
-    h += btn('\u0641\u064a\u0633\u0628\u0648\u0643', "go('links/facebook')") + btn('\u0648\u0627\u062a\u0633\u0627\u0628', "go('links/whatsapp')");
+    h += btn('فيسبوك', "go('links/facebook')") + btn('واتساب', "go('links/whatsapp')");
   } else {
-    h += card('\u0627\u0644\u0627\u0646\u0636\u0645\u0627\u0645 \u0644\u0641\u064a\u0633\u0628\u0648\u0643 \u0648\u0648\u0627\u062a\u0633\u0627\u0628',
-      '\u0623\u0631\u0633\u0644 \u0631\u0645\u0632 \u0637\u0644\u0628\u0643 \u0644\u0644\u0645\u0639\u0644\u0645: <b>' + uid.slice(0, 6) + '</b>' +
-      btn('\u0625\u0631\u0633\u0627\u0644 \u0639\u0628\u0631 \u0648\u0627\u062a\u0633\u0627\u0628', "whatsapp('\u0637\u0644\u0628 \u0627\u0646\u0636\u0645\u0627\u0645\u060c \u0631\u0645\u0632\u064a: " + uid.slice(0, 6) + "')")
+    h += card('الانضمام لفيسبوك وواتساب',
+      'أرسل رمز طلبك للمعلم: <b>' + uid.slice(0, 6) + '</b>' +
+      btn('إرسال عبر واتساب', "whatsapp('طلب انضمام، رمزي: " + uid.slice(0, 6) + "')")
     );
   }
   if (paid) {
-    h += btn('\u062a\u0644\u063a\u0631\u0627\u0645', "go('links/telegram')") + btn('\u0627\u0644\u0645\u0635\u062f\u0631', "go('links/masdar')");
+    h += btn('تلغرام', "go('links/telegram')") + btn('المصدر', "go('links/masdar')");
   } else {
-    h += card('\u062a\u0644\u063a\u0631\u0627\u0645 \u0648\u0627\u0644\u0645\u0635\u062f\u0631',
-      '\u0644\u0644\u0645\u0634\u062a\u0631\u0643\u064a\u0646. \u0627\u0644\u0633\u0639\u0631: ' + esc(pay.price || '15') + '$ \u0634\u0647\u0631\u064a\u0627\u064b' +
-      btn('\u0637\u0644\u0628 \u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643', "whatsapp('\u0623\u0631\u063a\u0628 \u0628\u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643: " + esc(me.name || '') + "')")
+    h += card('تلغرام والمصدر',
+      'للمشتركين. السعر: ' + esc(pay.price || '15') + '$ شهرياً' +
+      btn('طلب الاشتراك', "whatsapp('أرغب بالاشتراك: " + esc(me.name || '') + "')")
     );
   }
   return h;
@@ -242,45 +243,45 @@ async function groups() {
 async function admin() {
   const usersHtml = (await rows('users')).map(d => {
     const u = d.data();
-    const st = u.status === 'approved' ? '\u0645\u0642\u0628\u0648\u0644' : (u.status === 'rejected' ? '\u0645\u0631\u0641\u0648\u0636' : '\u0642\u064a\u062f \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631');
+    const st = u.status === 'approved' ? 'مقبول' : (u.status === 'rejected' ? 'مرفوض' : 'قيد الانتظار');
     return card(
       esc(u.name || '') + ' (' + d.id.slice(0, 6) + ')',
       esc(u.email || '') + '<br>' + st +
       (isTeacher ?
-        btn('\u0642\u0628\u0648\u0644', `status('${d.id}', 'approved')`) +
-        btn('\u0631\u0641\u0636', `status('${d.id}', 'rejected')`) +
-        btn('\u062a\u0641\u0639\u064a\u0644 \u062a\u0644\u063a\u0631\u0627\u0645 30 \u064a\u0648\u0645', `activate('${d.id}')`) +
-        btn('\u062a\u0639\u064a\u064a\u0646 \u0645\u0634\u0631\u0641', `mod('${d.id}', true)`) +
-        btn('\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u0625\u0634\u0631\u0627\u0641', `mod('${d.id}', false)`)
+        btn('قبول', `status('${d.id}', 'approved')`) +
+        btn('رفض', `status('${d.id}', 'rejected')`) +
+        btn('تفعيل تلغرام 30 يوم', `activate('${d.id}')`) +
+        btn('تعيين مشرف', `mod('${d.id}', true)`) +
+        btn('إلغاء الإشراف', `mod('${d.id}', false)`)
       : '')
     );
   }).join('');
 
-  if (!isTeacher) return '<h1>\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629</h1>' + usersHtml;
+  if (!isTeacher) return '<h1>طلبات المجموعة</h1>' + usersHtml;
 
   const link = (t, p) => btn(t, `setUrl('${p}')`);
   return (
-    '<h1>\u0644\u0648\u062d\u0629 \u0627\u0644\u0645\u0639\u0644\u0645</h1>' +
-    card('\u0627\u0644\u0631\u0648\u0627\u0628\u0637 \u0648\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a',
-      link('\u0641\u064a\u0633\u0628\u0648\u0643', 'links/facebook') +
-      link('\u0648\u0627\u062a\u0633\u0627\u0628', 'links/whatsapp') +
-      link('\u062a\u0644\u063a\u0631\u0627\u0645', 'links/telegram') +
-      link('\u0627\u0644\u0645\u0635\u062f\u0631', 'links/masdar') +
-      btn('\u0631\u0642\u0645 \u0648\u0627\u062a\u0633\u0627\u0628 \u0648\u0633\u0639\u0631 \u062a\u0644\u063a\u0631\u0627\u0645', 'settings()')
+    '<h1>لوحة المعلم</h1>' +
+    card('الروابط والإعدادات',
+      link('فيسبوك', 'links/facebook') +
+      link('واتساب', 'links/whatsapp') +
+      link('تلغرام', 'links/telegram') +
+      link('المصدر', 'links/masdar') +
+      btn('رقم واتساب وسعر تلغرام', 'settings()')
     ) +
-    card('\u0625\u0636\u0627\u0641\u0629 \u0643\u0648\u0631\u0633 \u0623\u0648 \u0643\u062a\u0627\u0628',
-      input('title', '\u0627\u0644\u0627\u0633\u0645') +
-      input('about', '\u0627\u0644\u0648\u0635\u0641') +
-      input('price', '\u0627\u0644\u0633\u0639\u0631 (\u0644\u0644\u0643\u062a\u0628\u060c \u0627\u062e\u062a\u064a\u0627\u0631\u064a)') +
-      btn('\u0625\u0636\u0627\u0641\u0629 \u0643\u0648\u0631\u0633', "add('course')") +
-      btn('\u0625\u0636\u0627\u0641\u0629 \u0643\u062a\u0627\u0628', "add('book')")
+    card('إضافة كورس أو كتاب',
+      input('title', 'الاسم') +
+      input('about', 'الوصف') +
+      input('price', 'السعر (للكتب، اختياري)') +
+      btn('إضافة كورس', "add('course')") +
+      btn('إضافة كتاب', "add('book')")
     ) +
-    card('\u0628\u064a\u0627\u062f\u0631 \u0627\u0644\u0639\u0634\u0642',
+    card('بيادر العشق',
       '<textarea id="post"></textarea>' +
-      btn('\u0625\u0636\u0627\u0641\u0629 \u0645\u0646\u0634\u0648\u0631', 'post(false)') +
-      btn('\u0627\u062c\u0639\u0644\u0647 \u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u064a\u0648\u0645', 'post(true)')
+      btn('إضافة منشور', 'post(false)') +
+      btn('اجعله رسالة اليوم', 'post(true)')
     ) +
-    '<h3>\u0627\u0644\u0623\u0639\u0636\u0627\u0621</h3>' + usersHtml
+    '<h3>الأعضاء</h3>' + usersHtml
   );
 }
 
@@ -289,36 +290,36 @@ function status(id, s) {
 }
 
 function mod(id, on) {
-  run(db.doc('mods/' + id).set({ approve: on }).then(() => alert('\u062a\u0645')));
+  run(db.doc('mods/' + id).set({ approve: on }).then(() => alert('تم')));
 }
 
 function activate(id) {
   const until = firebase.firestore.Timestamp.fromMillis(Date.now() + 30 * 24 * 60 * 60 * 1000);
-  run(db.doc('users/' + id).update({ telegramUntil: until }).then(() => alert('\u062a\u0645 \u0627\u0644\u062a\u0641\u0639\u064a\u0644')));
+  run(db.doc('users/' + id).update({ telegramUntil: until }).then(() => alert('تم التفعيل')));
 }
 
 function setUrl(path) {
-  const url = prompt('\u0627\u0644\u0635\u0642 \u0627\u0644\u0631\u0627\u0628\u0637 (https)');
+  const url = prompt('الصق الرابط (https)');
   if (url && /^https:\/\//.test(url)) run(db.doc(path).set({ url }));
 }
 
 function settings() {
-  const whatsappNum = prompt('\u0631\u0642\u0645 \u0648\u0627\u062a\u0633\u0627\u0628 \u0645\u0639 \u0631\u0645\u0632 \u0627\u0644\u0628\u0644\u062f');
-  const price = whatsappNum && prompt('\u0633\u0639\u0631 \u062a\u0644\u063a\u0631\u0627\u0645 \u0628\u0627\u0644\u062f\u0648\u0644\u0627\u0631', '15');
+  const whatsappNum = prompt('رقم واتساب مع رمز البلد');
+  const price = whatsappNum && prompt('سعر تلغرام بالدولار', '15');
   if (price) run(db.doc('config/pay').set({ whatsapp: whatsappNum, price }, { merge: true }));
 }
 
 function add(type) {
-  if (!val('title')) return alert('\u0627\u0643\u062a\u0628 \u0627\u0644\u0627\u0633\u0645');
+  if (!val('title')) return alert('اكتب الاسم');
   run(db.collection('courses').add({ type, title: val('title'), about: val('about'), price: val('price') })
-    .then(() => alert('\u062a\u0645\u062a \u0627\u0644\u0625\u0636\u0627\u0641\u0629')));
+    .then(() => alert('تمت الإضافة')));
 }
 
 function post(today) {
   const text = val('post');
   if (!text) return;
   const op = today ? db.doc('config/hudhud').set({ text, date: day() }) : db.collection('bayader').add({ text });
-  run(op.then(() => alert('\u062a\u0645')));
+  run(op.then(() => alert('تم')));
 }
 </script>
 </body>
