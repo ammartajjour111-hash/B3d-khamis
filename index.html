@@ -1,436 +1,325 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>البعد الخامس</title>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&#x0627;&#x0644;&#x0628;&#x0639;&#x062f; &#x0627;&#x0644;&#x062e;&#x0627;&#x0645;&#x0633;</title>
+<link href="https://fonts.googleapis.com/css?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0A0E1A;--cd:#121829;--in:#1A2238;--p:#FF6B1A;--s:#4A9EFF;--g:#FFD700;--d:#FF4757;--t:#F3F6FC;--m:#9AA4BF;--b:rgba(255,255,255,.11)}
-*{box-sizing:border-box;font-family:Tajawal,sans-serif;margin:0;padding:0}
-body{background:var(--bg);color:var(--t);min-height:100vh;padding-bottom:72px}
-.hidden{display:none!important}
-.sp{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#18223D,#0A0E1A 70%);text-align:center}
-.ring{width:140px;height:140px;border-radius:50%;border:2px solid var(--p);display:flex;align-items:center;justify-content:center;box-shadow:0 0 35px rgba(255,107,26,.5);animation:pl 2.5s infinite}
-@keyframes pl{50%{transform:scale(1.05)}}
-.toast{position:fixed;top:15px;left:50%;transform:translateX(-50%) translateY(-130px);background:var(--cd);border:1px solid var(--p);padding:10px 18px;border-radius:25px;z-index:9999;transition:.3s;font-weight:700;max-width:90vw;text-align:center}
-.toast.show{transform:translateX(-50%) translateY(0)}
-header{position:sticky;top:0;z-index:100;background:rgba(18,24,43,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--b);padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
-.brand{font-weight:800;font-size:1.1rem;background:linear-gradient(45deg,var(--p),var(--g));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.ib{background:var(--in);border:1px solid var(--b);color:var(--t);width:36px;height:36px;border-radius:10px;cursor:pointer;position:relative}
-.nc{position:absolute;top:-4px;left:-4px;background:var(--p);color:#fff;font-size:.7rem;border-radius:99px;padding:1px 5px;font-weight:800}
-.nm{position:absolute;top:44px;left:0;width:290px;max-height:350px;overflow-y:auto;background:var(--cd);border:1px solid var(--b);border-radius:12px;z-index:500;box-shadow:0 10px 30px #000}
-.ni{padding:9px 12px;border-bottom:1px solid var(--b);cursor:pointer;font-size:.85rem}
-.ni.unread{background:rgba(74,158,255,.14)}
-.role{padding:2px 9px;border-radius:99px;background:rgba(74,158,255,.18);color:var(--s);font-size:.75rem;font-weight:700}
-.role.teacher{background:rgba(255,215,0,.16);color:var(--g)}
-.dr{position:fixed;top:0;right:0;bottom:0;width:270px;background:var(--cd);border-left:1px solid var(--b);z-index:600;padding:16px;display:flex;flex-direction:column;gap:7px;overflow-y:auto}
-.dr button{background:var(--in);border:1px solid var(--b);color:var(--t);padding:10px 12px;border-radius:10px;text-align:right;cursor:pointer;font-size:.92rem}
-.ct{max-width:950px;margin:0 auto;padding:16px 12px}
-.page{display:none}.page.active{display:block}
-.card{background:var(--cd);border:1px solid var(--b);border-radius:14px;padding:15px;margin-bottom:12px}
-.ct2{color:var(--g);font-weight:700;margin-bottom:10px;font-size:1.05rem}
-.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px}
-.sb{background:var(--in);border-radius:10px;padding:10px;text-align:center;border-bottom:3px solid var(--s)}
-.sb.o{border-color:var(--p)}.sb.g{border-color:var(--g)}
-.sn{font-size:1.4rem;font-weight:800}
-input,textarea,select{width:100%;background:var(--in);border:1px solid var(--b);color:var(--t);padding:10px 12px;border-radius:10px;margin-bottom:10px;outline:none}
-.btn{background:linear-gradient(45deg,var(--p),#FF8E53);color:#fff;border:0;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%}
-.btn.sec{background:var(--in);border:1px solid var(--s);color:var(--s)}
-.btn.gld{background:linear-gradient(45deg,#E5A900,var(--g));color:#0A0E1A}
-.btn.dng{background:rgba(255,71,87,.2);color:var(--d);border:1px solid var(--d)}
-.btn.sm{padding:6px 10px;font-size:.8rem;width:auto}
-.row{border-bottom:1px solid var(--b);padding:10px 0}.row:last-child{border:none}
-.mp{max-width:100%;max-height:240px;border-radius:10px;margin-top:6px}
-.st{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.stb{background:var(--in);color:var(--m);border:1px solid var(--b);padding:7px 11px;border-radius:9px;cursor:pointer;font-size:.82rem;font-weight:700}
-.stb.on{background:var(--p);color:#fff;border-color:var(--p)}
-.chat{height:300px;overflow-y:auto;background:var(--in);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
-.msg{max-width:80%;padding:8px 12px;border-radius:12px;font-size:.9rem}
-.msg.me{align-self:flex-start;background:var(--p);color:#fff}
-.msg.other{align-self:flex-end;background:var(--cd);border:1px solid var(--b)}
-.bn{position:fixed;bottom:0;left:0;right:0;background:rgba(18,24,43,.96);border-top:1px solid var(--b);display:flex;justify-content:space-around;padding:8px 4px;z-index:100}
-.nav{display:flex;flex-direction:column;align-items:center;font-size:.7rem;color:var(--m);cursor:pointer;gap:2px}
-.nav.active{color:var(--p);font-weight:700}
-.modal{position:fixed;inset:0;background:rgba(5,8,16,.8);z-index:1200;display:flex;align-items:center;justify-content:center;padding:14px}
-.mc{background:var(--cd);border:1px solid var(--g);border-radius:14px;padding:16px;width:100%;max-width:420px}
-.br{display:flex;gap:6px;flex-wrap:wrap}
-.bc{padding:3px 9px;border-radius:99px;background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.35);color:var(--g);font-size:.76rem;font-weight:700}
-#auth{max-width:420px;margin:40px auto;padding:14px}
+body{margin:0;background:#0A0E1A;color:#FFF5E6;font-family:'Tajawal',sans-serif;line-height:1.7}
+main{max-width:640px;margin:auto;padding:16px 16px 90px}
+h1,h3{color:#FFD700;margin:8px 0;text-align:center}
+.card{background:#121829;border:1px solid #2A1B4A;border-radius:18px;padding:14px;margin:10px 0}
+input,textarea,button{font:inherit;width:100%;box-sizing:border-box;margin:5px 0;padding:11px}
+input,textarea{background:#1A2238;color:#fff;border:1px solid #2A1B4A;border-radius:12px}
+button{background:#FF6B1A;color:#111;border:0;border-radius:12px;cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#121829}
+nav button{background:none;color:#4A9EFF;margin:0;font-size:14px}
+.logo{font-size:90px;text-align:center}
 </style>
 </head>
 <body>
-<div id="toast" class="toast"></div>
-<section id="splash" class="sp">
-  <div class="ring"><svg width="80" height="80" viewBox="0 0 100 100"><path d="M50 12C62 28 78 32 88 26C82 44 74 56 60 64L74 86L50 72L26 86L40 64C26 56 18 44 12 26C22 32 38 28 50 12Z" fill="#FFD700"/></svg></div>
-  <h1 style="color:var(--g);margin-top:15px;font-size:1.9rem">البعد الخامس</h1>
-  <p style="color:var(--m);margin-top:6px">من الثنوية إلى الوحدانية</p>
-</section>
+<main id="app">&#x062c;&#x0627;&#x0631;&#x064d; &#x0627;&#x0644;&#x062a;&#x062d;&#x0645;&#x064a;&#x0644;...</main>
+<nav id="nav"></nav>
 
-<section id="welcome" class="sp hidden">
-  <div style="max-width:440px">
-    <h2 style="color:var(--g);font-size:1.7rem;margin-bottom:8px">مرحباً بك في البعد الخامس</h2>
-    <p style="color:var(--m);margin-bottom:20px;line-height:1.6">مجتمع روحاني، هدهد الروح، خزانة النور، الكورسات والكتب.</p>
-    <button id="enterBtn" class="btn">دخول المجتمع</button>
-  </div>
-</section>
-
-<section id="auth" class="hidden">
-  <div class="card">
-    <h2 style="text-align:center;color:var(--g);margin-bottom:12px">الدخول</h2>
-    <div class="st">
-      <button id="tabL" class="stb on" style="flex:1">دخول</button>
-      <button id="tabR" class="stb" style="flex:1">حساب جديد</button>
-    </div>
-    <form id="fL"><input id="lE" type="email" placeholder="البريد" required><input id="lP" type="password" placeholder="كلمة المرور" required><button class="btn">دخول</button></form>
-    <form id="fR" class="hidden"><input id="rN" placeholder="الاسم الكامل" required><input id="rE" type="email" placeholder="البريد" required><input id="rP" type="password" placeholder="كلمة المرور (6+)" minlength="6" required><button class="btn">إنشاء حساب</button></form>
-  </div>
-</section>
-
-<div id="dbk" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:550"></div>
-<aside id="drawer" class="dr hidden">
-  <div style="display:flex;justify-content:space-between;align-items:center"><strong style="color:var(--g)">القائمة</strong><button id="closeDr" class="ib">✕</button></div>
-  <button data-nav="home">🏠 الرئيسية</button>
-  <button data-nav="community">👥 المجتمع</button>
-  <button data-nav="bayader">🪶 بيادر العشق</button>
-  <button data-nav="hodhod">🕊️ هدهد الروح</button>
-  <button data-nav="vault">🗄️ خزانة النور</button>
-  <button data-nav="library">📚 الكورسات والكتب</button>
-  <button data-nav="messages">💬 الرسائل</button>
-  <button data-nav="profile">👤 ملفي الشخصي</button>
-  <button id="tchBtn" class="hidden" style="border-color:var(--g);color:var(--g)">👑 لوحة المعلم</button>
-  <button id="shareBtn" style="border-color:var(--s);color:var(--s)">📤 مشاركة التطبيق</button>
-  <button id="logoutBtn" style="color:var(--d);margin-top:auto">🚪 تسجيل الخروج</button>
-</aside>
-
-<div id="shell" class="hidden">
-  <header>
-    <div style="display:flex;align-items:center;gap:8px">
-      <button id="openDr" class="ib">☰</button>
-      <span class="brand">البعد الخامس</span>
-    </div>
-    <div style="display:flex;align-items:center;gap:8px">
-      <span id="uBadge"></span>
-      <div style="position:relative">
-        <button id="notifBtn" class="ib">🔔<span id="notifC" class="nc hidden">0</span></button>
-        <div id="notifM" class="nm hidden"></div>
-      </div>
-      <button id="tchGear" class="ib hidden">⚙️</button>
-    </div>
-  </header>
-
-  <main class="ct">
-    <section id="p-home" class="page active">
-      <div class="card"><h2>أهلاً <span id="uName" style="color:var(--g)">صديقي</span></h2><p style="color:var(--m)">هدهد الروح اليومي والاستشارة والإعلانات.</p></div>
-      <div class="card" style="border-color:var(--g)"><div class="ct2">🕊️ هدهد الروح — رسالة اليوم</div><div id="hodhodHome">...</div></div>
-      <div class="sg">
-        <div class="sb o"><div class="sn" id="stPosts">0</div><small>منشورات</small></div>
-        <div class="sb"><div class="sn" id="stBay">0</div><small>بيادر</small></div>
-        <div class="sb g"><div class="sn" id="stMsg">0</div><small>رسائل</small></div>
-      </div>
-      <div class="card"><div class="ct2">🛡️ طلب استشارة خاصة</div><form id="consultForm"><textarea id="consultText" rows="2" placeholder="سؤالك..." required></textarea><button class="btn gld">إرسال عبر واتساب المعلم</button></form></div>
-      <div class="card"><div class="ct2">📢 إعلانات المعلم</div><div id="annsList"></div></div>
-      <div class="card"><div class="ct2">➕ طلبات خاصة</div>
-        <button id="fbBtn" class="btn sec" style="margin-bottom:8px">طلب انضمام مجموعة فيسبوك</button>
-        <button id="pmBtn" class="btn sec">رسالة خاصة للمعلم</button>
-        <div id="fbStat" style="margin-top:8px;font-size:.85rem"></div>
-        <div id="pmReplies" style="margin-top:8px"></div>
-      </div>
-    </section>
-
-    <section id="p-community" class="page">
-      <div class="card"><div class="ct2">✍️ نشر في المجتمع</div><form id="postForm"><textarea id="postText" rows="2" placeholder="اكتب..." required></textarea><input type="file" id="postImg" accept="image/*"><button class="btn">نشر</button></form></div>
-      <div class="card"><div id="postsFeed"></div></div>
-    </section>
-
-    <section id="p-bayader" class="page">
-      <div class="card"><div class="ct2">🪶 إرسال إلى بيادر العشق</div><form id="bayForm"><textarea id="bayText" rows="2" placeholder="نص مختار..." required></textarea><input type="file" id="bayImg" accept="image/*"><button class="btn">إرسال للمراجعة</button></form></div>
-      <div class="card"><div id="bayList"></div></div>
-    </section>
-
-    <section id="p-hodhod" class="page"><div class="card" style="border-color:var(--g)"><div class="ct2">🕊️ هدهد الروح</div><div id="hodhodDetail"></div></div></section>
-
-    <section id="p-vault" class="page">
-      <div class="card"><div class="ct2">🗄️ خزانة النور</div><form id="vaultForm"><input id="vaultTitle" placeholder="عنوان (اختياري)"><input type="file" id="vaultFile" required><button class="btn">رفع</button></form></div>
-      <div class="card"><div id="vaultList"></div></div>
-    </section>
-
-    <section id="p-library" class="page">
-      <div class="card"><div class="ct2">🎓 الكورسات</div><div id="coursesList"></div></div>
-      <div class="card"><div class="ct2">📚 الكتب</div><div id="booksList"></div></div>
-    </section>
-
-    <section id="p-messages" class="page">
-      <div class="card"><div class="ct2">💬 غرفة الرسائل</div><div id="chatBox" class="chat"></div>
-        <form id="chatForm" style="display:flex;gap:6px"><input id="chatInput" placeholder="رسالة..." style="margin:0;flex:1" required><button class="btn sm">إرسال</button></form>
-      </div>
-    </section>
-
-    <section id="p-profile" class="page">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <div><h2>ملفي الشخصي</h2><small id="pEmail" style="color:var(--m)"></small></div>
-          <span id="pRole" class="role">طالب</span>
-        </div>
-        <div style="margin-bottom:10px"><div class="br" id="pBadges"></div></div>
-        <form id="profileForm">
-          <input id="pName" placeholder="الاسم" required>
-          <input id="pPhone" placeholder="الهاتف">
-          <input id="pCountry" placeholder="البلد">
-          <input id="pBirth" type="date">
-          <button class="btn">حفظ</button>
-        </form>
-      </div>
-    </section>
-
-    <section id="p-teacher" class="page">
-      <div class="card" style="border-color:var(--g)"><div class="ct2">👑 لوحة المعلم</div>
-        <div class="st" id="tchTabs">
-          <button class="stb on" data-t="dash">Dashboard</button>
-          <button class="stb" data-t="users">المشتركين</button>
-          <button class="stb" data-t="badges">الأوسمة</button>
-          <button class="stb" data-t="groups">طلبات فيسبوك</button>
-          <button class="stb" data-t="courses">الكورسات</button>
-          <button class="stb" data-t="books">الكتب</button>
-          <button class="stb" data-t="consults">الاستشارات</button>
-          <button class="stb" data-t="bayader">بيادر العشق</button>
-          <button class="stb" data-t="pms">الخاصة</button>
-          <button class="stb" data-t="settings">الإعدادات</button>
-        </div>
-        <div id="tchBody"></div>
-      </div>
-    </section>
-  </main>
-
-  <nav class="bn">
-    <div class="nav active" data-nav="home">🏠<span>الرئيسية</span></div>
-    <div class="nav" data-nav="community">👥<span>المجتمع</span></div>
-    <div class="nav" data-nav="bayader">🪶<span>البيادر</span></div>
-    <div class="nav" data-nav="library">📚<span>الكتب</span></div>
-    <div class="nav" data-nav="messages">💬<span>الرسائل</span></div>
-  </nav>
-</div>
-
-<div id="pinM" class="modal hidden"><div class="mc">
-  <h3 id="pinT" style="color:var(--g)">رمز لوحة المعلم</h3>
-  <p id="pinD" style="color:var(--m);font-size:.85rem;margin:6px 0"></p>
-  <input id="pinI" type="password" placeholder="الرمز">
-  <div style="display:flex;gap:6px"><button id="pinOK" class="btn gld" style="flex:1">تأكيد</button><button id="pinNo" class="btn sec">إلغاء</button></div>
-</div></div>
-
-<div id="fbM" class="modal hidden"><div class="mc">
-  <h3 style="color:var(--g)">انضمام مجموعة فيسبوك</h3>
-  <form id="fbForm"><input id="fbName" placeholder="الاسم" required><input id="fbUrl" type="url" placeholder="رابط فيسبوك" required>
-  <div style="display:flex;gap:6px"><button class="btn">إرسال</button><button type="button" id="fbNo" class="btn sec">إلغاء</button></div></form>
-</div></div>
-
-<div id="pmM" class="modal hidden"><div class="mc">
-  <h3 style="color:var(--g)">رسالة خاصة للمعلم</h3>
-  <form id="pmForm"><textarea id="pmT" rows="3" placeholder="رسالتك..." required></textarea>
-  <div style="display:flex;gap:6px"><button class="btn">إرسال</button><button type="button" id="pmNo" class="btn sec">إلغاء</button></div></form>
-</div></div>
-
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, orderBy, limit, onSnapshot, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-
-// ⬇️ استبدل هذه البيانات بإعدادات مشروعك من Firebase Console (Project Settings > Web App)
-const firebaseConfig = {
-  apiKey: "AIzaSyDdAb7F09fOqT6Iz2aithYsQB04plRrl6E",
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyCLBTevkq7251MbYY9-4FZiy6D1u88DrxM",
   authDomain: "b3d-khamis.firebaseapp.com",
   projectId: "b3d-khamis",
-  storageBucket: "b3d-khamis.firebasestorage.app",
   messagingSenderId: "80026816073",
-  appId: "1:80026816073:web:422e546c9b3d591aa13998"
+  appId: "1:80026816073:android:d3ea3e169715d4eea13998"
+});
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let uid = null;
+let me = {};
+let isTeacher = false;
+let canApprove = false;
+let tab = 'home';
+
+const $ = id => document.getElementById(id);
+const val = id => $(id) ? $(id).value.trim() : '';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const card = (t, body) => `<div class="card"><h3>${t}</h3>${body}</div>`;
+const btn = (t, code) => `<button onclick="${code}">${t}</button>`;
+const input = (id, t, type) => `<input id="${id}" placeholder="${t}" type="${type || 'text'}">`;
+const day = () => new Date().toLocaleDateString('en-CA');
+
+function run(p) {
+  return Promise.resolve(p).catch(e => alert('\u062a\u0639\u0630\u0631 \u0627\u0644\u062a\u0646\u0641\u064a\u0630: ' + (e && e.message ? e.message : e)));
+}
+
+async function read(path) {
+  try {
+    const snap = await db.doc(path).get();
+    return snap.exists ? (snap.data() || {}) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+async function rows(col) {
+  try {
+    const snap = await db.collection(col).get();
+    return snap.docs || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+auth.onAuthStateChanged(async u => {
+  uid = u ? u.uid : null;
+  tab = 'home';
+  if (!u) return login();
+  isTeacher = !!(await read('admins/' + uid)).name;
+  await render();
+});
+
+function login() {
+  $('nav').innerHTML = '';
+  $('app').innerHTML =
+    '<div class="logo">\ud83d\udd25\u221e</div>' +
+    '<h1>\u0627\u0644\u0628\u0639\u062f \u0627\u0644\u062e\u0627\u0645\u0633</h1>' +
+    '<p style="text-align:center">\u0645\u0646 \u0627\u0644\u0626\u0646\u0648\u064a\u0629 \u0625\u0644\u0649 \u0627\u0644\u0648\u062d\u062f\u0627\u0646\u064a\u0629</p>' +
+    card('\u062d\u0633\u0627\u0628 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645',
+      input('name', '\u0627\u0644\u0627\u0633\u0645 (\u0644\u0644\u062d\u0633\u0627\u0628 \u0627\u0644\u062c\u062f\u064a\u062f)') +
+      input('email', '\u0627\u0644\u0628\u0631\u064a\u062f', 'email') +
+      input('pass', '\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631', 'password') +
+      btn('\u062f\u062e\u0648\u0644', 'signIn()') +
+      btn('\u0625\u0646\u0634\u0627\u0621 \u062d\u0633\u0627\u0628', 'signUp()')
+    ) +
+    card('\u062f\u062e\u0648\u0644 \u0627\u0644\u0645\u0639\u0644\u0645',
+      input('tname', '\u0627\u0633\u0645 \u0627\u0644\u0645\u0639\u0644\u0645') +
+      input('code', '\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631', 'password') +
+      btn('\u062f\u062e\u0648\u0644 \u0627\u0644\u0645\u0639\u0644\u0645', 'teacher()')
+    );
+}
+
+function signIn() {
+  run(auth.signInWithEmailAndPassword(val('email'), val('pass')));
+}
+
+function signUp() {
+  const name = val('name'), email = val('email'), pass = val('pass');
+  if (!name) return alert('\u0627\u0643\u062a\u0628 \u0627\u0633\u0645\u0643');
+  run(auth.createUserWithEmailAndPassword(email, pass).then(async c => {
+    await db.doc('users/' + c.user.uid).set({ name, email, status: 'pending' });
+    await render();
+  }));
+}
+
+function teacher() {
+  const name = val('tname');
+  run(auth.signInWithEmailAndPassword('teacher@b3d.app', val('code')).then(async c => {
+    const adminDoc = await read('admins/' + c.user.uid);
+    if (adminDoc.name !== name) {
+      await auth.signOut();
+      alert('\u0627\u0633\u0645 \u0627\u0644\u0645\u0639\u0644\u0645 \u063a\u064a\u0631 \u0635\u062d\u064a\u062d');
+    }
+  }));
+}
+
+const open_ = url => {
+  if (/^https:\/\//.test(url || '')) location.href = url;
+  else alert('\u0644\u0645 \u064a\u0636\u0641 \u0627\u0644\u0645\u0639\u0644\u0645 \u0627\u0644\u0631\u0627\u0628\u0637 \u0628\u0639\u062f');
 };
 
-const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
-let user=null, prof={role:'student',name:'زائر'}, cfg={whatsapp:'',facebookGroupUrl:'',hodhodManualId:''};
-let unlocked=false, bayCache=[], unsubs=[], notifStop=null;
-const $=id=>document.getElementById(id);
-const esc=s=>String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const loader=v=>{};
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}
-async function hashPin(p,s){const b=new TextEncoder().encode(s+':'+p);const h=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(h)).map(x=>x.toString(16).padStart(2,'0')).join('')}
-const roleBadge=r=>r==='teacher'?'<span class="role teacher">👑 معلم</span>':r==='moderator'?'<span class="role">⭐ مشرف</span>':'<span class="role">عضو</span>';
-
-setTimeout(()=>{$('splash').classList.add('hidden');$('welcome').classList.remove('hidden')},3200);
-$('enterBtn').onclick=()=>{$('welcome').classList.add('hidden');user?($('shell').classList.remove('hidden'),startAll()):$('auth').classList.remove('hidden')};
-
-$('tabL').onclick=()=>{$('tabL').classList.add('on');$('tabR').classList.remove('on');$('fL').classList.remove('hidden');$('fR').classList.add('hidden')};
-$('tabR').onclick=()=>{$('tabR').classList.add('on');$('tabL').classList.remove('on');$('fR').classList.remove('hidden');$('fL').classList.add('hidden')};
-
-$('fR').onsubmit=async e=>{e.preventDefault();try{
-  const c=await createUserWithEmailAndPassword(auth,$('rE').value.trim(),$('rP').value);
-  const all=await getDocs(collection(db,'users'));
-  const role=all.size===0?'teacher':'student';
-  await setDoc(doc(db,'users',c.user.uid),{name:$('rN').value.trim(),email:$('rE').value.trim(),role,modPermissions:[],banned:false,createdAt:serverTimestamp()});
-  toast(role==='teacher'?'مرحباً بك كأول معلم!':'تم إنشاء الحساب');
-}catch(err){toast(err.message)}};
-
-$('fL').onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$('lE').value.trim(),$('lP').value)}catch{toast('بيانات غير صحيحة')}};
-$('logoutBtn').onclick=async()=>{unsubs.forEach(u=>u());unsubs=[];notifStop?.();await signOut(auth);location.reload()};
-
-const dr=$('drawer'),dbk=$('dbk');
-$('openDr').onclick=()=>{dr.classList.remove('hidden');dbk.classList.remove('hidden')};
-$('closeDr').onclick=dbk.onclick=()=>{dr.classList.add('hidden');dbk.classList.add('hidden')};
-function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.nav===p));const el=$('p-'+p);if(el)el.classList.add('active');dr.classList.add('hidden');dbk.classList.add('hidden');if(p==='profile')loadProfile();if(p==='teacher')renderTch('dash');if(p==='hodhod')renderHodhod()}
-document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>go(b.dataset.nav));
-$('shareBtn').onclick=async()=>{const d={title:'البعد الخامس',text:'انضم إلى البعد الخامس',url:location.href};if(navigator.share){try{await navigator.share(d)}catch{}}else{await navigator.clipboard?.writeText(d.text+' '+d.url);toast('تم نسخ الرابط')}};
-
-function startAll(){
-  unsubs.push(onSnapshot(doc(db,'config','app'),s=>{if(s.exists()){cfg={...cfg,...s.data()};renderHodhod()}}));
-  unsubs.push(onSnapshot(query(collection(db,'announcements'),orderBy('createdAt','desc')),s=>{
-    $('annsList').innerHTML=s.docs.map(d=>{const x=d.data();return `<div class="row"><strong>${esc(x.title)}</strong><p style="color:var(--m)">${esc(x.body)}</p></div>`}).join('')||'<p style="color:var(--m)">لا إعلانات</p>' }));
-  unsubs.push(onSnapshot(query(collection(db,'posts'),orderBy('createdAt','desc')),s=>{
-    $('stPosts').textContent=s.size;
-    $('postsFeed').innerHTML=s.docs.map(d=>{const x=d.data(),l=x.likes||[],li=l.includes(user?.uid);
-      const del=x.authorId===user?.uid||prof.role==='teacher';
-      return `<div class="row"><strong>${esc(x.authorName)}</strong><p style="margin:5px 0">${esc(x.text)}</p>${x.imageUrl?`<img src="${esc(x.imageUrl)}" class="mp">`:''}<div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm sec" onclick="window.lk('${d.id}',${li})">❤️ ${l.length}</button>${del?`<button class="btn sm dng" onclick="window.dl('posts','${d.id}')">حذف</button>`:''}</div></div>`;
-    }).join('')||'<p style="color:var(--m)">لا منشورات</p>';
-  }));
-  unsubs.push(onSnapshot(query(collection(db,'bayader'),orderBy('createdAt','desc')),s=>{
-    bayCache=s.docs.map(d=>({id:d.id,...d.data()}));const ap=bayCache.filter(x=>x.status==='approved');
-    $('stBay').textContent=ap.length;
-    $('bayList').innerHTML=ap.map(x=>`<div class="row"><strong>${esc(x.authorName)}</strong><p style="margin:5px 0">${esc(x.text)}</p>${x.imageUrl?`<img src="${esc(x.imageUrl)}" class="mp">`:''}</div>`).join('')||'<p style="color:var(--m)">لا مشاركات</p>';
-    renderHodhod();
-  }));
-  unsubs.push(onSnapshot(query(collection(db,'vault'),orderBy('createdAt','desc')),s=>{
-    const m=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.ownerId===user?.uid||prof.role==='teacher');
-    $('vaultList').innerHTML=m.map(x=>`<div class="row" style="display:flex;justify-content:space-between"><span>${esc(x.title||x.fileName)}</span><div style="display:flex;gap:5px"><a class="btn sm sec" href="${esc(x.url)}" target="_blank">فتح</a><button class="btn sm dng" onclick="window.dl('vault','${x.id}')">حذف</button></div></div>`).join('')||'<p style="color:var(--m)">فارغة</p>';
-  }));
-  unsubs.push(onSnapshot(query(collection(db,'courses'),orderBy('createdAt','desc')),s=>{
-    $('coursesList').innerHTML=s.docs.map(d=>{const x=d.data();return `<div class="row">${x.imageUrl?`<img src="${esc(x.imageUrl)}" class="mp">`:''}<h4 style="color:var(--g)">${esc(x.title)}</h4><p style="color:var(--m)">${esc(x.description)}</p></div>`}).join('')||'<p style="color:var(--m)">لا كورسات</p>';
-  }));
-  unsubs.push(onSnapshot(query(collection(db,'books'),orderBy('createdAt','desc')),s=>{
-    $('booksList').innerHTML=s.docs.map(d=>{const x=d.data(),ph=(cfg.whatsapp||'').replace(/\D/g,'');
-      const wa=ph?`https://wa.me/${ph}?text=${encodeURIComponent('طلب كتاب: '+x.title)}`:'#';
-      return `<div class="row">${x.imageUrl?`<img src="${esc(x.imageUrl)}" class="mp">`:''}<h4 style="color:var(--g)">${esc(x.title)}</h4><p style="color:var(--m)">${esc(x.description)}</p><a class="btn sm gld" href="${wa}" target="_blank">واتساب</a></div>`;
-    }).join('')||'<p style="color:var(--m)">لا كتب</p>';
-  }));
-  unsubs.push(onSnapshot(query(collection(db,'messages'),orderBy('createdAt','asc')),s=>{
-    $('stMsg').textContent=s.size;const b=$('chatBox');
-    b.innerHTML=s.docs.map(d=>{const x=d.data(),me=x.senderId===user?.uid;return `<div class="msg ${me?'me':'other'}"><strong>${me?'أنت':esc(x.senderName)}</strong><br>${esc(x.text)}</div>`}).join('');
-    b.scrollTop=b.scrollHeight;
-  }));
-  startNotifs(user.uid);
+async function go(path) {
+  open_((await read(path)).url);
 }
-function renderHodhod(){
-  const ap=bayCache.filter(x=>x.status==='approved');let c=ap.find(x=>x.id===cfg.hodhodManualId);
-  if(!c&&ap.length)c=ap[Math.floor(Date.now()/86400000)%ap.length];
-  const h=c?`<strong>${esc(c.authorName)}</strong><p style="margin-top:5px">${esc(c.text)}</p>${c.imageUrl?`<img src="${esc(c.imageUrl)}" class="mp">`:''}`:'<p style="color:var(--m)">لا رسالة اليوم</p>';
-  $('hodhodHome').innerHTML=h;$('hodhodDetail').innerHTML=h;
+
+async function whatsapp(text) {
+  const num = String((await read('config/pay')).whatsapp || '').replace(/\D/g, '');
+  if (!num) return alert('\u0644\u0645 \u064a\u0636\u0641 \u0627\u0644\u0645\u0639\u0644\u0645 \u0631\u0642\u0645 \u0648\u0627\u062a\u0633\u0627\u0628 \u0628\u0639\u062f');
+  location.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
 }
-window.lk=async(id,li)=>updateDoc(doc(db,'posts',id),{likes:li?arrayRemove(user.uid):arrayUnion(user.uid)});
-window.dl=async(c,id)=>{if(confirm('حذف؟')){await deleteDoc(doc(db,c,id));toast('تم الحذف')}};
 
-$('postForm').onsubmit=async e=>{e.preventDefault();let u='';const f=$('postImg').files[0];
-  if(f){const r=ref(storage,`posts/${user.uid}/${Date.now()}_${f.name}`);await uploadBytes(r,f);u=await getDownloadURL(r)}
-  await addDoc(collection(db,'posts'),{text:$('postText').value.trim(),imageUrl:u,authorName:prof.name,authorId:user.uid,likes:[],createdAt:serverTimestamp()});
-  e.target.reset();toast('تم النشر')};
-$('bayForm').onsubmit=async e=>{e.preventDefault();let u='';const f=$('bayImg').files[0];
-  if(f){const r=ref(storage,`bayader/${user.uid}/${Date.now()}_${f.name}`);await uploadBytes(r,f);u=await getDownloadURL(r)}
-  await addDoc(collection(db,'bayader'),{text:$('bayText').value.trim(),imageUrl:u,authorName:prof.name,authorId:user.uid,status:'pending',createdAt:serverTimestamp()});
-  e.target.reset();toast('أُرسل للمراجعة')};
-$('vaultForm').onsubmit=async e=>{e.preventDefault();const f=$('vaultFile').files[0];const r=ref(storage,`vault/${user.uid}/${Date.now()}_${f.name}`);
-  await uploadBytes(r,f);const u=await getDownloadURL(r);
-  await addDoc(collection(db,'vault'),{title:$('vaultTitle').value.trim()||f.name,fileName:f.name,url:u,ownerId:user.uid,ownerName:prof.name,createdAt:serverTimestamp()});
-  e.target.reset();toast('تم الرفع')};
-$('chatForm').onsubmit=async e=>{e.preventDefault();const i=$('chatInput'),t=i.value.trim();if(!t)return;i.value='';
-  await addDoc(collection(db,'messages'),{text:t,senderId:user.uid,senderName:prof.name,createdAt:serverTimestamp()})};
-$('consultForm').onsubmit=async e=>{e.preventDefault();const t=$('consultText').value.trim();
-  await addDoc(collection(db,'consultations'),{userId:user.uid,userName:prof.name,text:t,status:'pending',createdAt:serverTimestamp()});
-  e.target.reset();const ph=(cfg.whatsapp||'').replace(/\D/g,'');if(ph)window.open(`https://wa.me/${ph}?text=${encodeURIComponent('استشارة من '+prof.name+': '+t)}`,'_blank');else toast('تم الحفظ')};
-$('profileForm').onsubmit=async e=>{e.preventDefault();const p={name:$('pName').value.trim(),phone:$('pPhone').value.trim(),country:$('pCountry').value.trim(),birthDate:$('pBirth').value};
-  await updateDoc(doc(db,'users',user.uid),p);prof={...prof,...p};$('uName').textContent=p.name;toast('تم الحفظ')};
-
-async function loadProfile(){
-  const s=await getDoc(doc(db,'users',user.uid));const u=s.exists()?s.data():prof;
-  $('pEmail').textContent=user.email;$('pRole').textContent=u.role==='teacher'?'👑 معلم':u.role==='moderator'?'⭐ مشرف':'طالب';
-  $('pName').value=u.name||'';$('pPhone').value=u.phone||'';$('pCountry').value=u.country||'';$('pBirth').value=u.birthDate||'';
-  const DEF=[{id:'star',name:'نجمة',icon:'⭐'},{id:'crown',name:'تاج',icon:'👑'},{id:'crescent',name:'هلال',icon:'🌙'},{id:'phoenix',name:'عنقاء',icon:'🦅'},{id:'sun',name:'شمس',icon:'☀️'}];
-  const mp={};DEF.forEach(x=>mp[x.id]=x);const bs=await getDocs(collection(db,'badges')).catch(()=>null);bs?.forEach(d=>mp[d.id]={id:d.id,...d.data()});
-  const ub=await getDocs(query(collection(db,'user_badges'),where('userId','==',user.uid)));
-  const b=ub.docs.map(d=>mp[d.data().badgeId]).filter(Boolean);
-  $('pBadges').innerHTML=b.length?b.map(x=>`<span class="bc">${x.icon} ${x.name}</span>`).join(''):'<span style="color:var(--m);font-size:.8rem">لا أوسمة</span>';
+function show(nextTab) {
+  tab = nextTab;
+  render();
 }
-function startNotifs(uid){
-  notifStop?.();const q=query(collection(db,'notifications'),where('userId','==',uid),orderBy('createdAt','desc'),limit(20));
-  notifStop=onSnapshot(q,s=>{const it=s.docs.map(d=>({id:d.id,...d.data()}));const un=it.filter(x=>!x.read).length;
-    $('notifC').textContent=un;$('notifC').classList.toggle('hidden',un===0);
-    $('notifM').innerHTML=it.map(n=>`<div class="ni ${n.read?'':'unread'}" onclick="window.mr('${n.id}')"><div>${esc(n.text)}</div></div>`).join('')||'<div class="ni">لا إشعارات</div>';
-  });
-}
-window.mr=async id=>updateDoc(doc(db,'notifications',id),{read:true});
-$('notifBtn').onclick=e=>{e.stopPropagation();$('notifM').classList.toggle('hidden')};
-document.addEventListener('click',e=>{if(!$('notifM').contains(e.target)&&!$('notifBtn').contains(e.target))$('notifM').classList.add('hidden')});
 
-$('tchGear').onclick=()=>openPin('dash');
-$('tchBtn').onclick=()=>{$('drawer').classList.add('hidden');openPin('dash')};
-document.querySelectorAll('#tchTabs .stb').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tchTabs .stb').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderTch(b.dataset.t)});
-
-async function openPin(tab){
-  if(!user||prof.role!=='teacher')return toast('للمعلم فقط');
-  if(unlocked){go('teacher');renderTch(tab);return}
-  $('pinM').classList.remove('hidden');let pDoc=null;
-  try{const s=await getDoc(doc(db,'security','teacher_pin'));pDoc=s.exists()?s.data():null}catch{}
-  const first=!pDoc||!pDoc.hash;
-  $('pinT').textContent=first?'إنشاء رمز المعلم أول مرة':'رمز المعلم';
-  $('pinD').textContent=first?'اختر رمزاً (4+ أحرف)':'أدخل الرمز السري';$('pinI').value='';
-  $('pinOK').onclick=async()=>{const p=$('pinI').value.trim();if(p.length<4)return toast('4+ أحرف');
-    if(first){const salt=crypto.randomUUID();const h=await hashPin(p,salt);await setDoc(doc(db,'security','teacher_pin'),{hash:h,salt,updatedAt:serverTimestamp()});unlocked=true;$('pinM').classList.add('hidden');go('teacher');renderTch(tab)}
-    else{const h=await hashPin(p,pDoc.salt);if(h===pDoc.hash){unlocked=true;$('pinM').classList.add('hidden');go('teacher');renderTch(tab)}else toast('الرمز خاطئ')}
+async function render() {
+  if (!uid) return;
+  me = await read('users/' + uid);
+  canApprove = !!(await read('mods/' + uid)).approve;
+  const tabs = {
+    home: '\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629',
+    library: '\u0627\u0644\u0645\u0643\u062a\u0628\u0629',
+    groups: '\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0627\u062a'
   };
+  if (isTeacher || canApprove) {
+    tabs.admin = isTeacher ? '\ud83d\udc51 \u0627\u0644\u0644\u0648\u062d\u0629' : '\u2b50 \u0627\u0644\u0625\u0634\u0631\u0627\u0641';
+  }
+  $('nav').innerHTML = Object.entries(tabs).map(([k, t]) => btn(t, `show('${k}')`)).join('');
+  const views = { home, library, groups, admin };
+  $('app').innerHTML = await (views[tab] || home)();
 }
-$('pinNo').onclick=()=>$('pinM').classList.add('hidden');
 
-async function renderTch(t){
-  const b=$('tchBody');b.innerHTML='جاري التحميل...';if(prof.role!=='teacher')return;
-  if(t==='dash'){const [u,p,ba,c,bk,co]=await Promise.all([getDocs(collection(db,'users')),getDocs(collection(db,'posts')),getDocs(collection(db,'bayader')),getDocs(collection(db,'courses')),getDocs(collection(db,'books')),getDocs(collection(db,'consultations'))]);
-    b.innerHTML=`<div class="sg"><div class="sb"><div class="sn">${u.size}</div><small>مشتركين</small></div><div class="sb o"><div class="sn">${p.size}</div><small>منشورات</small></div><div class="sb g"><div class="sn">${ba.size}</div><small>بيادر</small></div><div class="sb"><div class="sn">${c.size}</div><small>كورسات</small></div><div class="sb o"><div class="sn">${bk.size}</div><small>كتب</small></div><div class="sb g"><div class="sn">${co.size}</div><small>استشارات</small></div></div>`}
-  else if(t==='users'){const s=await getDocs(collection(db,'users'));b.innerHTML=s.docs.map(d=>{const u=d.data();return `<div class="row" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><div><strong>${esc(u.name||d.id)}</strong> ${roleBadge(u.role)}<br><small style="color:var(--m)">${esc(u.email||'')}</small></div><div style="display:flex;gap:5px"><button class="btn sm sec" onclick="window.sr('${d.id}','student')">طالب</button><button class="btn sm gld" onclick="window.sr('${d.id}','moderator')">⭐</button><button class="btn sm gld" onclick="window.sr('${d.id}','teacher')">👑</button><button class="btn sm dng" onclick="window.ban('${d.id}')">حظر</button></div></div>`}).join('')}
-  else if(t==='badges'){const DEF=[{id:'star',name:'نجمة',icon:'⭐'},{id:'crown',name:'تاج',icon:'👑'},{id:'crescent',name:'هلال',icon:'🌙'},{id:'phoenix',name:'عنقاء',icon:'🦅'},{id:'sun',name:'شمس',icon:'☀️'}];
-    for(const x of DEF)await setDoc(doc(db,'badges',x.id),x,{merge:true}).catch(()=>{});
-    const [us,ubs]=await Promise.all([getDocs(collection(db,'users')),getDocs(collection(db,'user_badges'))]);
-    b.innerHTML=`<form id="gbF"><select id="gbU">${us.docs.map(d=>`<option value="${d.id}">${esc(d.data().name)}</option>`).join('')}</select><select id="gbB">${DEF.map(x=>`<option value="${x.id}">${x.icon} ${x.name}</option>`).join('')}</select><button class="btn gld">منح</button></form>`+ubs.docs.map(d=>{const x=d.data(),u=us.docs.find(y=>y.id===x.userId)?.data(),bd=DEF.find(y=>y.id===x.badgeId);return `<div class="row" style="display:flex;justify-content:space-between"><span>${esc(u?.name)} — ${bd?.icon} ${bd?.name}</span><button class="btn sm dng" onclick="window.dl('user_badges','${d.id}')">إزالة</button></div>`}).join('');
-    $('gbF').onsubmit=async e=>{e.preventDefault();await addDoc(collection(db,'user_badges'),{userId:$('gbU').value,badgeId:$('gbB').value,grantedBy:user.uid,grantedAt:serverTimestamp()});toast('تم المنح');renderTch('badges')}}
-  else if(t==='groups'){const s=await getDocs(collection(db,'group_requests'));b.innerHTML=s.docs.map(d=>{const r=d.data();return `<div class="row"><strong>${esc(r.name)}</strong> <a href="${esc(r.facebookUrl)}" target="_blank" style="color:var(--s)">فيسبوك</a> (${r.status})<div style="margin-top:6px"><button class="btn sm gld" onclick="window.gr('${d.id}','${r.userId}','approved')">قبول</button><button class="btn sm dng" onclick="window.gr('${d.id}','${r.userId}','rejected')">رفض</button></div></div>`}).join('')||'<p style="color:var(--m)">لا طلبات</p>'}
-  else if(t==='courses'||t==='books'){const c=t;const s=await getDocs(query(collection(db,c),orderBy('createdAt','desc')));
-    b.innerHTML=`<form id="lf"><input id="lT" placeholder="الاسم" required><textarea id="lD" placeholder="الوصف" required></textarea><input type="file" id="lI" accept="image/*"><button class="btn">إضافة</button></form>`+s.docs.map(d=>`<div class="row" style="display:flex;justify-content:space-between"><span>${esc(d.data().title)}</span><button class="btn sm dng" onclick="window.dl('${c}','${d.id}')">حذف</button></div>`).join('');
-    $('lf').onsubmit=async e=>{e.preventDefault();let u='';const f=$('lI').files[0];if(f){const r=ref(storage,`${c}/${Date.now()}_${f.name}`);await uploadBytes(r,f);u=await getDownloadURL(r)}
-      await addDoc(collection(db,c),{title:$('lT').value.trim(),description:$('lD').value.trim(),imageUrl:u,createdAt:serverTimestamp()});toast('تمت الإضافة');renderTch(c)}}
-  else if(t==='consults'){const s=await getDocs(query(collection(db,'consultations'),orderBy('createdAt','desc')));b.innerHTML=s.docs.map(d=>{const c=d.data();return `<div class="row"><strong>${esc(c.userName)}</strong> (${c.status})<p>${esc(c.text)}</p><button class="btn sm gld" onclick="window.rc('${d.id}','approved')">موافقة</button><button class="btn sm dng" onclick="window.rc('${d.id}','rejected')">رفض</button></div>`}).join('')||'<p style="color:var(--m)">لا استشارات</p>'}
-  else if(t==='bayader'){b.innerHTML=bayCache.map(x=>`<div class="row"><strong>${esc(x.authorName)}</strong> (${x.status})<p>${esc(x.text)}</p><div style="display:flex;gap:5px"><button class="btn sm gld" onclick="window.rb('${x.id}','approved')">قبول</button><button class="btn sm dng" onclick="window.rb('${x.id}','rejected')">رفض</button><button class="btn sm sec" onclick="window.sh('${x.id}')">هدهد اليوم</button></div></div>`).join('')||'<p style="color:var(--m)">لا مشاركات</p>'}
-  else if(t==='pms'){const s=await getDocs(query(collection(db,'private_messages'),orderBy('createdAt','desc')));b.innerHTML=s.docs.map(d=>{const m=d.data();return `<div class="row"><strong>${esc(m.fromName)}</strong>: ${esc(m.text)}${m.reply?`<div style="color:var(--g)">ردك: ${esc(m.reply)}</div>`:''}<input id="pmr-${d.id}" placeholder="رد..." style="margin-top:6px"><button class="btn sm" onclick="window.rp('${d.id}','${m.from}')">إرسال</button></div>`}).join('')||'<p style="color:var(--m)">لا رسائل</p>'}
-  else if(t==='settings'){b.innerHTML=`<form id="cfgF"><label>واتساب المعلم</label><input id="cw" value="${esc(cfg.whatsapp)}"><label>رابط مجموعة فيسبوك</label><input id="cf" value="${esc(cfg.facebookGroupUrl)}"><button class="btn gld">حفظ</button></form>`;
-    $('cfgF').onsubmit=async e=>{e.preventDefault();await setDoc(doc(db,'config','app'),{whatsapp:$('cw').value.trim(),facebookGroupUrl:$('cf').value.trim()},{merge:true});toast('تم الحفظ')}}
+async function home() {
+  const posts = await rows('bayader');
+  const chosen = await read('config/hudhud');
+  const n = Math.floor(Date.parse(day()) / 86400000);
+  let msg = posts.length ? (posts[n % posts.length].data().text || '') : '\u0644\u0627 \u062a\u0648\u062c\u062f \u0631\u0633\u0627\u0644\u0629 \u0628\u0639\u062f';
+  if (chosen.date === day() && chosen.text) msg = chosen.text;
+
+  const q = [
+    ['\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 \u0627\u0644\u0646\u0627\u064a \u0643\u064a\u0641 \u064a\u062d\u0643\u064a\u060c \u0648\u0645\u0646 \u0623\u0644\u0645 \u0627\u0644\u0641\u0631\u0627\u0642 \u064a\u0634\u0643\u0648.', 1],
+    ['\u0643\u0644 \u0645\u0646 \u0627\u0628\u062a\u0639\u062f \u0639\u0646 \u0623\u0635\u0644\u0647\u060c \u064a\u0637\u0644\u0628 \u0645\u0646 \u062c\u062f\u064a\u062f \u0632\u0645\u0627\u0646 \u0648\u0635\u0627\u0644\u0647.', 4],
+    ['\u0645\u0646 \u0644\u0627 \u064a\u0631\u0639\u0627\u0647 \u0627\u0644\u0639\u0634\u0642 \u064a\u0628\u0642\u0649 \u0643\u0637\u0627\u0626\u0631 \u0628\u0644\u0627 \u062c\u0646\u0627\u062d.', 31]
+  ][n % 3];
+
+  return (
+    `<h1>\u0623\u0647\u0644\u0627\u064b ${esc(me.name || '')}</h1>` +
+    card('\u0647\u062f\u0647\u062f \u0627\u0644\u0631\u0648\u062d', esc(msg)) +
+    card('\u0645\u0642\u0648\u0644\u0629 \u0627\u0644\u064a\u0648\u0645', `${esc(q[0])}<br><small>\u0627\u0644\u0631\u0648\u0645\u064a\u060c \u0627\u0644\u0645\u062b\u0646\u0648\u064a 1\u060c \u0627\u0644\u0628\u064a\u062a ${q[1]}</small>`) +
+    card('\u0637\u0644\u0628 \u0627\u0633\u062a\u0634\u0627\u0631\u0629 \u062e\u0627\u0635\u0629',
+      '<textarea id="ask" placeholder="\u0633\u0626\u0627\u0644\u0643"></textarea>' +
+      btn('\u0625\u0631\u0633\u0627\u0644 \u0639\u0628\u0631 \u0648\u0627\u062a\u0633\u0627\u0628', "whatsapp('\u0637\u0644\u0628 \u0627\u0633\u062a\u0634\u0627\u0631\u0629: ' + val('ask'))")
+    ) +
+    btn('\u0645\u0634\u0627\u0631\u0643\u0629 \u0627\u0644\u062a\u0637\u0628\u064a\u0642', 'share()') +
+    btn('\u062e\u0631\u0648\u062c', 'auth.signOut()')
+  );
 }
-window.sr=async(uid,r)=>{await updateDoc(doc(db,'users',uid),{role:r,modPermissions:[]});toast('تم التحديث');renderTch('users')};
-window.ban=async uid=>{await updateDoc(doc(db,'users',uid),{banned:true});toast('تم الحظر')};
-window.gr=async(id,uid,st)=>{await updateDoc(doc(db,'group_requests',id),{status:st});await addDoc(collection(db,'notifications'),{userId:uid,text:st==='approved'?'تمت الموافقة على طلب فيسبوك':'تم رفض طلب فيسبوك',read:false,createdAt:serverTimestamp()});toast('تم');renderTch('groups')};
-window.rc=async(id,st)=>{await updateDoc(doc(db,'consultations',id),{status:st});toast('تم');renderTch('consults')};
-window.rb=async(id,st)=>{await updateDoc(doc(db,'bayader',id),{status:st});toast('تم');renderTch('bayader')};
-window.sh=async id=>{await setDoc(doc(db,'config','app'),{hodhodManualId:id},{merge:true});toast('تم التعيين')};
-window.rp=async(id,from)=>{const v=$('pmr-'+id).value.trim();if(!v)return;await updateDoc(doc(db,'private_messages',id),{reply:v});await addDoc(collection(db,'notifications'),{userId:from,text:'رد المعلم: '+v,read:false,createdAt:serverTimestamp()});toast('تم الرد');renderTch('pms')};
 
-$('fbBtn').onclick=()=>$('fbM').classList.remove('hidden');
-$('fbNo').onclick=()=>$('fbM').classList.add('hidden');
-$('fbForm').onsubmit=async e=>{e.preventDefault();await addDoc(collection(db,'group_requests'),{userId:user.uid,name:$('fbName').value.trim(),facebookUrl:$('fbUrl').value.trim(),status:'pending',createdAt:serverTimestamp()});e.target.reset();$('fbM').classList.add('hidden');toast('تم الإرسال')};
-$('pmBtn').onclick=()=>$('pmM').classList.remove('hidden');
-$('pmNo').onclick=()=>$('pmM').classList.add('hidden');
-$('pmForm').onsubmit=async e=>{e.preventDefault();await addDoc(collection(db,'private_messages'),{from:user.uid,fromName:prof.name,to:'teacher',text:$('pmT').value.trim(),reply:'',createdAt:serverTimestamp()});e.target.reset();$('pmM').classList.add('hidden');toast('تم الإرسال')};
+function share() {
+  if (navigator.share) navigator.share({ url: location.href });
+  else prompt('\u0627\u0646\u0633\u062e \u0627\u0644\u0631\u0627\u0628\u0637', location.href);
+}
 
-onAuthStateChanged(auth,async u=>{
-  user=u;unsubs.forEach(x=>x());unsubs=[];notifStop?.();
-  if(!u){prof={role:'student',name:'زائر'};return}
-  const s=await getDoc(doc(db,'users',u.uid));if(s.exists())prof={id:u.uid,...s.data()};
-  $('uName').textContent=prof.name||u.email;
-  $('uBadge').innerHTML=(prof.name||'')+' '+roleBadge(prof.role);
-  const isT=prof.role==='teacher';$('tchGear').classList.toggle('hidden',!isT);$('tchBtn').classList.toggle('hidden',!isT);
-  $('auth').classList.add('hidden');$('shell').classList.remove('hidden');startAll();loadProfile();
-});
+async function library() {
+  const list = (await rows('courses')).map(d => {
+    const c = d.data();
+    return card(
+      esc(c.title),
+      esc(c.about) + (c.price ? '<br>' + esc(c.price) : '') +
+      (c.type === 'book' ? btn('\u0637\u0644\u0628 \u0639\u0628\u0631 \u0648\u0627\u062a\u0633\u0627\u0628', `order('${d.id}')`) : '') +
+      (isTeacher ? btn('\u062d\u0630\u0641', `remove_('courses/${d.id}')`) : '')
+    );
+  }).join('');
+  return '<h1>\u0627\u0644\u0643\u0648\u0631\u0633\u0627\u062a \u0648\u0627\u0644\u0643\u062a\u0628</h1>' + (list || '<p>\u0644\u0627 \u064a\u0648\u062c\u062f \u0645\u062d\u062a\u0648\u0649 \u0628\u0639\u062f</p>');
+}
+
+async function order(id) {
+  const doc = await read('courses/' + id);
+  whatsapp('\u0623\u0631\u063a\u0628 \u0628\u0643\u062a\u0627\u0628: ' + (doc.title || id));
+}
+
+function remove_(path) {
+  run(db.doc(path).delete().then(render));
+}
+
+async function groups() {
+  const approved = me.status === 'approved';
+  const paid = !!(me.telegramUntil && me.telegramUntil.toDate() > new Date());
+  const pay = await read('config/pay');
+  let h = '<h1>\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0627\u062a</h1>';
+  if (approved) {
+    h += btn('\u0641\u064a\u0633\u0628\u0648\u0643', "go('links/facebook')") + btn('\u0648\u0627\u062a\u0633\u0627\u0628', "go('links/whatsapp')");
+  } else {
+    h += card('\u0627\u0644\u0627\u0646\u0636\u0645\u0627\u0645 \u0644\u0641\u064a\u0633\u0628\u0648\u0643 \u0648\u0648\u0627\u062a\u0633\u0627\u0628',
+      '\u0623\u0631\u0633\u0644 \u0631\u0645\u0632 \u0637\u0644\u0628\u0643 \u0644\u0644\u0645\u0639\u0644\u0645: <b>' + uid.slice(0, 6) + '</b>' +
+      btn('\u0625\u0631\u0633\u0627\u0644 \u0639\u0628\u0631 \u0648\u0627\u062a\u0633\u0627\u0628', "whatsapp('\u0637\u0644\u0628 \u0627\u0646\u0636\u0645\u0627\u0645\u060c \u0631\u0645\u0632\u064a: " + uid.slice(0, 6) + "')")
+    );
+  }
+  if (paid) {
+    h += btn('\u062a\u0644\u063a\u0631\u0627\u0645', "go('links/telegram')") + btn('\u0627\u0644\u0645\u0635\u062f\u0631', "go('links/masdar')");
+  } else {
+    h += card('\u062a\u0644\u063a\u0631\u0627\u0645 \u0648\u0627\u0644\u0645\u0635\u062f\u0631',
+      '\u0644\u0644\u0645\u0634\u062a\u0631\u0643\u064a\u0646. \u0627\u0644\u0633\u0639\u0631: ' + esc(pay.price || '15') + '$ \u0634\u0647\u0631\u064a\u0627\u064b' +
+      btn('\u0637\u0644\u0628 \u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643', "whatsapp('\u0623\u0631\u063a\u0628 \u0628\u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643: " + esc(me.name || '') + "')")
+    );
+  }
+  return h;
+}
+
+async function admin() {
+  const usersHtml = (await rows('users')).map(d => {
+    const u = d.data();
+    const st = u.status === 'approved' ? '\u0645\u0642\u0628\u0648\u0644' : (u.status === 'rejected' ? '\u0645\u0631\u0641\u0648\u0636' : '\u0642\u064a\u062f \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631');
+    return card(
+      esc(u.name || '') + ' (' + d.id.slice(0, 6) + ')',
+      esc(u.email || '') + '<br>' + st +
+      (isTeacher ?
+        btn('\u0642\u0628\u0648\u0644', `status('${d.id}', 'approved')`) +
+        btn('\u0631\u0641\u0636', `status('${d.id}', 'rejected')`) +
+        btn('\u062a\u0641\u0639\u064a\u0644 \u062a\u0644\u063a\u0631\u0627\u0645 30 \u064a\u0648\u0645', `activate('${d.id}')`) +
+        btn('\u062a\u0639\u064a\u064a\u0646 \u0645\u0634\u0631\u0641', `mod('${d.id}', true)`) +
+        btn('\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u0625\u0634\u0631\u0627\u0641', `mod('${d.id}', false)`)
+      : '')
+    );
+  }).join('');
+
+  if (!isTeacher) return '<h1>\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629</h1>' + usersHtml;
+
+  const link = (t, p) => btn(t, `setUrl('${p}')`);
+  return (
+    '<h1>\u0644\u0648\u062d\u0629 \u0627\u0644\u0645\u0639\u0644\u0645</h1>' +
+    card('\u0627\u0644\u0631\u0648\u0627\u0628\u0637 \u0648\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a',
+      link('\u0641\u064a\u0633\u0628\u0648\u0643', 'links/facebook') +
+      link('\u0648\u0627\u062a\u0633\u0627\u0628', 'links/whatsapp') +
+      link('\u062a\u0644\u063a\u0631\u0627\u0645', 'links/telegram') +
+      link('\u0627\u0644\u0645\u0635\u062f\u0631', 'links/masdar') +
+      btn('\u0631\u0642\u0645 \u0648\u0627\u062a\u0633\u0627\u0628 \u0648\u0633\u0639\u0631 \u062a\u0644\u063a\u0631\u0627\u0645', 'settings()')
+    ) +
+    card('\u0625\u0636\u0627\u0641\u0629 \u0643\u0648\u0631\u0633 \u0623\u0648 \u0643\u062a\u0627\u0628',
+      input('title', '\u0627\u0644\u0627\u0633\u0645') +
+      input('about', '\u0627\u0644\u0648\u0635\u0641') +
+      input('price', '\u0627\u0644\u0633\u0639\u0631 (\u0644\u0644\u0643\u062a\u0628\u060c \u0627\u062e\u062a\u064a\u0627\u0631\u064a)') +
+      btn('\u0625\u0636\u0627\u0641\u0629 \u0643\u0648\u0631\u0633', "add('course')") +
+      btn('\u0625\u0636\u0627\u0641\u0629 \u0643\u062a\u0627\u0628', "add('book')")
+    ) +
+    card('\u0628\u064a\u0627\u062f\u0631 \u0627\u0644\u0639\u0634\u0642',
+      '<textarea id="post"></textarea>' +
+      btn('\u0625\u0636\u0627\u0641\u0629 \u0645\u0646\u0634\u0648\u0631', 'post(false)') +
+      btn('\u0627\u062c\u0639\u0644\u0647 \u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u064a\u0648\u0645', 'post(true)')
+    ) +
+    '<h3>\u0627\u0644\u0623\u0639\u0636\u0627\u0621</h3>' + usersHtml
+  );
+}
+
+function status(id, s) {
+  run(db.doc('users/' + id).update({ status: s }).then(render));
+}
+
+function mod(id, on) {
+  run(db.doc('mods/' + id).set({ approve: on }).then(() => alert('\u062a\u0645')));
+}
+
+function activate(id) {
+  const until = firebase.firestore.Timestamp.fromMillis(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  run(db.doc('users/' + id).update({ telegramUntil: until }).then(() => alert('\u062a\u0645 \u0627\u0644\u062a\u0641\u0639\u064a\u0644')));
+}
+
+function setUrl(path) {
+  const url = prompt('\u0627\u0644\u0635\u0642 \u0627\u0644\u0631\u0627\u0628\u0637 (https)');
+  if (url && /^https:\/\//.test(url)) run(db.doc(path).set({ url }));
+}
+
+function settings() {
+  const whatsappNum = prompt('\u0631\u0642\u0645 \u0648\u0627\u062a\u0633\u0627\u0628 \u0645\u0639 \u0631\u0645\u0632 \u0627\u0644\u0628\u0644\u062f');
+  const price = whatsappNum && prompt('\u0633\u0639\u0631 \u062a\u0644\u063a\u0631\u0627\u0645 \u0628\u0627\u0644\u062f\u0648\u0644\u0627\u0631', '15');
+  if (price) run(db.doc('config/pay').set({ whatsapp: whatsappNum, price }, { merge: true }));
+}
+
+function add(type) {
+  if (!val('title')) return alert('\u0627\u0643\u062a\u0628 \u0627\u0644\u0627\u0633\u0645');
+  run(db.collection('courses').add({ type, title: val('title'), about: val('about'), price: val('price') })
+    .then(() => alert('\u062a\u0645\u062a \u0627\u0644\u0625\u0636\u0627\u0641\u0629')));
+}
+
+function post(today) {
+  const text = val('post');
+  if (!text) return;
+  const op = today ? db.doc('config/hudhud').set({ text, date: day() }) : db.collection('bayader').add({ text });
+  run(op.then(() => alert('\u062a\u0645')));
+}
 </script>
 </body>
 </html>
