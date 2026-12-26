@@ -1,0 +1,67 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Create Android project
+        run: |
+          mkdir -p app/www
+          cp index.html app/www/
+          cd app
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npx cap init "البعد الخامس" com.b3dkhamis.app --web-dir www
+          npx cap add android
+
+      - name: Configure AndroidManifest
+        working-directory: app/android
+        run: |
+          # Add INTERNET permission
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>\n    <application|' app/src/main/AndroidManifest.xml
+          # Show manifest for verification
+          cat app/src/main/AndroidManifest.xml
+
+      - name: Set app name and theme
+        working-directory: app/android
+        run: |
+          # Update app name to Arabic
+          sed -i 's|<string name="app_name">.*</string>|<string name="app_name">البعد الخامس</string>|' app/src/main/res/values/strings.xml
+          sed -i 's|<string name="title_activity_main">.*</string>|<string name="title_activity_main">البعد الخامس</string>|' app/src/main/res/values/strings.xml
+
+      - name: Make gradlew executable
+        working-directory: app/android
+        run: chmod +x gradlew
+
+      - name: Build Debug APK
+        working-directory: app/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: b3d-khamis-debug-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
