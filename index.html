@@ -63,9 +63,15 @@ fieldset button{width:44px;background:none;box-shadow:none;margin:0;padding:6px}
 .link{background:none;box-shadow:none;color:#4A9EFF}
 button:disabled{opacity:.6}
 .hero{height:250px}
+#menu{position:fixed;top:8px;right:8px;width:42px;height:42px;padding:0;margin:0;z-index:9;border-radius:50%}
+.sheet>div{max-height:88vh;overflow-y:auto;box-sizing:border-box}
+.sheet img{width:100%;border-radius:18px}
+.msg{padding:9px 13px;border-radius:16px;margin:6px 0;background:#1A2238;width:fit-content;max-width:80%}
+.msg.mine{background:#FF6B1A;color:#111;margin-inline-start:auto}
 </style>
 </head>
 <body>
+<button id="menu" class="hide" onclick="drawer()">☰</button>
 <main id="app">جارٍ التحميل...</main>
 <nav id="nav"></nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -109,6 +115,7 @@ const rows = async col => { try { return (await db.collection(col).get()).docs; 
 
 auth.onAuthStateChanged(async u => {
   uid = u && u.uid; tab = 'home';
+  $('menu').classList.toggle('hide', !u);
   if (!u) return login();
   isTeacher = u.email === 'mohammadraouf369@gmail.com';
   if (isTeacher) tab = 'admin';
@@ -187,8 +194,9 @@ async function render() {
   if (!uid) return;
   me = await read('users/' + uid);
   Object.assign(names, await read('config/names'));
+  db.doc('profiles/' + uid).set({ name: isTeacher ? 'المعلم محمد رؤوف' : me.name || 'عضو' }).catch(() => {});
   canApprove = !!(await read('mods/' + uid)).approve;
-  const tabs = { home: '🏠<br>الرئيسية', library: '📚<br>المكتبة', groups: '🤝<br>المجموعات' };
+  const tabs = { home: '🏠<br>الرئيسية', library: '📚<br>نفحات', groups: '🤝<br>المجموعات' };
   tabs.account = '👤<br>حسابي';
   if (isTeacher || canApprove) tabs.admin = isTeacher ? '👑<br>اللوحة' : '⭐<br>الإشراف';
   $('nav').innerHTML = Object.entries(tabs)
@@ -199,20 +207,69 @@ async function render() {
 
 async function home() {
   const posts = await rows('bayader'), chosen = await read('config/hudhud');
+  daily = await read('config/daily');
   const n = Math.floor(Date.parse(day()) / 86400000);
   let msg = posts.length ? posts[n % posts.length].data().text : 'لا توجد رسالة بعد';
   if (chosen.date === day()) msg = chosen.text;
-  const q = [['استمع إلى الناي كيف يحكي، ومن ألم الفراق يشكو.', 1],
-    ['كل من ابتعد عن أصله، يطلب من جديد زمان وصاله.', 4],
-    ['من لا يرعاه العشق يبقى كطائر بلا جناح.', 31]][n % 3];
+  if (!daily.image) daily = { image: ART[n % ART.length], text: 'من لا يرعاه العشق يبقى كطائر بلا جناح. (الرومي، المثنوي ١، البيت 31)' };
   const tile = (icon, t, code) => btn('<b>' + icon + '</b>' + t, code);
-  return `<h1>أهلاً ${esc(isTeacher ? 'أستاذ محمد 👑' : me.name)}</h1>` +
-    `<div class="quote" style="--img:url(${ART[n % ART.length]})">${q[0]}<br><small>الرومي، المثنوي ١، البيت ${q[1]}</small></div>` +
+  return `<h1>حللتَ أهلاً ووطئتَ سهلاً<br>${esc(isTeacher ? 'أستاذ محمد 👑' : me.name)}</h1>` +
+    `<div class="quote" style="--img:url('${esc(daily.image)}')" onclick="openDaily()">${esc(daily.text.slice(0, 90))}<br><small>اضغط لقراءة المنشور</small></div>` +
     card('🕊️ ' + esc(names.hudhud), esc(msg)) + '<div class="tiles">' +
-    tile('📚', 'المكتبة', "show('library')") + tile('🤝', 'المجموعات', "show('groups')") +
-    tile('✉️', 'استشارة', "$('ask').focus()") + '</div>' +
-    card('طلب استشارة خاصة', '<textarea id="ask" placeholder="سؤالك"></textarea>' +
-      btn('إرسال عبر واتساب', "whatsapp('طلب استشارة: ' + val('ask'))"));
+    tile('📚', 'نفحات جوهرية', "show('library')") + tile('🤝', 'المجموعات', "show('groups')") +
+    tile('✉️', 'استشارة', 'consult()') + '</div>';
+}
+let daily = {};
+function sheet(html) {
+  const s = document.createElement('div'); s.className = 'sheet';
+  s.innerHTML = '<div>' + html + '<button class="link">إغلاق</button></div>';
+  s.querySelector('.link').onclick = () => { s.stop && s.stop(); s.remove(); };
+  document.body.appendChild(s); return s;
+}
+const openDaily = () => sheet(`<img src="${esc(daily.image)}"><p>${lines(daily.text)}</p>` +
+  btn('💾 حفظ في نفحات جوهرية', 'saveDaily()'));
+const saveDaily = () => run(db.collection('saved').add({ uid, image: daily.image, text: daily.text, date: day() })
+  .then(() => toast('حُفظ في نفحات جوهرية')));
+async function consult() {
+  const v = await ask('طلب استشارة خاصة', [['اكتب سؤالك']]);
+  if (v) whatsapp('طلب استشارة من ' + (me.name || '') + ': ' + v[0]);
+}
+const join = () => run(db.doc('joins/' + uid).set({ uid }).then(render));
+function publishDaily() {
+  const file = $('dimg').files[0], text = val('dtext');
+  if (!file || !text) return toast('اختر صورة واكتب النص');
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'), k = Math.min(1, 800 / Math.max(img.width, img.height));
+    c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    run(db.doc('config/daily').set({ image: c.toDataURL('image/jpeg', 0.6), text, date: day() })
+      .then(() => toast('تم نشر صورة اليوم')));
+  };
+  img.src = URL.createObjectURL(file);
+}
+async function drawer() {
+  const list = (await rows('profiles')).filter(d => d.id !== uid);
+  const s = sheet('<h3>المشتركون</h3><div class="list"></div>');
+  list.forEach(d => {
+    const b = document.createElement('button'); b.textContent = '👤 ' + d.data().name;
+    b.onclick = () => { s.remove(); chat(d.id, d.data().name); };
+    s.querySelector('.list').appendChild(b);
+  });
+}
+function chat(other, name) {
+  const s = sheet(`<h3>${esc(name)}</h3><div class="msgs"></div><input placeholder="رسالتك"><button>إرسال</button>`);
+  const field = s.querySelector('input');
+  s.querySelector('button').onclick = () => {
+    const text = field.value.trim(); if (!text) return;
+    field.value = '';
+    run(db.collection('messages').add({ members: [uid, other], from: uid, text, at: Date.now() }));
+  };
+  s.stop = db.collection('messages').where('members', 'array-contains', uid).onSnapshot(q => {
+    s.querySelector('.msgs').innerHTML = q.docs.map(d => d.data())
+      .filter(m => m.members.includes(other)).sort((a, b) => a.at - b.at)
+      .map(m => `<div class="msg ${m.from === uid ? 'mine' : ''}">${esc(m.text)}</div>`).join('');
+  }, e => toast('تعذر تحميل الرسائل: ' + e.message));
 }
 const share = () => navigator.share ? navigator.share({ url: location.href })
   : ask('انسخ الرابط', [['الرابط', location.href]]);
@@ -229,7 +286,9 @@ async function library() {
   const my = mine.map(d => { const o = d.data();
     return card(esc(o.item), states[o.status] + (o.reply ? '<p>' + lines(o.reply) + '</p>' +
       btn('إرسال تأكيد الدفع', `confirmPay('${d.id}')`) : '')); }).join('');
-  return (my ? '<h1>طلباتي</h1>' + my : '') + '<h1>الكورسات والكتب</h1>' + (list || '<p>لا يوجد محتوى بعد</p>');
+  const saved = await db.collection('saved').where('uid', '==', uid).get().then(q => q.docs).catch(() => []);
+  return '<h1>نفحات جوهرية</h1>' + (saved.map(d => card(esc(d.data().date), `<img style="width:100%;border-radius:16px" src="${esc(d.data().image)}"><p>${lines(d.data().text)}</p>` +
+    btn('حذف', `remove_('saved/${d.id}')`))).join('') || '<p style="text-align:center">لم تحفظ شيئاً بعد</p>') + (my ? '<h1>طلباتي</h1>' + my : '') + '<h1>الكورسات والكتب</h1>' + (list || '<p>لا يوجد محتوى بعد</p>');
 }
 const states = { new: 'بانتظار رد المعلم', replied: 'وصل رد المعلم', paid: 'تم تأكيد الدفع ✅' };
 const lines = t => esc(t).replace(/\n/g, '<br>');
@@ -271,13 +330,13 @@ const remove_ = path => run(db.doc(path).delete().then(render));
 
 async function groups() {
   const approved = me.status === 'approved';
+  const asked = !!(await read('joins/' + uid)).uid;
   const paid = me.telegramUntil && me.telegramUntil.toDate() > new Date();
   let h = '<h1>المجموعات</h1>';
   if (approved) h += btn(esc(names.facebook), "go('links/facebook')") +
     btn(esc(names.whatsapp), "go('links/whatsapp')");
-  else h += card('الانضمام لفيسبوك وواتساب', 'أرسل رمز طلبك للمعلم: <b>' +
-    uid.slice(0, 6) + '</b>' + btn('إرسال عبر واتساب',
-      "whatsapp('طلب انضمام، رمزي: ' + uid.slice(0, 6))"));
+  else h += card('الانضمام للمجموعات', me.status === 'rejected' ? 'لم تتم الموافقة على طلبك' :
+    asked ? '⏳ طلبك قيد المعالجة' : btn('انضمام', 'join()'));
   if (paid) h += btn(esc(names.telegram), "go('links/telegram')") +
     btn(esc(names.masdar), "go('links/masdar')");
   else h += card('تلغرام والمصدر', 'للمشتركين. السعر: ' +
@@ -293,10 +352,11 @@ const filter = q => document.querySelectorAll('.member').forEach(m =>
 const rowsList = items => '<div class="card list">' + items.map(([t, c]) => btn(t, c)).join('') + '</div>';
 async function admin() {
   const docs = await rows('users');
-  const waiting = docs.filter(d => d.data().status === 'pending').length;
+  const asked = (await rows('joins')).map(d => d.id);
+  const waiting = docs.filter(d => d.data().status === 'pending' && asked.includes(d.id)).length;
   const members = '<input placeholder="🔍 ابحث عن عضو" oninput="filter(this.value)">' +
     docs.map(d => { const u = d.data();
-      const state = { approved: '✅ مقبول', rejected: '⛔ مرفوض' }[u.status] || '⏳ طلب';
+      const state = { approved: '✅ مقبول', rejected: '⛔ مرفوض' }[u.status] || (asked.includes(d.id) ? '⏳ طلب انضمام' : 'عضو');
       return `<details class="card member"><summary>${esc(u.name)} · ${state}</summary>` +
         esc(u.email) + ' · ' + d.id.slice(0, 6) +
         (u.status === 'pending' || isTeacher ? btn('قبول', `status('${d.id}','approved')`) +
@@ -312,6 +372,8 @@ async function admin() {
   let body = members;
   if (section === 'orders') body = await ordersPanel();
   if (section === 'content') body =
+    card('صورة اليوم ومنشورها', '<input type="file" id="dimg" accept="image/*"><textarea id="dtext" rows="5" placeholder="نص المنشور"></textarea>' +
+      btn('نشر', 'publishDaily()')) +
     card('إضافة كورس أو كتاب', input('title', 'الاسم') + input('about', 'الوصف') +
       input('price', 'السعر (اختياري)') + btn('إضافة كورس', "add('course')") +
       btn('إضافة كتاب', "add('book')")) +
