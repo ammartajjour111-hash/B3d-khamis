@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="البعد الخامس">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>البعد الخامس — من الثنوية إلى الوحدانية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7138,6 +7145,30 @@ function pushDeviceId(userId, create) {
 }
 function pushDisabledKey(userId) { return 'b3d_push_disabled_' + userId; }
 
+let b3dSwRegPromise = null;
+function ensureAppServiceWorker() {
+  if (!window.isSecureContext || !('serviceWorker' in navigator)) return Promise.resolve(null);
+  if (!b3dSwRegPromise) {
+    const swUrl = new URL('./firebase-messaging-sw.js', document.baseURI).href;
+    b3dSwRegPromise = navigator.serviceWorker
+      .register(swUrl, { updateViaCache: 'none' })
+      .then(reg => {
+        try { reg.update().catch(() => {}); } catch (_) {}
+        return reg;
+      })
+      .catch(err => {
+        b3dSwRegPromise = null;
+        throw err;
+      });
+  }
+  return b3dSwRegPromise;
+}
+if (window.isSecureContext && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    ensureAppServiceWorker().catch(err => console.warn('PWA SW registration:', err && err.message));
+  }, { once: true });
+}
+
 async function registerPushDevice() {
   if (demoMode) throw new Error('المعاينة لا تسجل أجهزة أو ترسل إشعارات حقيقية');
   if (!uid || !auth?.currentUser || auth.currentUser.uid !== uid) throw new Error('سجّل الدخول الحقيقي أولاً');
@@ -7145,7 +7176,8 @@ async function registerPushDevice() {
   if (!window.isSecureContext || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) throw new Error('هذا المتصفح لا يدعم الإشعارات الخلفية هنا، أو أن الموقع ليس HTTPS');
   if (!firebase.messaging || !(await Promise.resolve(firebase.messaging.isSupported()))) throw new Error('Firebase Messaging غير مدعوم في هذا المتصفح');
   const userId = uid;
-  const sw = await navigator.serviceWorker.register(new URL('./firebase-messaging-sw.js', document.baseURI).href);
+  const sw = await ensureAppServiceWorker();
+  if (!sw) throw new Error('تعذر تسجيل Service Worker للإشعارات');
   const token = await firebase.messaging().getToken({ vapidKey: pushPublic.vapidKey, serviceWorkerRegistration: sw });
   if (!token) throw new Error('لم يُرجع Firebase رمزاً للجهاز؛ تحقق من إعداد Cloud Messaging وإذن الإشعارات');
   if (uid !== userId || auth.currentUser?.uid !== userId) throw new Error('تغيّر الحساب أثناء التسجيل؛ أعد المحاولة');
