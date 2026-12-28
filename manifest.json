@@ -1,0 +1,43 @@
+{
+  "id": "./",
+  "name": "البعد الخامس",
+  "short_name": "البعد الخامس",
+  "description": "البعد الخامس — من الثنوية إلى الوحدانية: مجتمع روحاني معرفي يضم التأملات اليومية، موسوعة الأقوال، حضرة السماع، وقافلة العشاق.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#070B16",
+  "theme_color": "#070B16",
+  "categories": [
+    "lifestyle",
+    "education",
+    "social"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
