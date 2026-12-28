@@ -1,6 +1,6 @@
 /* خدمة PWA السريعة وإشعارات الخلفية — احفظ الملف بجانب index.html، بما فيه مسار GitHub Pages. */
 const APP_BASE = new URL(self.registration.scope);
-const PWA_CACHE = 'b3d-khamis-pwa-v3';
+const PWA_CACHE = 'b3d-khamis-pwa-v4';
 const CDN_CACHE = 'b3d-khamis-cdn-v1';
 
 const APP_CORE_PATHS = ['./', './index.html', './manifest.json'];
