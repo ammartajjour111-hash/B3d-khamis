@@ -1,8 +1,12 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.ammartajjour111_hash.twa",
-        "sha256_cert_fingerprints": ["EB:5F:AA:40:6C:AC:1C:FC:50:03:91:08:14:91:86:86:7B:E2:FC:33:1F:F8:5D:5A:BE:24:CA:F8:66:18:8B:77"]
-      }
-    }]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.ammartajjour111_hash.twa",
+      "sha256_cert_fingerprints": [
+        "EB:5F:AA:40:6C:AC:1C:FC:50:03:91:08:14:91:86:86:7B:E2:FC:33:1F:F8:5D:5A:BE:24:CA:F8:66:18:8B:77"
+      ]
+    }
+  }
+]
