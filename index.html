@@ -39,19 +39,20 @@
   --amber:#F59E0B;
   --rose:#F43F5E;
   --radius:22px;
-  --shadow:0 4px 12px rgba(0,0,0,0.28);
+  --shadow:0 8px 22px rgba(0,0,0,0.36);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--ivory);font-family:'Tajawal',system-ui,sans-serif;line-height:1.68;overflow-x:hidden;touch-action:manipulation;overscroll-behavior-y:contain}
 button,a,input,select,textarea{touch-action:manipulation}
-body{
-  position:relative;
-  background-color:#060913;
-  background-image:
-    radial-gradient(ellipse 92% 380px at 50% 0%, rgba(74,158,255,0.14), transparent 72%),
-    radial-gradient(ellipse 70% 340px at 15% 320px, rgba(42,27,74,0.42), transparent 70%),
-    linear-gradient(180deg,#080D1C 0%,#060913 520px,#060913 100%);
-  background-repeat:no-repeat;
+body{position:relative;background:#060913}
+body::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 85% 45% at 50% -8%, rgba(74,158,255,0.18), transparent 62%),
+    radial-gradient(ellipse 65% 45% at 88% 14%, rgba(255,107,26,0.13), transparent 58%),
+    radial-gradient(ellipse 75% 55% at 15% 40%, rgba(42,27,74,0.68), transparent 65%),
+    linear-gradient(180deg,#080D1C 0%,#060913 100%);
+  transform:translateZ(0);
 }
 ::-webkit-scrollbar{width:5px;height:5px}
 ::-webkit-scrollbar-thumb{background:rgba(245,200,76,0.28);border-radius:99px}
@@ -100,65 +101,11 @@ a{color:var(--sapphire);text-decoration:none}
   position:relative;width:40px;height:40px;border-radius:14px;
   border:1px solid var(--border-soft);background:rgba(255,255,255,0.05);
   color:var(--ivory);display:inline-flex;align-items:center;justify-content:center;
-  font-size:18px;cursor:pointer;transition:transform .11s ease,opacity .11s ease;padding:0;margin:0;box-shadow:none;flex-shrink:0;
+  font-size:18px;cursor:pointer;transition:.2s;padding:0;margin:0;box-shadow:none;flex-shrink:0;
 }
 .icon-btn:hover{background:rgba(245,200,76,0.14);border-color:var(--gold)}
 .icon-btn.sm{width:32px;height:32px;border-radius:10px;font-size:14px}
 .icon-btn.danger:hover{background:rgba(244,63,94,0.2);border-color:var(--rose);color:#fda4af}
-/* Sleek Top Dropdown Menu */
-.top-dd-backdrop{position:fixed;inset:0;z-index:68;background:rgba(3,5,12,0.35)}
-.top-dd{
-  position:fixed;top:56px;right:10px;z-index:70;
-  width:min(278px, calc(100vw - 20px));
-  background:linear-gradient(180deg,#131D38 0%,#0B1224 100%);
-  border:1px solid rgba(245,200,76,0.38);border-radius:18px;
-  padding:8px;box-shadow:0 10px 28px rgba(0,0,0,0.58);
-}
-@media (min-width:700px){
-  .top-dd{right:calc(50% - 330px)}
-}
-.top-dd-item{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  width:100%;margin:2px 0;padding:10px 12px;border-radius:13px;
-  background:transparent;border:0;color:var(--ivory);box-shadow:none;
-  font-size:14px;font-weight:700;text-align:right;cursor:pointer;
-  transition:transform .11s ease,opacity .11s ease;
-}
-.top-dd-item:hover,.top-dd-item:active{background:rgba(245,200,76,0.12);color:var(--gold)}
-.top-dd-item .dd-l{display:flex;align-items:center;gap:9px;min-width:0}
-.top-dd-item .dd-sub{font-size:11px;color:var(--muted);font-weight:500;display:block}
-.top-dd-sep{height:1px;background:var(--border-soft);margin:6px 4px}
-/* Compact ⋮ Menu beside every Group Card */
-.grp-menu-wrap{position:relative;flex-shrink:0}
-.grp-menu-btn{
-  width:34px;height:34px;min-width:34px;padding:0;margin:0;border-radius:11px;
-  background:rgba(255,255,255,0.05);border:1px solid var(--border-soft);
-  color:var(--ivory);font-size:18px;line-height:1;font-weight:800;box-shadow:none;
-}
-.grp-menu-btn:hover{border-color:var(--gold);background:rgba(245,200,76,0.12);color:var(--gold)}
-.grp-menu-pop{
-  position:absolute;top:38px;left:0;z-index:55;min-width:205px;
-  background:#111A32;border:1px solid rgba(245,200,76,0.38);border-radius:14px;
-  padding:6px;box-shadow:0 8px 22px rgba(0,0,0,0.58);
-  display:flex;flex-direction:column;gap:2px;
-}
-.grp-menu-pop button{
-  width:100%;margin:0;padding:8px 10px;border-radius:10px;
-  background:transparent;border:0;box-shadow:none;color:var(--ivory);
-  justify-content:flex-start;font-size:12.5px;font-weight:700;text-align:right;
-}
-.grp-menu-pop button:hover{background:rgba(245,200,76,0.12);color:var(--gold)}
-.grp-menu-pop button.danger{color:#fda4af}
-.grp-menu-pop button.danger:hover{background:rgba(244,63,94,0.16)}
-/* Distinct Tone Quick-Preview Chips */
-.tone-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0 10px}
-.tone-chip{
-  margin:0;padding:8px 10px;border-radius:12px;width:100%;
-  background:rgba(255,255,255,0.045);border:1px solid var(--border-soft);
-  color:var(--ivory);font-size:12px;font-weight:700;box-shadow:none;
-  justify-content:space-between;text-align:right;
-}
-.tone-chip:hover,.tone-chip.playing{border-color:var(--gold);background:rgba(245,200,76,0.15);color:#fde68a}
 .badge-dot{
   position:absolute;top:-4px;left:-4px;min-width:19px;height:19px;padding:0 5px;
   border-radius:99px;background:var(--rose);color:#fff;font-size:11px;font-weight:800;
@@ -212,7 +159,9 @@ main#app{max-width:680px;margin:0 auto;padding:14px 14px 150px}
   margin:12px 0;
   box-shadow:var(--shadow);
   position:relative;
+  contain:layout style;
 }
+main#app>.card,.vault-item{content-visibility:auto;contain-intrinsic-size:auto 140px}
 .card-soft{
   background:rgba(255,255,255,0.035);
   border:1px solid var(--border-soft);
@@ -236,7 +185,7 @@ main#app{max-width:680px;margin:0 auto;padding:14px 14px 150px}
   background:linear-gradient(155deg,rgba(38,22,72,0.94),rgba(13,22,46,0.96));
   border:1px solid rgba(245,200,76,0.44);
   border-right:4px solid var(--gold);
-  box-shadow:0 6px 18px rgba(0,0,0,0.38);
+  box-shadow:0 16px 40px rgba(0,0,0,0.52),0 0 28px rgba(245,200,76,0.08);
 }
 .vault-item{
   background:rgba(255,255,255,0.04);
@@ -254,7 +203,7 @@ button{
   width:100%;padding:12px 16px;margin:5px 0;border:0;border-radius:15px;
   background:linear-gradient(135deg,var(--ember),var(--gold));
   color:#090D1A;font-size:14.5px;font-weight:800;cursor:pointer;
-  box-shadow:0 3px 10px rgba(255,107,26,0.22);transition:transform .11s ease,opacity .11s ease;
+  box-shadow:0 6px 18px rgba(255,107,26,0.28);transition:transform .14s,opacity .15s,filter .15s;
 }
 button:active{transform:scale(0.985)}
 button:disabled{opacity:.55;cursor:not-allowed}
@@ -275,8 +224,14 @@ button.btn-join-idle{
 button.btn-join-ready{
   background:linear-gradient(135deg,#34D399,#6EE7B7);color:#052e1e;font-weight:900;
   border:1px solid rgba(167,243,208,0.95);
-  box-shadow:0 4px 14px rgba(16,185,129,0.34);
+  box-shadow:0 0 18px rgba(52,211,153,0.48),0 6px 20px rgba(16,185,129,0.30);
   opacity:1;filter:none;cursor:pointer;
+  animation:joinGlowPulse 2.4s ease-in-out infinite;
+  will-change:transform;
+}
+@keyframes joinGlowPulse{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.012);opacity:.94}
 }
 .join-hint{
   margin-top:8px;padding:9px 12px;border-radius:12px;font-size:12px;line-height:1.65;
@@ -291,6 +246,7 @@ button.btn-join-ready{
   margin:10px 0 12px;padding:12px;border-radius:16px;
   background:linear-gradient(180deg,rgba(12,24,38,0.86),rgba(8,18,28,0.92));
   border:1px solid rgba(245,200,76,0.24);
+  box-shadow:0 6px 20px rgba(0,0,0,0.22);
 }
 .fb-step-head{
   display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;
@@ -305,15 +261,16 @@ button.btn-join-ready{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   padding:9px 5px;border-radius:12px;text-align:center;min-height:66px;
   background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);
-  color:var(--muted);transition:transform .11s ease,opacity .11s ease;cursor:pointer;font-family:inherit;width:100%;
+  color:var(--muted);transition:.18s ease;cursor:pointer;font-family:inherit;width:100%;
 }
+.fb-step-item.is-static{cursor:default}
 .fb-step-item.active-gold{
   background:rgba(245,200,76,0.12);border-color:rgba(245,200,76,0.68);
-  color:#fde68a;
+  color:#fde68a;box-shadow:0 0 14px rgba(245,200,76,0.16);
 }
 .fb-step-item.active-emerald{
   background:rgba(16,185,129,0.16);border-color:rgba(52,211,153,0.72);
-  color:#a7f3d0;
+  color:#a7f3d0;box-shadow:0 0 14px rgba(16,185,129,0.2);
 }
 .fb-step-item.done{
   background:rgba(16,185,129,0.1);border-color:rgba(52,211,153,0.38);color:#6ee7b7;
@@ -375,7 +332,7 @@ input[type="range"]{padding:0;margin:0;accent-color:var(--gold);cursor:pointer;b
   position:relative;height:255px;border-radius:28px;overflow:hidden;
   background:linear-gradient(180deg,rgba(6,9,19,0.15) 0%,rgba(6,9,19,0.88) 88%,#060913 100%),var(--img) center 25%/cover,#0F172F;
   border:1px solid rgba(245,200,76,0.35);
-  box-shadow:0 6px 18px rgba(0,0,0,0.42);
+  box-shadow:0 12px 32px rgba(0,0,0,0.52);
   display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:22px 18px;
 }
 .auth-hero .inf-badge{
@@ -404,9 +361,9 @@ input[type="range"]{padding:0;margin:0;accent-color:var(--gold);cursor:pointer;b
   min-height:300px;border-radius:26px;overflow:hidden;position:relative;cursor:pointer;
   background:linear-gradient(180deg,rgba(6,9,19,0.12) 15%,rgba(6,9,19,0.93) 86%),var(--img) center/cover,#0F172F;
   border:1px solid rgba(245,200,76,0.42);
-  box-shadow:0 6px 16px rgba(0,0,0,0.36);
+  box-shadow:0 10px 26px rgba(0,0,0,0.45);
   display:flex;flex-direction:column;justify-content:flex-end;padding:22px 20px;margin:12px 0;
-  transition:transform .11s ease;
+  transition:transform .2s;
 }
 .quote-hero:hover{transform:translateY(-2px)}
 .quote-hero .tag{
@@ -523,8 +480,8 @@ nav#nav button.on{color:var(--gold);background:rgba(245,200,76,0.12)}
   background:linear-gradient(180deg,#151F3A 0%,#0E1529 100%);
   width:100%;max-width:660px;max-height:89vh;overflow-y:auto;
   border-radius:28px 28px 0 0;border-top:1px solid rgba(245,200,76,0.35);
-  padding:18px 18px 26px;animation:slideUp .12s ease-out;
-  box-shadow:0 -8px 24px rgba(0,0,0,0.55);
+  padding:18px 18px 26px;animation:slideUp .15s ease-out;
+  box-shadow:0 -18px 50px rgba(0,0,0,0.7);
 }
 @keyframes slideUp{from{transform:translateY(36px);opacity:0}to{transform:translateY(0);opacity:1}}
 .sheet-handle{width:44px;height:4px;border-radius:99px;background:rgba(255,255,255,0.22);margin:0 auto 12px}
@@ -553,14 +510,14 @@ nav#nav button.on{color:var(--gold);background:rgba(245,200,76,0.12)}
 }
 .toggle{
   position:relative;width:46px;height:26px;border-radius:99px;
-  background:rgba(255,255,255,0.16);cursor:pointer;transition:transform .11s ease,opacity .11s ease;flex-shrink:0;border:0;padding:0;margin:0;box-shadow:none;
+  background:rgba(255,255,255,0.16);cursor:pointer;transition:.2s;flex-shrink:0;border:0;padding:0;margin:0;box-shadow:none;
 }
 .toggle.on{background:var(--green)}
 .toggle::after{
   content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;
-  border-radius:50%;background:#fff;transition:transform .12s ease;
+  border-radius:50%;background:#fff;transition:.2s;
 }
-.toggle.on::after{transform:translateX(-20px)}
+.toggle.on::after{right:23px}
 
 /* Details accordion */
 details.card summary{cursor:pointer;list-style:none;font-weight:700}
@@ -607,7 +564,6 @@ mark.ar-hit{background:rgba(245,200,76,0.34);color:#FFF8DC;padding:0 3px;border-
 <body>
 
 <header id="topbar" class="topbar hide"></header>
-<div id="topDropdownHost"></div>
 <div id="updateBanner" class="update-pill-bar hide" onclick="location.reload()">
   <span>✨ يتوفر تحديث جديد لتطبيق «البعد الخامس»</span>
   <span style="background:rgba(9,13,26,0.16);padding:3px 10px;border-radius:99px">تحديث الآن ↻</span>
@@ -818,129 +774,57 @@ function askModal(title, fields, submitLabel = 'حفظ ومتابعة') {
 
 // ==================== 3. NOTIFICATION TONE SYNTHESIZER (WEB AUDIO) ====================
 const TONES = [
-  { id: 'harp', name: '🎻 وتر دافئ متصاعد (قانون/عود)', signature: 'plucked-220-440' },
-  { id: 'crystal', name: '🔔 جرس كريستالي مزدوج عالي', signature: 'bell-1568-3136' },
-  { id: 'dewdrop', name: '💧 قطرة ندى هادئة (انزلاق صوتي)', signature: 'sweep-420-1260' },
-  { id: 'classic3', name: '🎵 رنين إشعار كلاسيكي ثلاثي', signature: 'chime-587-784-1175' },
-  { id: 'deepgong', name: '🪘 رنين غونغ عميق خافت', signature: 'bass-131-196-263' },
-  { id: 'chime2', name: '✨ نبضة رسائل سريعة (تن-تن)', signature: 'staccato-880-660' },
-  { id: 'silent', name: '🔇 صامت (بدون صوت)', signature: 'silent' }
+  { id: 'mystic', name: 'نغمة صوفية هادئة (وتار)' },
+  { id: 'crystal', name: 'جرس كريستالي نقي' },
+  { id: 'hudhud', name: 'تغريدة هدهد الروح' },
+  { id: 'gong', name: 'رنين ذهبي عميق' },
+  { id: 'celestial', name: 'نبضة سماوية مزدوجة' },
+  { id: 'softpop', name: 'نقرة ناعمة للمراسلات' },
+  { id: 'privateParty', name: 'جرس الدعوة الخاصة المزدوج' },
+  { id: 'silent', name: 'صامت (بدون صوت)' }
 ];
-const LEGACY_TONE_MAP = {
-  mystic: 'harp',
-  hudhud: 'dewdrop',
-  gong: 'deepgong',
-  celestial: 'classic3',
-  softpop: 'chime2',
-  privateParty: 'crystal'
-};
-function normalizeToneId(id, fallback = 'crystal') {
-  const raw = String(id || '').trim();
-  if (TONES.some(t => t.id === raw)) return raw;
-  if (LEGACY_TONE_MAP[raw]) return LEGACY_TONE_MAP[raw];
-  return fallback;
-}
-function getToneLabel(id) {
-  const norm = normalizeToneId(id);
-  const found = TONES.find(t => t.id === norm);
-  return found ? found.name : TONES[0].name;
-}
 
 const NOTIF_CATEGORIES = [
-  { key: 'teacher', icon: '👑', name: 'رسائل المعلم وتنبيهاته', desc: 'إشعارات مباشرة من المعلم محمد رؤوف', color: '#F5C84C', defaultTone: 'deepgong' },
-  { key: 'dm', icon: '💬', name: 'الرسائل الخاصة بين قافلة العشاق', desc: 'محادثة جديدة في الدردشة الخاصة', color: '#4A9EFF', defaultTone: 'chime2' },
-  { key: 'daily', icon: '🕊️', name: 'المنشور اليومي وهدهد الروح', desc: 'صورة اليوم أو رسالة روحية جديدة', color: '#FF6B1A', defaultTone: 'dewdrop' },
+  { key: 'teacher', icon: '👑', name: 'رسائل المعلم وتنبيهاته', desc: 'إشعارات مباشرة من المعلم محمد رؤوف', color: '#F5C84C', defaultTone: 'gong' },
+  { key: 'dm', icon: '💬', name: 'الرسائل الخاصة بين قافلة العشاق', desc: 'محادثة جديدة في الدردشة الخاصة', color: '#4A9EFF', defaultTone: 'softpop' },
+  { key: 'daily', icon: '🕊️', name: 'المنشور اليومي وهدهد الروح', desc: 'صورة اليوم أو رسالة روحية جديدة', color: '#FF6B1A', defaultTone: 'hudhud' },
   { key: 'liveTopic', icon: '🎙️', name: 'اقتراح موضوع اللايف القادم', desc: 'طلب معلق خاص بقافلة العشاق في تلغرام', color: '#A78BFA', defaultTone: 'crystal' },
-  { key: 'wisdomLive', icon: '📺', name: 'بث مباشر (Wisdom Live)', desc: 'بث جديد على فيسبوك أو زوم أو يوتيوب', color: '#F43F5E', defaultTone: 'classic3' },
-  { key: 'subscription', icon: '💎', name: 'تنبيهات اشتراك تلغرام', desc: 'تفعيل، اقتراب انتهاء، أو انتهاء الاشتراك', color: '#22C55E', defaultTone: 'harp' },
-  { key: 'offers', icon: '🎁', name: 'العروض الخاصة من المعلم', desc: 'عروض وخصومات جديدة على الكورسات والكتب', color: '#F59E0B', defaultTone: 'classic3' },
+  { key: 'wisdomLive', icon: '📺', name: 'بث مباشر (Wisdom Live)', desc: 'بث جديد على فيسبوك أو زوم أو يوتيوب', color: '#F43F5E', defaultTone: 'celestial' },
+  { key: 'subscription', icon: '💎', name: 'تنبيهات اشتراك تلغرام', desc: 'تفعيل، اقتراب انتهاء، أو انتهاء الاشتراك', color: '#22C55E', defaultTone: 'mystic' },
+  { key: 'offers', icon: '🎁', name: 'العروض الخاصة من المعلم', desc: 'عروض وخصومات جديدة على الكورسات والكتب', color: '#F59E0B', defaultTone: 'celestial' },
   { key: 'groups', icon: '🤝', name: 'طلبات الانضمام والمجموعات', desc: 'قبول/رفض الانضمام أو تحديث مجموعة', color: '#38BDF8', defaultTone: 'crystal' },
-  { key: 'party', icon: '🌀', name: 'غرف حضرة السماع', desc: 'غرفة سماع جديدة متاحة لك', color: '#A78BFA', defaultTone: 'harp' },
-  { key: 'partyInvite', icon: '🔐', name: 'دعوات الغرف الخاصة', desc: 'دعوة مباشرة إلى غرفة خاصة', color: '#C084FC', defaultTone: 'crystal' }
+  { key: 'party', icon: '🌀', name: 'غرف حضرة السماع', desc: 'غرفة سماع جديدة متاحة لك', color: '#A78BFA', defaultTone: 'mystic' },
+  { key: 'partyInvite', icon: '🔐', name: 'دعوات الغرف الخاصة', desc: 'دعوة مباشرة إلى غرفة خاصة', color: '#C084FC', defaultTone: 'privateParty' }
 ];
 
 let audioCtx = null;
-async function playTone(rawToneId) {
-  const toneId = normalizeToneId(rawToneId, 'crystal');
-  const meta = TONES.find(t => t.id === toneId) || TONES[0];
-  window.__lastPlayedTone = { id: toneId, signature: meta.signature, at: Date.now() };
-  if (!toneId || toneId === 'silent') return false;
+function playTone(toneId) {
+  if (!toneId || toneId === 'silent') return;
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
-    if (!audioCtx || audioCtx.state === 'closed') audioCtx = new AC();
-    if (audioCtx.state === 'suspended') {
-      try { await audioCtx.resume(); } catch (_) {}
-    }
-    const now = audioCtx.currentTime + 0.015;
-    const master = audioCtx.createGain();
-    master.gain.setValueAtTime(0.9, now);
-    master.connect(audioCtx.destination);
-
-    const playVoice = (opts) => {
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const note = (freq, start, dur, type = 'sine', gainVal = 0.16) => {
       const osc = audioCtx.createOscillator();
       const g = audioCtx.createGain();
-      osc.type = opts.type || 'sine';
-      const t0 = now + (opts.start || 0);
-      const dur = opts.dur || 0.3;
-      osc.frequency.setValueAtTime(opts.freq, t0);
-      if (opts.freqEnd) {
-        osc.frequency.exponentialRampToValueAtTime(opts.freqEnd, t0 + (opts.glideDur || dur));
-      }
-      const atk = opts.attack || 0.012;
-      const peak = opts.gain || 0.22;
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(peak, t0 + atk);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      if (opts.lpf) {
-        const f = audioCtx.createBiquadFilter();
-        f.type = 'lowpass';
-        f.frequency.setValueAtTime(opts.lpf, t0);
-        f.frequency.exponentialRampToValueAtTime(Math.max(260, opts.lpf * 0.28), t0 + dur);
-        osc.connect(f); f.connect(g);
-      } else {
-        osc.connect(g);
-      }
-      g.connect(master);
-      osc.start(t0);
-      osc.stop(t0 + dur + 0.03);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now + start);
+      g.gain.setValueAtTime(0.0001, now + start);
+      g.gain.exponentialRampToValueAtTime(gainVal, now + start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now + start); osc.stop(now + start + dur + 0.02);
     };
-
-    if (toneId === 'harp') {
-      // Warm plucked oud/harp ascending chord (sawtooth through decaying warm low-pass)
-      [220, 277.18, 329.63, 440].forEach((f, idx) => {
-        playVoice({ freq: f, start: idx * 0.11, dur: 0.72, type: 'sawtooth', gain: 0.16, lpf: 1600, attack: 0.008 });
-      });
-    } else if (toneId === 'crystal') {
-      // Sparkling high metallic double crystal bell (1568 Hz + 3136 Hz + 4700 Hz shimmer)
-      [0, 0.21].forEach((st, idx) => {
-        const base = idx === 0 ? 1567.98 : 2093.0;
-        playVoice({ freq: base, start: st, dur: 0.55, type: 'sine', gain: 0.24, attack: 0.004 });
-        playVoice({ freq: base * 2.01, start: st, dur: 0.34, type: 'sine', gain: 0.10, attack: 0.004 });
-        playVoice({ freq: base * 3.02, start: st, dur: 0.18, type: 'triangle', gain: 0.05, attack: 0.003 });
-      });
-    } else if (toneId === 'dewdrop') {
-      // Unmistakable upward water-drop pitch glide ("bloop!") + gentle echo
-      playVoice({ freq: 420, freqEnd: 1280, start: 0, dur: 0.16, glideDur: 0.12, type: 'sine', gain: 0.28, attack: 0.006 });
-      playVoice({ freq: 620, freqEnd: 1480, start: 0.22, dur: 0.14, glideDur: 0.10, type: 'sine', gain: 0.14, attack: 0.006 });
-    } else if (toneId === 'classic3') {
-      // Energetic 3-note classic marimba/chime notification (D5 -> G5 -> D6)
-      [587.33, 783.99, 1174.66].forEach((f, idx) => {
-        playVoice({ freq: f, start: idx * 0.13, dur: idx === 2 ? 0.42 : 0.16, type: 'square', gain: 0.11, lpf: 2400, attack: 0.005 });
-        playVoice({ freq: f, start: idx * 0.13, dur: idx === 2 ? 0.46 : 0.18, type: 'sine', gain: 0.20, attack: 0.005 });
-      });
-    } else if (toneId === 'deepgong') {
-      // Deep meditative Tibetan bowl / temple gong (low C3 130.8Hz + fifth + octave swell)
-      playVoice({ freq: 130.81, start: 0, dur: 1.35, type: 'sine', gain: 0.34, attack: 0.05 });
-      playVoice({ freq: 196.0, start: 0.02, dur: 1.15, type: 'triangle', gain: 0.16, lpf: 900, attack: 0.06 });
-      playVoice({ freq: 261.63, start: 0.05, dur: 0.95, type: 'sine', gain: 0.11, attack: 0.04 });
-    } else if (toneId === 'chime2') {
-      // Crisp snappy two-beat descending message pop (A5 -> E5, short staccato)
-      playVoice({ freq: 880, freqEnd: 820, start: 0, dur: 0.095, type: 'triangle', gain: 0.26, attack: 0.004 });
-      playVoice({ freq: 659.25, freqEnd: 620, start: 0.12, dur: 0.13, type: 'triangle', gain: 0.24, attack: 0.004 });
-    }
-    return true;
-  } catch (e) { return false; }
+    if (toneId === 'mystic') { note(392, 0, 0.55, 'sine', 0.14); note(493.88, 0.16, 0.65, 'triangle', 0.12); note(587.33, 0.34, 0.8, 'sine', 0.11); }
+    else if (toneId === 'crystal') { note(880, 0, 0.35, 'sine', 0.15); note(1318.5, 0.12, 0.5, 'sine', 0.12); }
+    else if (toneId === 'hudhud') { note(659.25, 0, 0.16, 'sine', 0.14); note(880, 0.14, 0.18, 'sine', 0.14); note(1046.5, 0.3, 0.35, 'triangle', 0.12); }
+    else if (toneId === 'gong') { note(220, 0, 1.1, 'sine', 0.2); note(330, 0.02, 0.9, 'triangle', 0.09); note(440, 0.05, 0.7, 'sine', 0.07); }
+    else if (toneId === 'celestial') { note(523.25, 0, 0.25, 'sine', 0.14); note(783.99, 0.18, 0.25, 'sine', 0.14); note(1046.5, 0.38, 0.55, 'sine', 0.13); }
+    else if (toneId === 'softpop') { note(540, 0, 0.12, 'sine', 0.16); note(720, 0.09, 0.16, 'sine', 0.13); }
+    else if (toneId === 'privateParty') { note(392, 0, 0.18, 'triangle', 0.16); note(587.33, 0.16, 0.24, 'sine', 0.15); note(783.99, 0.39, 0.42, 'triangle', 0.13); }
+  } catch (e) {}
 }
 
 function getNotifPrefs() {
@@ -948,33 +832,20 @@ function getNotifPrefs() {
   NOTIF_CATEGORIES.forEach(c => { def[c.key] = { enabled: true, tone: c.defaultTone }; });
   try {
     const saved = JSON.parse(localStorage.getItem('b3d_notif_prefs') || '{}');
-    NOTIF_CATEGORIES.forEach(c => {
-      if (saved && saved[c.key]) {
-        def[c.key] = {
-          enabled: saved[c.key].enabled !== false,
-          tone: normalizeToneId(saved[c.key].tone, c.defaultTone)
-        };
-      }
-    });
-    return def;
+    return Object.assign(def, saved);
   } catch (e) { return def; }
 }
 function saveNotifPrefs(prefs) {
-  const clean = {};
-  NOTIF_CATEGORIES.forEach(c => {
-    const cur = (prefs && prefs[c.key]) || {};
-    clean[c.key] = { enabled: cur.enabled !== false, tone: normalizeToneId(cur.tone, c.defaultTone) };
-  });
-  try { localStorage.setItem('b3d_notif_prefs', JSON.stringify(clean)); } catch (_) {}
+  localStorage.setItem('b3d_notif_prefs', JSON.stringify(prefs));
   if (!demoMode && uid && fbReady) {
-    db.doc('users/' + uid).update({ notifPrefs: clean }).catch(() => {});
+    db.doc('users/' + uid).update({ notifPrefs: prefs }).catch(() => {});
   }
 }
 function triggerCategoryAlert(catKey, message) {
   const prefs = getNotifPrefs();
   const p = prefs[catKey] || { enabled: true, tone: 'crystal' };
   if (!p.enabled) return;
-  void playTone(p.tone);
+  playTone(p.tone);
   const meta = NOTIF_CATEGORIES.find(c => c.key === catKey) || NOTIF_CATEGORIES[0];
   toast(`${meta.icon} ${message}`);
 }
@@ -2744,56 +2615,6 @@ function extractFacebookProfileUrl(raw) {
   } catch (_) { return ''; }
 }
 
-const COUNTRY_CODES = [
-  ['+963', '🇸🇾 سوريا (+963)'],
-  ['+20', '🇪🇬 مصر (+20)'],
-  ['+966', '🇸🇦 السعودية (+966)'],
-  ['+971', '🇦🇪 الإمارات (+971)'],
-  ['+962', '🇯🇴 الأردن (+962)'],
-  ['+961', '🇱🇧 لبنان (+961)'],
-  ['+964', '🇮🇶 العراق (+964)'],
-  ['+965', '🇰🇼 الكويت (+965)'],
-  ['+974', '🇶🇦 قطر (+974)'],
-  ['+973', '🇧🇭 البحرين (+973)'],
-  ['+968', '🇴🇲 عُمان (+968)'],
-  ['+970', '🇵🇸 فلسطين (+970)'],
-  ['+212', '🇲🇦 المغرب (+212)'],
-  ['+213', '🇩🇿 الجزائر (+213)'],
-  ['+216', '🇹🇳 تونس (+216)'],
-  ['+90', '🇹🇷 تركيا (+90)'],
-  ['+33', '🇫🇷 فرنسا (+33)'],
-  ['+49', '🇩🇪 ألمانيا (+49)'],
-  ['+44', '🇬🇧 بريطانيا (+44)'],
-  ['+1', '🇺🇸 أمريكا/كندا (+1)']
-];
-function renderCountryCodeField(id, selected = '+963', onChangeExpr = '') {
-  const cur = String(selected || '+963').trim();
-  const known = COUNTRY_CODES.some(([code]) => code === cur);
-  const opts = COUNTRY_CODES.map(([code, lbl]) => `<option value="${code}" ${cur === code ? 'selected' : ''}>${lbl}</option>`).join('')
-    + (!known && cur ? `<option value="${esc(cur)}" selected>🌍 ${esc(cur)}</option>` : '')
-    + `<option value="__other__">🌍 رمز دولة آخر...</option>`;
-  return `<div class="field-box" style="padding:0 6px"><select id="${id}" name="cc" autocomplete="tel-country-code" dir="rtl" style="margin:0;padding:11px 4px;border:0;background:transparent;font-size:13.5px" onchange="handleCountryCodeChange('${id}', this.value);${onChangeExpr}">${opts}</select></div>`;
-}
-function handleCountryCodeChange(id, v) {
-  if (v !== '__other__') return;
-  const sel = $(id);
-  if (!sel) return;
-  const typed = prompt('أدخل رمز الدولة مبدوءاً بعلامة + (مثال: +218 أو +967):', '+');
-  const clean = '+' + String(typed || '').replace(/\D/g, '').slice(0, 4);
-  if (clean.length >= 2) {
-    let opt = Array.from(sel.options).find(o => o.value === clean);
-    if (!opt) {
-      opt = document.createElement('option');
-      opt.value = clean;
-      opt.textContent = '🌍 ' + clean;
-      sel.insertBefore(opt, sel.options[sel.options.length - 1]);
-    }
-    sel.value = clean;
-  } else {
-    sel.value = '+963';
-  }
-}
-
 function saveJoinDraft() {
   try {
     const draft = {
@@ -2838,10 +2659,10 @@ function renderFbStepperBox(prefix, initUrl = '') {
   const step = fbStepProgress[prefix] || 1;
   const shortUrl = clean ? clean.replace(/^https?:\/\/(www\.|m\.)?/i, '').slice(0, 38) : '';
   const onInp = prefix === 'a_fb'
-    ? "saveJoinDraft();updateJoinSubmitReadiness()"
+    ? "saveJoinDraft();updateFbBindBadge('a_fb','a_fb_badge')"
     : (prefix === 'complete_fb'
-      ? "updateCompleteJoinReadiness()"
-      : "");
+      ? "updateFbBindBadge('complete_fb','complete_fb_badge')"
+      : "syncFbConnectUI('my_fb_invite_url', normalizeFacebookUrl(val('my_fb_invite_url')))");
   return `
     <div id="${prefix}_wrap" class="fb-step-card">
       <div id="${prefix}_bound" class="${clean ? '' : 'hide'}">
@@ -2860,27 +2681,24 @@ function renderFbStepperBox(prefix, initUrl = '') {
       <div id="${prefix}_stepper" class="${clean ? 'hide' : ''}">
         <div class="fb-step-head">
           <span class="fb-step-title"><span style="color:#60a5fa;display:inline-flex">${FB_SVG}</span> ربط حساب فيسبوك</span>
-          <span class="muted" style="font-size:11px">① ربط ← ② نسخ ← ③ لصق</span>
+          <span class="muted" style="font-size:11px">٣ خطوات سريعة</span>
         </div>
         <div class="fb-step-grid">
           <button id="${prefix}_s1" type="button" class="fb-step-item ${step === 1 ? 'active-gold' : 'done'}" onclick="startFacebookAutoBind('${prefix}','${prefix}')">
             <span class="fb-step-num">${step > 1 ? '✓' : '①'} ربط</span>
             <span class="fb-step-sub">فتح صفحتك</span>
           </button>
-          <button id="${prefix}_s2" type="button" class="fb-step-item ${step >= 2 ? 'active-gold' : ''}" onclick="guideFacebookCopyStep('${prefix}')">
+          <div id="${prefix}_s2" class="fb-step-item is-static ${step >= 2 ? 'active-gold' : ''}">
             <span class="fb-step-num">② نسخ</span>
             <span class="fb-step-sub">⋯ ← نسخ الرابط</span>
-          </button>
+          </div>
           <button id="${prefix}_s3" type="button" class="fb-step-item ${step >= 2 ? 'active-emerald' : ''}" onclick="tryAutoPasteFacebook('${prefix}','${prefix}',false)">
             <span class="fb-step-num">③ لصق</span>
-            <span class="fb-step-sub">📋 لصق الرابط</span>
+            <span class="fb-step-sub">📋 لصق تلقائي</span>
           </button>
         </div>
-        <div id="${prefix}_helper" class="fb-manual-wrap ${step >= 2 ? '' : 'hide'}">
-          <div class="row" style="gap:6px">
-            <div class="field-box" style="flex:1"><span class="ico">📘</span><input id="${prefix}" dir="ltr" style="text-align:right" value="${esc(initUrl)}" placeholder="الصق رابط فيسبوك أو اسم المستخدم هنا..." oninput="${onInp}" onpaste="setTimeout(()=>confirmManualFbBind('${prefix}',true),40)"></div>
-            <button type="button" class="btn-xs btn-green" style="min-height:42px;white-space:nowrap" onclick="confirmManualFbBind('${prefix}',false)">✅ ربط</button>
-          </div>
+        <div id="${prefix}_helper" class="fb-manual-wrap hide">
+          <div class="field-box"><span class="ico">📘</span><input id="${prefix}" dir="ltr" style="text-align:right" value="${esc(initUrl)}" placeholder="الصق رابط صفحتك في فيسبوك هنا..." oninput="${onInp}"></div>
         </div>
       </div>
     </div>`;
@@ -2893,31 +2711,8 @@ function setFbStepperVisualStep(prefix, step) {
   s1.className = 'fb-step-item ' + (step === 1 ? 'active-gold' : 'done');
   const n1 = s1.querySelector('.fb-step-num');
   if (n1) n1.textContent = (step > 1 ? '✓' : '①') + ' ربط';
-  s2.className = 'fb-step-item ' + (step >= 2 ? 'active-gold' : '');
+  s2.className = 'fb-step-item is-static ' + (step >= 2 ? 'active-gold' : '');
   s3.className = 'fb-step-item ' + (step >= 2 ? 'active-emerald' : '');
-}
-function guideFacebookCopyStep(prefix) {
-  setFbStepperVisualStep(prefix, 2);
-  toggleFbHelper(prefix, true);
-  toast('📘 من صفحتك في فيسبوك اضغط ⋯ ← نسخ الرابط، ثم اضغط «③ لصق»');
-  if ($(prefix)) $(prefix).focus();
-}
-function confirmManualFbBind(prefix, silentEmpty = false) {
-  const raw = val(prefix).trim();
-  const extracted = extractFacebookProfileUrl(raw);
-  const url = extracted || normalizeFacebookUrl(raw);
-  if (!url) {
-    if (!silentEmpty) toast('الصق رابط صفحتك في فيسبوك أو اكتب اسم المستخدم أولاً');
-    return false;
-  }
-  if ($(prefix)) $(prefix).value = url;
-  joinFbWaiting = null;
-  setFbStepperVisualStep(prefix, 3);
-  syncFbConnectUI(prefix, url);
-  if (prefix === 'a_fb') { saveJoinDraft(); updateJoinSubmitReadiness(); }
-  else if (prefix === 'complete_fb') { updateCompleteJoinReadiness(); }
-  if (!silentEmpty) toast('✅ تم ربط حساب فيسبوك بنجاح');
-  return true;
 }
 
 function reopenFbStepper(prefix) {
@@ -2988,7 +2783,6 @@ async function startFacebookAutoBind(inputId, prefix) {
   const instant = await tryAutoPasteFacebook(inputId, prefix, true);
   if (instant) return;
   setFbStepperVisualStep(prefix, 2);
-  toggleFbHelper(prefix, true);
   joinFbWaiting = { inputId, prefix };
   openExternal('https://m.facebook.com/me');
   toast('📘 انسخ رابط صفحتك (⋯ ← نسخ الرابط) ثم عد واضغط «③ لصق»');
@@ -3346,7 +3140,7 @@ function renderLogin() {
         ` : `
           <button id="joinGmailBtn" type="button" onclick="connectJoinGmail()" style="background:#ffffff;color:#111827;border:1px solid rgba(255,255,255,0.85);display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;font-weight:700;font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,0.28);margin-bottom:6px">
             ${GMAIL_SVG}
-            <span>جيميل</span>
+            <span>ربط حساب Gmail بضغطة واحدة</span>
           </button>
           <div class="center" style="margin-bottom:10px">
             <button type="button" class="btn-ghost" style="width:auto;min-height:32px;font-size:12px;padding:4px 10px;color:var(--muted)" onclick="toggleJoinManualEmail()">
@@ -3370,8 +3164,9 @@ function renderLogin() {
           <div class="field"><label>رقم الواتساب (إلزامي)</label>
             <div class="field-box"><span class="ico">📱</span><input id="a_mobile" name="tel" type="tel" autocomplete="tel-national" dir="ltr" style="text-align:right" placeholder="9XXXXXXXX" oninput="saveJoinDraft();updateJoinSubmitReadiness()"></div>
           </div>
-          <div class="field"><label>رمز الدولة</label>
-            ${renderCountryCodeField('a_cc', '+963', 'saveJoinDraft();updateJoinSubmitReadiness()')}
+          <div class="field"><label>رمز البلد</label>
+            <div class="field-box"><span class="ico">🌍</span><input id="a_cc" name="cc" type="tel" autocomplete="tel-country-code" dir="ltr" list="ccList" value="+963" style="text-align:center" oninput="saveJoinDraft();updateJoinSubmitReadiness()"></div>
+            <datalist id="ccList"><option value="+963"><option value="+20"><option value="+966"><option value="+971"><option value="+962"><option value="+961"><option value="+90"><option value="+33"><option value="+49"><option value="+1"></datalist>
           </div>
         </div>
         ${renderFbStepperBox('a_fb', '')}
@@ -3401,7 +3196,7 @@ function renderLogin() {
       </button>
       </form>
 
-      ${(!isReg && !window.Capacitor) ? `<button type="button" class="btn-sec" onclick="doGoogle()" style="background:#fff;color:#111;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px">${GMAIL_SVG} <span>جيميل</span></button>` : ''}
+      ${(!isReg && !window.Capacitor) ? `<button type="button" class="btn-sec" onclick="doGoogle()" style="background:#fff;color:#111;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px">${GMAIL_SVG} <span>المتابعة بحساب Google / Gmail</span></button>` : ''}
       ${hasSavedSession ? `<button type="button" class="btn-rose" style="margin-top:8px" onclick="openLogoutManager()">🚪 إدارة تسجيل الخروج</button>` : ''}
 
       <div class="card-soft small" style="margin-top:12px;line-height:1.75;border-color:rgba(245,200,76,0.32)">
@@ -3427,7 +3222,7 @@ function renderLogin() {
         <button class="btn-sm btn-sec" style="width:100%" onclick="startDemo('member_1')">⏳ عضو بانتظار الموافقة</button>
       </div>
     </div>` : ''}
-    <div class="center" style="margin:14px 0 22px"><button type="button" class="btn-sec" onclick="openSupportForm()" style="max-width:340px;margin:0 auto">💬 تواصل مع الدعم</button></div>
+    <div class="center" style="margin:14px 0 22px"><button class="btn-ghost" onclick="openSupportForm()">💬 تواصل مع الدعم</button></div>
   </div>`;
   if (isReg) updateJoinSubmitReadiness();
   if (isReg) { restoreJoinDraft(); updateJoinSubmitReadiness(); }
@@ -3832,8 +3627,9 @@ function renderCompleteJoinProfile() {
         <div class="field"><label>📱 رقم الواتساب (إلزامي)</label>
           <div class="field-box"><span class="ico">📱</span><input id="complete_mobile" type="tel" autocomplete="tel-national" dir="ltr" style="text-align:right" placeholder="9XXXXXXXX" oninput="updateCompleteJoinReadiness()"></div>
         </div>
-        <div class="field"><label>🌍 رمز الدولة</label>
-          ${renderCountryCodeField('complete_cc', '+963', 'updateCompleteJoinReadiness()')}
+        <div class="field"><label>🌍 رمز البلد</label>
+          <div class="field-box"><span class="ico">🌍</span><input id="complete_cc" type="tel" autocomplete="tel-country-code" dir="ltr" list="ccList2" value="+963" style="text-align:center" oninput="updateCompleteJoinReadiness()"></div>
+          <datalist id="ccList2"><option value="+963"><option value="+20"><option value="+966"><option value="+971"><option value="+962"><option value="+961"><option value="+90"><option value="+33"><option value="+49"><option value="+1"></datalist>
         </div>
       </div>
       ${renderFbStepperBox('complete_fb', initFb)}
@@ -4197,56 +3993,7 @@ async function getVisibleNotifications() {
   return visible.sort((a, b) => (b.at || 0) - (a.at || 0));
 }
 
-function closeTopDropdown() {
-  const host = $('topDropdownHost');
-  if (host) host.innerHTML = '';
-}
-function toggleTopDropdown(ev) {
-  if (ev) ev.stopPropagation();
-  const host = $('topDropdownHost');
-  if (!host) return;
-  if (host.innerHTML.trim()) { host.innerHTML = ''; return; }
-  const unread = lastUnreadNotifCount || 0;
-  host.innerHTML = `
-    <div class="top-dd-backdrop" onclick="closeTopDropdown()"></div>
-    <div id="topDropdownMenu" class="top-dd" role="menu" aria-label="القائمة الرئيسية">
-      <button type="button" class="top-dd-item" onclick="closeTopDropdown();openMembersDrawer()">
-        <span class="dd-l"><span>💎</span><span>قافلة العشاق<span class="dd-sub">الأعضاء والمراسلة الخاصة</span></span></span>
-        <span style="color:var(--gold)">‹</span>
-      </button>
-      <button type="button" class="top-dd-item" onclick="closeTopDropdown();show('groups')">
-        <span class="dd-l"><span>🤝</span><span>المجموعات<span class="dd-sub">الداخلية ومجموعات الواتساب وتلغرام</span></span></span>
-        <span style="color:var(--gold)">‹</span>
-      </button>
-      <button type="button" class="top-dd-item" onclick="closeTopDropdown();openNotifCenter('feed')">
-        <span class="dd-l"><span>🔔</span><span>الإشعارات والتنبيهات<span class="dd-sub">الرسائل وتنبيهات البعد الخامس</span></span></span>
-        ${unread > 0 ? `<span class="pill pill-rose" style="font-size:11px;padding:2px 7px">${unread > 9 ? '9+' : unread}</span>` : `<span style="color:var(--gold)">‹</span>`}
-      </button>
-      <button type="button" class="top-dd-item" onclick="closeTopDropdown();openNotifCenter('tones')">
-        <span class="dd-l"><span>🎵</span><span>أصوات ونغمات التنبيه<span class="dd-sub">اختر نغمة مميزة لكل إشعار</span></span></span>
-        <span style="color:var(--gold)">‹</span>
-      </button>
-      <div class="top-dd-sep"></div>
-      <button type="button" class="top-dd-item" onclick="closeTopDropdown();shareApp()">
-        <span class="dd-l"><span>📤</span><span>مشاركة التطبيق</span></span>
-        <span style="color:var(--muted)">‹</span>
-      </button>
-      <button type="button" class="top-dd-item" onclick="closeTopDropdown();show('account')">
-        <span class="dd-l"><span>⚙️</span><span>الإعدادات وحسابي</span></span>
-        <span style="color:var(--muted)">‹</span>
-      </button>
-      <button type="button" class="top-dd-item" onclick="closeTopDropdown();openSupportForm()">
-        <span class="dd-l"><span>💬</span><span>تواصل مع الدعم</span></span>
-        <span style="color:var(--sapphire)">‹</span>
-      </button>
-    </div>`;
-}
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeTopDropdown(); closeAllGroupMenus(); }
-});
-
 const show = t => {
-  closeTopDropdown();
   if (t !== 'party' && partyRoomId) { partyClean(); partyRoomId = ''; try { history.replaceState({}, '', location.pathname); } catch (_) {} }
   tab = t;
   // Instant 0ms visual feedback on bottom nav before async view renders
@@ -4341,18 +4088,20 @@ async function render() {
     lastChromeKey = chromeKey;
     $('topbar').innerHTML = `
     <div class="row" style="gap:6px;min-width:0">
-      <button id="topMenuBtn" class="icon-btn sm" onclick="toggleTopDropdown(event)" title="القائمة: قافلة العشاق والمجموعات والإشعارات" aria-label="القائمة المنسدلة">☰</button>
+      <button class="icon-btn sm" onclick="openMembersDrawer()" title="قافلة العشاق والمراسلة">☰</button>
       <div class="brand-pill" onclick="show('home')">
         <div class="brand-orb">∞</div>
         <div><span class="brand-title">البعد الخامس</span><span class="brand-sub">من الثنوية إلى الوحدانية</span></div>
       </div>
     </div>
     <div class="row" style="gap:5px">
+      <button id="topShareBtn" class="icon-btn sm" onclick="shareApp()" title="مشاركة التطبيق" style="border-color:rgba(52,211,153,0.45);background:rgba(16,185,129,0.14)">📤</button>
       <button class="icon-btn sm" onclick="openAskAiSheet()" title="اسأل الذكاء الاصطناعي" style="border-color:rgba(74,158,255,0.48);background:rgba(74,158,255,0.14)">🤖</button>
       <button id="notifBellBtn" class="icon-btn sm" onclick="openNotifCenter()" title="الإشعارات والنغمات">
         🔔${unread > 0 ? `<span class="badge-dot">${unread > 9 ? '9+' : unread}</span>` : ''}
       </button>
-      <button class="icon-btn sm" onclick="show('account')" title="الإعدادات وحسابي" style="background:linear-gradient(135deg,rgba(255,107,26,0.28),rgba(74,158,255,0.28));border-color:rgba(245,200,76,0.45)">${roleIcon}</button>
+      <button class="icon-btn sm" onclick="show('account')" title="حسابي" style="background:linear-gradient(135deg,rgba(255,107,26,0.28),rgba(74,158,255,0.28));border-color:rgba(245,200,76,0.45)">${roleIcon}</button>
+      <button id="topLogoutBtn" class="icon-btn sm danger" onclick="openLogoutManager()" title="إدارة تسجيل الخروج" style="border-color:rgba(244,63,94,0.38);background:rgba(244,63,94,0.10)">🚪</button>
     </div>`;
 
     // Bottom Navigation
@@ -5409,9 +5158,6 @@ async function viewHome() {
       <button class="tile" onclick="show('library')"><span class="ti">🎓</span><span class="tt">الكورسات والكتب والخدمات</span><span class="ts">استكشف الكتالوج والأسعار</span></button>
       <button class="tile" onclick="openAskAiSheet()"><span class="ti">🤖</span><span class="tt">اسأل الذكاء الاصطناعي</span><span class="ts">${prefAi ? 'مربوط مع ' + esc(prefAi.name) : 'اختره مرة واحدة مجاناً'}</span></button>
       <button class="tile" onclick="openConsult()"><span class="ti">✉️</span><span class="tt">استشارة خاصة</span><span class="ts">تواصل مباشر مع المعلم</span></button>
-    </div>
-    <div class="center" style="margin:8px 0 4px">
-      <button type="button" class="btn-sec" onclick="openSupportForm()" style="max-width:360px;margin:0 auto">💬 تواصل مع الدعم</button>
     </div>`;
 }
 
@@ -5506,8 +5252,7 @@ async function viewGroups() {
   }
 
   if (filteredRegular.length) {
-    const leftSet = getLeftGroupsSet();
-    filteredRegular.filter(g => isTeacher || !leftSet.has('reg:' + g.id)).forEach(g => {
+    filteredRegular.forEach(g => {
       const canEnter = isTeacher || g.tier === 'public' || approved;
       html += renderGroupCard(g, canEnter, price);
     });
@@ -5517,14 +5262,12 @@ async function viewGroups() {
 
   // WhatsApp Groups Section (Teacher-controlled + Tamper-proof Lock to Members Only)
   if (approved || isTeacher) {
-    const leftSet = getLeftGroupsSet();
-    const activeWa = filteredWa.filter(w => isTeacher || !leftSet.has('wa:' + w.id));
     html += `<div class="row-between" style="margin:16px 4px 6px">
-      <span class="muted small" style="font-weight:800">💚 مجموعات الواتساب (${activeWa.length})</span>
+      <span class="muted small" style="font-weight:800">💚 مجموعات الواتساب (${filteredWa.length})</span>
       ${isTeacher ? `<button class="btn-xs btn-green" onclick="openWhatsappGroupEditor()">➕ مجموعة واتساب</button>` : `<span class="pill pill-green" style="font-size:11px">تُعرض لك المجموعات المتاحة لحسابك فقط</span>`}
     </div>`;
-    if (activeWa.length) {
-      activeWa.forEach(w => { html += renderWhatsappGroupCard(w, false); });
+    if (filteredWa.length) {
+      filteredWa.forEach(w => { html += renderWhatsappGroupCard(w, false); });
     } else if (normalizeAr(groupsQuery)) {
       html += `<div class="card-soft center muted small">لا توجد مجموعات واتساب مطابقة لـ «${esc(groupsQuery)}».</div>`;
     } else if (isTeacher) {
@@ -5556,8 +5299,7 @@ async function viewGroups() {
   if (tgActive && !isTeacher) html += `<div class="card-soft"><b>💎 تجديد اشتراك قافلة العشاق</b><button class="btn-sm" onclick="chooseTelegramCheckout()">💳 دفع / طلب التجديد</button></div>`;
 
   if (filteredTelegram.length) {
-    const leftSet = getLeftGroupsSet();
-    filteredTelegram.filter(g => isTeacher || !leftSet.has('reg:' + g.id)).forEach(g => {
+    filteredTelegram.forEach(g => {
       html += renderGroupCard(g, tgActive, price);
     });
   } else if (normalizeAr(groupsQuery)) {
@@ -5571,97 +5313,22 @@ async function viewGroups() {
     html += await renderLiveTopicSection();
   }
 
-  if (!isTeacher) {
-    const leftSet = getLeftGroupsSet();
-    const leftItems = [
-      ...groupsList.filter(g => leftSet.has('reg:' + g.id)).map(g => ({ key: 'reg:' + g.id, name: g.name })),
-      ...waGroups.filter(w => leftSet.has('wa:' + w.id)).map(w => ({ key: 'wa:' + w.id, name: w.name }))
-    ];
-    if (leftItems.length) {
-      html += `<details class="card" style="margin-top:14px">
-        <summary class="small muted">🚪 المجموعات التي غادرتها (${leftItems.length}) — اضغط للعرض</summary>
-        <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
-          ${leftItems.map(it => `<div class="card-soft row-between" style="margin:0;padding:8px 10px">
-            <span class="small"><b>${esc(it.name)}</b></span>
-            <button type="button" class="btn-xs btn-green" onclick="rejoinGroupLocal(${jsArg(it.key)}, ${jsArg(it.name)})">↩️ إعادة الانضمام</button>
-          </div>`).join('')}
-        </div>
-      </details>`;
-    }
-  }
-
   return html;
 }
-
-function getMutedGroupsSet() {
-  try { return new Set(JSON.parse(localStorage.getItem('b3d_muted_groups_' + (uid || 'anon')) || '[]')); } catch (_) { return new Set(); }
-}
-function toggleMuteGroupLocal(key, gname) {
-  closeAllGroupMenus();
-  const set = getMutedGroupsSet();
-  const nowMuted = !set.has(key);
-  if (nowMuted) set.add(key); else set.delete(key);
-  try { localStorage.setItem('b3d_muted_groups_' + (uid || 'anon'), JSON.stringify([...set])); } catch (_) {}
-  toast(nowMuted ? `🔕 تم كتم إشعارات «${gname}»` : `🔊 تم تفعيل إشعارات «${gname}»`);
-  renderViewOnly();
-}
-function getLeftGroupsSet() {
-  try { return new Set(JSON.parse(localStorage.getItem('b3d_left_groups_' + (uid || 'anon')) || '[]')); } catch (_) { return new Set(); }
-}
-function leaveGroupLocal(key, gname) {
-  closeAllGroupMenus();
-  const set = getLeftGroupsSet();
-  set.add(key);
-  try { localStorage.setItem('b3d_left_groups_' + (uid || 'anon'), JSON.stringify([...set])); } catch (_) {}
-  toast(`🚪 تم الخروج من «${gname}» — يمكنك العودة إليها من أسفل صفحة المجموعات`);
-  renderViewOnly();
-}
-function rejoinGroupLocal(key, gname) {
-  const set = getLeftGroupsSet();
-  set.delete(key);
-  try { localStorage.setItem('b3d_left_groups_' + (uid || 'anon'), JSON.stringify([...set])); } catch (_) {}
-  toast(`✅ تمت إعادة الانضمام إلى «${gname}»`);
-  renderViewOnly();
-}
-function closeAllGroupMenus() {
-  document.querySelectorAll('.grp-menu-pop:not(.hide)').forEach(el => el.classList.add('hide'));
-}
-function toggleGroupCardMenu(ev, menuId) {
-  if (ev) ev.stopPropagation();
-  const target = $(menuId);
-  if (!target) return;
-  const wasOpen = !target.classList.contains('hide');
-  closeAllGroupMenus();
-  closeTopDropdown();
-  if (!wasOpen) target.classList.remove('hide');
-}
-document.addEventListener('click', e => {
-  if (!e.target.closest('.grp-menu-wrap')) closeAllGroupMenus();
-});
 
 function renderGroupCard(g, canEnter, price) {
   const tierLabel = g.tier === 'telegram' ? 'قافلة العشاق في تلغرام 💎' : (g.tier === 'public' ? 'مفتوحة للجميع' : 'للمقبولين ✅');
   const kickedCount = Array.isArray(g.kickedMemberIds) ? g.kickedMemberIds.length : 0;
   const mutedCount = Array.isArray(g.mutedMemberIds) ? g.mutedMemberIds.length : 0;
   const isKickedHere = !isTeacher && !!g._kicked;
-  const gKey = 'reg:' + g.id;
-  const localMuted = getMutedGroupsSet().has(gKey);
-  const menuId = 'gmenu_reg_' + String(g.id).replace(/[^a-zA-Z0-9_-]/g, '_');
-  const groupMenu = `
-    <div class="grp-menu-wrap">
-      <button type="button" class="grp-menu-btn" onclick="toggleGroupCardMenu(event, '${menuId}')" title="خيارات المجموعة" aria-label="خيارات المجموعة">⋮</button>
-      <div id="${menuId}" class="grp-menu-pop hide">
-        ${canEnter && !isKickedHere && g.url ? `<button type="button" onclick="closeAllGroupMenus();copyText(${jsArg(g.url || '')}, 'تم نسخ رابط المجموعة')">📋 نسخ رابط المجموعة</button>` : ''}
-        <button type="button" onclick="toggleMuteGroupLocal(${jsArg(gKey)}, ${jsArg(g.name)})">${localMuted ? '🔊 إلغاء كتم المجموعة' : '🔕 كتم إشعارات المجموعة'}</button>
-        ${!isTeacher ? `<button type="button" class="danger" onclick="leaveGroupLocal(${jsArg(gKey)}, ${jsArg(g.name)})">🚪 خروج من المجموعة</button>` : ''}
-        ${isTeacher ? `<div class="top-dd-sep"></div>
-          <button type="button" onclick="closeAllGroupMenus();openRegularGroupModeration('${esc(g.id)}')">🛡️ إدارة الكتم والطرد</button>
-          <button type="button" onclick="closeAllGroupMenus();openGroupEditor('${esc(g.id)}')">✏️ تحرير الاسم والرابط</button>
-          <button type="button" onclick="closeAllGroupMenus();replaceGroup('${esc(g.id)}')">🔄 استبدال المجموعة</button>
-          <button type="button" onclick="closeAllGroupMenus();clearGroupLink('${esc(g.id)}')">🧹 مسح الرابط فقط</button>
-          <button type="button" class="danger" onclick="closeAllGroupMenus();deleteGroup('${esc(g.id)}')">🗑️ حذف المجموعة</button>` : ''}
-      </div>
-    </div>`;
+  const teacherTools = isTeacher ? `
+    <div class="row" style="gap:5px">
+      <button class="icon-btn sm" onclick="openRegularGroupModeration('${esc(g.id)}')" title="الكتم والطرد في المجموعة">🛡️</button>
+      <button class="icon-btn sm" onclick="openGroupEditor('${esc(g.id)}')" title="تحرير الاسم والرابط">✏️</button>
+      <button class="icon-btn sm" onclick="replaceGroup('${esc(g.id)}')" title="استبدال المجموعة">🔄</button>
+      <button class="icon-btn sm" onclick="clearGroupLink('${esc(g.id)}')" title="مسح الرابط فقط">🧹</button>
+      <button class="icon-btn sm danger" onclick="deleteGroup('${esc(g.id)}')" title="حذف المجموعة">🗑️</button>
+    </div>` : '';
 
   return `<div class="card">
     <div class="row-between">
@@ -5670,16 +5337,17 @@ function renderGroupCard(g, canEnter, price) {
         <div style="min-width:0">
           <div style="font-weight:800;font-size:16px;color:var(--ivory)">${highlightAr(g.name, groupsQuery)}</div>
           <div class="muted small">${highlightAr(g.desc || tierLabel, groupsQuery)}</div>
-          ${(localMuted || (isTeacher && (kickedCount || mutedCount))) ? `<div class="row-wrap" style="gap:5px;margin-top:4px">${localMuted ? `<span class="pill pill-amber" style="font-size:10.5px">🔕 مكتومة</span>` : ''}${isTeacher && kickedCount ? `<span class="pill pill-rose" style="font-size:10.5px">🚫 مطرودون: ${kickedCount}</span>` : ''}${isTeacher && mutedCount ? `<span class="pill pill-amber" style="font-size:10.5px">🔇 مكتومون: ${mutedCount}</span>` : ''}</div>` : ''}
+          ${isTeacher && (kickedCount || mutedCount) ? `<div class="row-wrap" style="gap:5px;margin-top:4px">${kickedCount ? `<span class="pill pill-rose" style="font-size:10.5px">🚫 مطرودون: ${kickedCount}</span>` : ''}${mutedCount ? `<span class="pill pill-amber" style="font-size:10.5px">🔇 مكتومون: ${mutedCount}</span>` : ''}</div>` : ''}
         </div>
       </div>
-      ${groupMenu}
+      ${teacherTools}
     </div>
     <div class="row-between" style="margin-top:10px">
       <span class="pill ${g.tier === 'telegram' ? 'pill-blue' : 'pill-muted'}">${tierLabel}</span>
       ${isKickedHere ? `<span class="pill pill-rose">🚫 تم إخراجك من هذه المجموعة</span>` : (canEnter ? `
         <div class="row-wrap" style="gap:6px">
           ${g.id === 'telegram' ? `<button class="btn-xs btn-sapphire" onclick="scrollToMaghazel()">✨ ${esc(names.maghazelVault)}</button>` : ''}
+          <button class="btn-xs btn-sec" onclick="copyText(${jsArg(g.url || '')}, 'تم نسخ رابط المجموعة')">📋 نسخ</button>
           <button class="btn-xs" onclick="openExternal(${jsArg(g.url || '')})">فتح المجموعة ↗</button>
         </div>` : `<span class="muted small">🔒 يتطلب ${g.tier === 'telegram' ? 'اشتراك تلغرام' : 'موافقة الانضمام'}</span>`)}
     </div>
@@ -5719,9 +5387,6 @@ function renderWhatsappGroupCard(w, compactTeacher = false) {
   const kicked = Array.isArray(w.kickedMemberIds) ? w.kickedMemberIds : [];
   const locked = !!w.lockedToMembersOnly;
   const amMuted = !isTeacher && muted.includes(uid);
-  const wKey = 'wa:' + w.id;
-  const localMuted = getMutedGroupsSet().has(wKey);
-  const menuId = 'gmenu_wa_' + String(w.id).replace(/[^a-zA-Z0-9_-]/g, '_');
   return `<div class="card" style="${locked ? 'border-color:rgba(245,200,76,0.48);background:linear-gradient(155deg,rgba(245,200,76,0.08),rgba(13,21,46,0.92))' : 'border-color:rgba(34,197,94,0.38)'}">
     <div class="row-between" style="align-items:flex-start">
       <div class="row" style="min-width:0;flex:1">
@@ -5732,28 +5397,20 @@ function renderWhatsappGroupCard(w, compactTeacher = false) {
           <div class="row-wrap" style="gap:5px;margin-top:5px">
             <span class="pill ${locked ? 'pill-gold' : 'pill-green'}" style="font-size:11px">${locked ? `🔒 مقفولة على أعضائها فقط (${members.length})` : `🔓 مفتوحة للمشتركين`}</span>
             ${w.courseTag ? `<span class="pill pill-blue" style="font-size:11px">🎓 ${highlightAr(w.courseTag, groupsQuery)}</span>` : ''}
-            ${amMuted || localMuted ? `<span class="pill pill-amber" style="font-size:11px">🔕 مكتومة</span>` : ''}
+            ${amMuted ? `<span class="pill pill-amber" style="font-size:11px">🔇 مكتوم فيها</span>` : ''}
             ${isTeacher && muted.length ? `<span class="pill pill-amber" style="font-size:11px">🔇 مكتومون: ${muted.length}</span>` : ''}
             ${isTeacher && kicked.length ? `<span class="pill pill-rose" style="font-size:11px">🚫 مطرودون: ${kicked.length}</span>` : ''}
           </div>
         </div>
       </div>
-      <div class="grp-menu-wrap">
-        <button type="button" class="grp-menu-btn" onclick="toggleGroupCardMenu(event, '${menuId}')" title="خيارات المجموعة" aria-label="خيارات المجموعة">⋮</button>
-        <div id="${menuId}" class="grp-menu-pop hide">
-          ${w.url ? `<button type="button" onclick="closeAllGroupMenus();copyText(${jsArg(w.url)}, 'تم نسخ رابط مجموعة الواتساب')">📋 نسخ رابط المجموعة</button>` : ''}
-          <button type="button" onclick="toggleMuteGroupLocal(${jsArg(wKey)}, ${jsArg(w.name)})">${localMuted ? '🔊 إلغاء كتم المجموعة' : '🔕 كتم إشعارات المجموعة'}</button>
-          ${!isTeacher ? `<button type="button" class="danger" onclick="leaveGroupLocal(${jsArg(wKey)}, ${jsArg(w.name)})">🚪 خروج من المجموعة</button>` : ''}
-          ${isTeacher ? `<div class="top-dd-sep"></div>
-            <button type="button" onclick="closeAllGroupMenus();toggleWhatsappGroupLock(${jsArg(w.id)}, ${!locked})">${locked ? '🔓 فتح المجموعة للمشتركين' : '🔒 قفل عن غير الأعضاء فقط'}</button>
-            <button type="button" onclick="closeAllGroupMenus();openWhatsappMembersModal(${jsArg(w.id)})">👥 إدارة الأعضاء والكتم والطرد (${members.length})</button>
-            <button type="button" onclick="closeAllGroupMenus();openWhatsappGroupEditor(${jsArg(w.id)})">✏️ تعديل المجموعة</button>
-            <button type="button" class="danger" onclick="closeAllGroupMenus();deleteWhatsappGroup(${jsArg(w.id)})">🗑️ حذف المجموعة</button>` : ''}
-        </div>
-      </div>
+      ${isTeacher ? `<div class="row" style="gap:5px;flex-shrink:0">
+        <button class="icon-btn sm" onclick="openWhatsappGroupEditor(${jsArg(w.id)})" title="تعديل مجموعة الواتساب">✏️</button>
+        <button class="icon-btn sm danger" onclick="deleteWhatsappGroup(${jsArg(w.id)})" title="حذف مجموعة الواتساب">🗑️</button>
+      </div>` : ''}
     </div>
     <div class="row-wrap" style="margin-top:10px;gap:6px">
-      ${w.url ? `<button class="btn-xs btn-green" onclick="openExternal(${jsArg(w.url)})">💚 فتح واتساب ↗</button>` : `<span class="muted small">لم يُضف رابط بعد</span>`}
+      ${w.url ? `<button class="btn-xs btn-green" onclick="openExternal(${jsArg(w.url)})">💚 فتح واتساب ↗</button>
+        <button class="btn-xs btn-sec" onclick="copyText(${jsArg(w.url)}, 'تم نسخ رابط مجموعة الواتساب')">📋 نسخ الرابط</button>` : `<span class="muted small">لم يُضف رابط بعد</span>`}
       ${isTeacher ? `
         <button class="btn-xs ${locked ? 'btn-sec' : 'btn-gold'}" onclick="toggleWhatsappGroupLock(${jsArg(w.id)}, ${!locked})">${locked ? '🔓 فتح للمشتركين' : '🔒 قفل للأعضاء فقط'}</button>
         <button class="btn-xs btn-sapphire" onclick="openWhatsappMembersModal(${jsArg(w.id)})">👥 الأعضاء والطرد (${members.length})</button>` : ''}
@@ -8730,10 +8387,6 @@ async function viewAccount() {
         <div><b>💾 حفظ تسجيل الدخول (الدخول السريع)</b><div class="muted small">في المرات القادمة تدخل مباشرة بزر «دخول البعد الخامس»</div></div>
         <button type="button" class="toggle ${getRememberMe() ? 'on' : ''}" onclick="toggleSavedRememberMe(!getRememberMe())" aria-label="حفظ تسجيل الدخول"></button>
       </div>
-      <div class="switch-row" style="cursor:pointer" onclick="openSupportForm()">
-        <div><b>💬 تواصل مع الدعم</b><div class="muted small">أرسل سؤالك أو ملاحظتك لفريق الدعم مباشرة</div></div>
-        <span style="color:var(--sapphire);font-size:20px">‹</span>
-      </div>
       <button class="btn-rose" style="margin-top:12px" onclick="openLogoutManager()">🚪 تسجيل الخروج وإدارة الجلسات</button>
     </div>`;
 }
@@ -8935,26 +8588,15 @@ function shareInviteToWhatsApp() {
   window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
 }
 async function editMyFacebook() {
-  const s = sheet(`
-    <h3 style="margin-bottom:6px">📘 ربط حسابك على فيسبوك</h3>
-    <p class="muted small" style="margin-bottom:10px">اتبع الخطوات الثلاث لربط صفحتك على فيسبوك بحسابك في البعد الخامس:</p>
-    ${renderFbStepperBox('edit_fb_sheet', me.facebook || '')}
-    <div class="row" style="margin-top:12px">
-      <button type="button" id="saveFbSheetBtn">💾 حفظ الربط</button>
-      <button type="button" class="btn-sec" id="closeFbSheetBtn">إلغاء</button>
-    </div>
-  `);
-  s.querySelector('#closeFbSheetBtn').onclick = () => s.remove();
-  s.querySelector('#saveFbSheetBtn').onclick = async () => {
-    const raw = val('edit_fb_sheet');
-    const url = extractFacebookProfileUrl(raw) || normalizeFacebookUrl(raw);
-    if (!url) return toast('الصق رابط صفحتك في فيسبوك أو اكتب اسم المستخدم أولاً');
-    await Store.updateDoc('users/' + uid, { facebook: url, facebookProfile: url });
-    if (me.fbInviteEnabled) await syncReferralDoc(true, url).catch(() => {});
-    s.remove();
-    toast('✅ تم حفظ وربط حساب فيسبوك بنجاح');
-    render();
-  };
+  const res = await askModal('📘 ربط حسابك على فيسبوك', [
+    { id: 'fb', label: 'رابط حسابك على فيسبوك أو اسم المستخدم فقط', value: me.facebook || '', placeholder: 'https://facebook.com/... أو ahmed.ali' }
+  ]);
+  if (!res) return;
+  const url = normalizeFacebookUrl(res.fb);
+  await Store.updateDoc('users/' + uid, { facebook: url, facebookProfile: url });
+  if (me.fbInviteEnabled) await syncReferralDoc(true, url).catch(() => {});
+  toast('تم حفظ حساب فيسبوك في ملفك الشخصي ✅');
+  render();
 }
 
 // ==================== إشعارات FCM الخلفية ====================
@@ -9376,72 +9018,26 @@ async function openNotifCenter(startTab = 'feed') {
       };
     } else {
       body.innerHTML = `<h3 style="margin-bottom:4px">🎵 تخصيص نغمات وإشعارات الرسائل</h3>
-        <p class="muted small" style="margin-bottom:8px">اضغط أي نغمة بالأسفل لسماع الفرق الواضح بينها، ثم خصّص كل تنبيه أو طبّقها على الكل — تُحفظ فورياً.</p>${seg}
-        <div class="card-soft" style="border-color:rgba(245,200,76,0.34);margin-bottom:10px">
-          <div class="row-between" style="margin-bottom:4px">
-            <b class="small" style="color:var(--gold)">🔊 استمع للأصوات الـ ٦ المختلفة الآن:</b>
-            <span class="muted" style="font-size:11px">اضغط للتجربة</span>
-          </div>
-          <div class="tone-grid">
-            ${TONES.map(t => `<button type="button" class="tone-chip" data-quick-tone="${t.id}"><span>${t.name}</span><span>${t.id === 'silent' ? '🔇' : '▶'}</span></button>`).join('')}
-          </div>
-          <div class="row" style="gap:6px;margin-top:6px">
-            <select id="applyAllToneSel" style="margin:0;padding:8px 10px;font-size:12.5px">
-              ${TONES.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}
-            </select>
-            <button type="button" class="btn-xs" id="applyAllToneBtn" style="white-space:nowrap">✅ تطبيق على الكل</button>
-          </div>
-        </div>` +
+        <p class="muted small" style="margin-bottom:10px">اختر نغمة مميزة لكل نوع رسالة لتعرف فور وصول الإشعار من أين جاء وماذا يعني.</p>${seg}` +
         NOTIF_CATEGORIES.map(c => {
           const p = prefs[c.key] || { enabled: true, tone: c.defaultTone };
-          const normTone = normalizeToneId(p.tone, c.defaultTone);
           return `<div class="card-soft" style="border-right:4px solid ${c.color}">
             <div class="row-between">
-              <div>
-                <b class="small">${c.icon} ${c.name}</b>
-                <div class="muted" style="font-size:11.5px">${c.desc}</div>
-                <div class="muted" style="font-size:11px;margin-top:3px">الحالي: <span data-tone-lbl="${c.key}" style="color:var(--gold);font-weight:700">${esc(getToneLabel(normTone))}</span></div>
-              </div>
+              <div><b class="small">${c.icon} ${c.name}</b><div class="muted" style="font-size:11.5px">${c.desc}</div></div>
               <button class="toggle ${p.enabled ? 'on' : ''}" data-tg="${c.key}"></button>
             </div>
             <div class="row" style="margin-top:8px">
               <select data-sel="${c.key}" style="margin:0;padding:8px 10px;font-size:13px">
-                ${TONES.map(t => `<option value="${t.id}" ${normTone === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
+                ${TONES.map(t => `<option value="${t.id}" ${p.tone === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}
               </select>
               <button class="btn-xs btn-sec" data-play="${c.key}">▶ تجربة</button>
             </div>
           </div>`;
         }).join('');
 
-      body.querySelectorAll('[data-quick-tone]').forEach(btn => {
-        btn.onclick = () => {
-          const tid = btn.dataset.quickTone;
-          body.querySelectorAll('[data-quick-tone]').forEach(x => x.classList.remove('playing'));
-          btn.classList.add('playing');
-          const allSel = body.querySelector('#applyAllToneSel');
-          if (allSel) allSel.value = tid;
-          void playTone(tid);
-        };
-      });
-      const applyAllBtn = body.querySelector('#applyAllToneBtn');
-      if (applyAllBtn) {
-        applyAllBtn.onclick = () => {
-          const allSel = body.querySelector('#applyAllToneSel');
-          const tid = normalizeToneId(allSel ? allSel.value : 'crystal');
-          NOTIF_CATEGORIES.forEach(c => {
-            if (!prefs[c.key]) prefs[c.key] = { enabled: true, tone: tid };
-            prefs[c.key].tone = tid;
-          });
-          saveNotifPrefs(prefs);
-          void playTone(tid);
-          toast('تم تغيير وحفظ نغمة جميع التنبيهات: ' + getToneLabel(tid));
-          draw('tones');
-        };
-      }
       body.querySelectorAll('[data-tg]').forEach(btn => {
         btn.onclick = () => {
           const k = btn.dataset.tg;
-          if (!prefs[k]) prefs[k] = { enabled: true, tone: 'crystal' };
           prefs[k].enabled = !prefs[k].enabled;
           saveNotifPrefs(prefs);
           draw('tones');
@@ -9450,22 +9046,16 @@ async function openNotifCenter(startTab = 'feed') {
       body.querySelectorAll('[data-sel]').forEach(sel => {
         sel.onchange = () => {
           const k = sel.dataset.sel;
-          const tid = normalizeToneId(sel.value);
-          if (!prefs[k]) prefs[k] = { enabled: true, tone: tid };
-          prefs[k].tone = tid;
+          prefs[k].tone = sel.value;
           saveNotifPrefs(prefs);
-          const lbl = body.querySelector(`[data-tone-lbl="${k}"]`);
-          if (lbl) lbl.textContent = getToneLabel(tid);
-          void playTone(tid);
-          toast('تم تغيير وحفظ النغمة: ' + getToneLabel(tid));
+          playTone(sel.value);
+          toast('تم حفظ النغمة 🎵');
         };
       });
       body.querySelectorAll('[data-play]').forEach(btn => {
         btn.onclick = () => {
-          const k = btn.dataset.play;
-          const sel = body.querySelector(`[data-sel="${k}"]`);
-          const tone = normalizeToneId((sel && sel.value) || (prefs[k] && prefs[k].tone) || 'crystal');
-          void playTone(tone);
+          const tone = prefs[btn.dataset.play]?.tone || 'crystal';
+          playTone(tone);
         };
       });
     }
