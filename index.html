@@ -5498,6 +5498,42 @@ const ENC_FIGURES = [
   { id: 'ibn_arabi', name: 'محيي الدين بن عربي', icon: '✨', sub: 'الشيخ الأكبر — الفتوحات المكية' }
 ];
 const ENC_FIG_MAP = Object.fromEntries(ENC_FIGURES.map(f => [f.id, f]));
+/* ENC_META_HELPERS_START */
+let encMetaFigures = {};
+let encMetaTombstones = new Set();
+let encMetaCleared = new Set();
+function encIngestMetaRows(rows) {
+  encMetaFigures = {};
+  encMetaTombstones = new Set();
+  encMetaCleared = new Set();
+  (rows || []).forEach(r => {
+    if (!r || r.scope === 'personal') return;
+    if (r.kind === 'figure' && r.person) encMetaFigures[r.person] = { id: r.person, name: r.title || r.person, icon: r.parent || '📖', sub: r.source || '' };
+    else if (r.kind === 'tombstone' && r.person && String(r.fileId || '').indexOf('tombstone_fig_') === 0) encMetaTombstones.add(r.person);
+    else if (r.kind === 'tombstone' && r.person && String(r.fileId || '').indexOf('tombstone_seeds_') === 0) encMetaCleared.add(r.person);
+  });
+}
+function encAllFigures() {
+  const out = [];
+  ENC_FIGURES.forEach(f => { if (!encMetaTombstones.has(f.id)) out.push(f); });
+  Object.keys(encMetaFigures).forEach(pid => {
+    const f = encMetaFigures[pid];
+    if (!encMetaTombstones.has(pid) && !out.some(x => x.id === pid)) out.push(f);
+  });
+  return out;
+}
+function encFigById(id) {
+  if (!id || encMetaTombstones.has(id)) return null;
+  return ENC_FIG_MAP[id] || encMetaFigures[id] || null;
+}
+function encFirstFigureId() {
+  const fs = encAllFigures();
+  return fs.length ? fs[0].id : ENC_FIGURES[0].id;
+}
+function encDisplayRows(rows) {
+  return (rows || []).filter(r => r && (r.kind === 'file' || r.kind === 'folder') && !encMetaTombstones.has(r.person));
+}
+/* ENC_META_HELPERS_END */
 
 const ENC_VERIFIED_SEEDS = {
   shams_tabrizi: {
@@ -6489,7 +6525,9 @@ function encDemoWrite(rows, scopeOverride) {
 
 async function encLoadAllScope() {
   if (demoMode) {
-    return encDemoRead(encScope).filter(x => x.scope === encScope && (encScope !== 'personal' || x.owner === uid));
+    const demoRows = encDemoRead(encScope).filter(x => x.scope === encScope && (encScope !== 'personal' || x.owner === uid));
+    if (encScope === 'shared') { encIngestMetaRows(demoRows); return encDisplayRows(demoRows); }
+    return demoRows;
   }
   if (!uid || !db) return [];
   try {
@@ -6497,10 +6535,12 @@ async function encLoadAllScope() {
     const q = await col.get();
     const liveRows = q.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.scope === encScope);
     if (encScope === 'shared') {
-      const liveIds = new Set(liveRows.map(x => x.fileId));
-      const syncedPersons = new Set(liveRows.filter(x => String(x.fileId || '').startsWith('seed_')).map(x => x.person));
-      const extraSeeds = encBuildSeedRows('all').filter(r => !syncedPersons.has(r.person) && !liveIds.has(r.fileId));
-      return [...liveRows, ...extraSeeds];
+      encIngestMetaRows(liveRows);
+      const displayRows = encDisplayRows(liveRows);
+      const liveIds = new Set(displayRows.map(x => x.fileId));
+      const syncedPersons = new Set(displayRows.filter(x => String(x.fileId || '').startsWith('seed_')).map(x => x.person));
+      const extraSeeds = encBuildSeedRows('all').filter(r => !encMetaTombstones.has(r.person) && !encMetaCleared.has(r.person) && !syncedPersons.has(r.person) && !liveIds.has(r.fileId));
+      return [...displayRows, ...extraSeeds];
     }
     return liveRows;
   } catch (e) {
@@ -6509,11 +6549,23 @@ async function encLoadAllScope() {
   }
 }
 
-async function encEnsurePersonCloudSeeded(personId) {
+async function encEnsurePersonCloudSeeded(personId, force) {
   if (demoMode || encScope !== 'shared' || !isTeacher || !db) return;
+  if (encMetaTombstones.has(personId)) return;
   const snap = await db.collection('encyclopedia').where('person', '==', personId).limit(1).get();
-  if (!snap.empty) return;
+  if (!snap.empty) {
+    const snapDocs = snap.docs.map(d => d.data() || {});
+    if (snapDocs.some(x => String(x.fileId || '').indexOf('tombstone_fig_') === 0)) { encMetaTombstones.add(personId); return; }
+    const clearedDocs = snap.docs.filter(d => String((d.data() || {}).fileId || '').indexOf('tombstone_seeds_') === 0);
+    if (!clearedDocs.length) return;
+    if (!force) { encMetaCleared.add(personId); return; }
+    const clearBatch = db.batch();
+    clearedDocs.forEach(d => clearBatch.delete(d.ref));
+    await clearBatch.commit();
+    encMetaCleared.delete(personId);
+  }
   const seeds = encBuildSeedRows(personId);
+  if (!seeds.length) return;
   const batch = db.batch();
   seeds.forEach(r => {
     const ref = db.collection('encyclopedia').doc();
@@ -6533,15 +6585,16 @@ async function encSyncAllSeedsToCloud() {
   const ok = await askModal('ستُضاف الأقوال الأولية للشخصيات التي لا تحتوي على أي بيانات فقط. قد يعيد ذلك أقوالاً حُذفت سابقاً؛ هل تريد المتابعة؟', [], 'إضافة الأقوال الأولية');
   if (!ok) return;
   try {
-    for (const f of ENC_FIGURES) await encEnsurePersonCloudSeeded(f.id);
-    toast('تمت مزامنة البذور الموثّقة للثماني شخصيات إلى سحابة Firestore ✅');
+    for (const f of ENC_FIGURES) await encEnsurePersonCloudSeeded(f.id, true);
+    toast('تمت مزامنة البذور الموثّقة إلى سحابة Firestore ✅');
     await render();
   } catch (e) { toast('تعذر المزامنة: ' + e.message); }
 }
 
 async function encWriteFile(row) {
   if (encScope === 'shared' && !isTeacher) return toast('التحرير في المكتبة المشتركة متاح للمعلم فقط — يمكنك التعديل بحرية في «مكتبتي الخاصة»');
-  const pid = row.person || (encPersonId === 'all' ? ENC_FIGURES[0].id : encPersonId);
+  const pid = row.person || (encPersonId === 'all' ? encFirstFigureId() : encPersonId);
+  if (encScope === 'shared' && encMetaTombstones.has(pid)) { toast('هذه الشخصية محذوفة'); return null; }
   const title = String(row.title || '').trim();
   const content = String(row.content || '');
   const source = String(row.source || '').trim();
@@ -6597,9 +6650,12 @@ async function encDelete(fileId, personId) {
   const pid = personId || encPersonId;
   if (!confirm('حذف هذا الملف/المجلد وكل أجزائه؟ (إن كان مجلداً ستبقى الملفات بداخله في جذر الشخصية)')) return;
   if (demoMode) {
-    const next = encDemoRead(encScope)
+    let next = encDemoRead(encScope)
       .filter(x => !(x.person === pid && x.scope === encScope && x.fileId === fileId))
       .map(x => (x.person === pid && x.parent === fileId ? { ...x, parent: '' } : x));
+    if (encScope === 'shared' && ENC_FIG_MAP[pid] && !next.some(x => x.person === pid && (x.kind === 'file' || x.kind === 'folder')) && !next.some(x => String(x.fileId || '') === 'tombstone_seeds_' + pid)) {
+      next.push({ id: 'tombstone_seeds_' + pid + '_0', fileId: 'tombstone_seeds_' + pid, person: pid, scope: 'shared', owner: null, title: '', kind: 'tombstone', parent: '', content: '', source: '', sourceUrl: '', part: 0, parts: 1, updatedAt: Date.now() });
+    }
     encDemoWrite(next, encScope);
   } else {
     if (encScope === 'shared') await encEnsurePersonCloudSeeded(pid);
@@ -6610,6 +6666,15 @@ async function encDelete(fileId, personId) {
     const b = db.batch();
     q.docs.forEach(d => b.delete(d.ref));
     await b.commit();
+    if (encScope === 'shared' && ENC_FIG_MAP[pid] && !encMetaTombstones.has(pid)) {
+      const rest = await c.where('person', '==', pid).get();
+      const restKept = rest.docs.map(d => d.data() || {}).filter(x => x.kind === 'file' || x.kind === 'folder');
+      const hasCleared = rest.docs.some(d => String((d.data() || {}).fileId || '').indexOf('tombstone_seeds_') === 0);
+      if (!restKept.length && !hasCleared) {
+        await c.doc().set({ fileId: 'tombstone_seeds_' + pid, person: pid, scope: 'shared', title: '', kind: 'tombstone', parent: '', content: '', source: '', sourceUrl: '', part: 0, parts: 1, updatedAt: Date.now(), owner: null });
+        encMetaCleared.add(pid);
+      }
+    }
   }
   if (encFolder === fileId) encFolder = '';
   toast('تم الحذف ✅');
@@ -6646,6 +6711,7 @@ async function encEdit(fileId, personId) {
         source: f.kind === 'folder' ? '' : (v.source ?? ''),
         sourceUrl: f.kind === 'folder' ? '' : (v.sourceUrl ?? '')
       });
+      if (f.kind === 'file' && encScope === 'shared') { try { await hudhudMigrateQuoteKey(pid, content, v.content ?? ''); } catch (e) {} }
       toast('تم الحفظ ✅');
       await render();
     } catch (e) { toast('تعذر الحفظ: ' + e.message); }
@@ -6653,10 +6719,10 @@ async function encEdit(fileId, personId) {
 }
 
 async function encCreate(kind) {
-  const pid = encPersonId === 'all' ? ENC_FIGURES[0].id : encPersonId;
+  const pid = encPersonId === 'all' ? encFirstFigureId() : encPersonId;
   const allRows = await encLoadAllScope();
   const folders = allRows.filter(x => x.person === pid && x.kind === 'folder');
-  const personOpts = ENC_FIGURES.map(f => [f.id, f.icon + ' ' + f.name]);
+  const personOpts = encAllFigures().map(f => [f.id, f.icon + ' ' + f.name]);
   const folderOpts = [['', '— بدون مجلد (الجذر) —'], ...folders.map(fl => [fl.fileId, '📁 ' + fl.title])];
   const fields = kind === 'folder'
     ? [
@@ -6688,9 +6754,76 @@ async function encCreate(kind) {
   }
 }
 
+async function encAddFigure() {
+  if (!isTeacher || memberPreview) return toast('إضافة مفكر متاحة للمعلم فقط');
+  if (encScope !== 'shared') return toast('إضافة المفكرين تتم في المكتبة المشتركة');
+  const v = await askModal('＋ مفكر جديد', [
+    { id: 'name', label: 'اسم المفكر', placeholder: 'مثال: اسم المفكر' },
+    { id: 'sub', label: 'سطر المصدر العام', placeholder: 'مثال: اسم الكتاب أو المصدر' },
+    { id: 'icon', label: 'رمز المفكر (اختياري)', placeholder: '📖' }
+  ], 'إضافة المفكر');
+  if (!v) return;
+  const name = String(v.name || '').trim();
+  if (!name) return toast('أدخل اسم المفكر أولاً');
+  const pid = 'fig_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const icon = String(v.icon || '').trim().slice(0, 8) || '📖';
+  const row = { fileId: 'figure_' + pid, person: pid, scope: 'shared', title: name, kind: 'figure', parent: icon, content: '', source: String(v.sub || '').trim(), sourceUrl: '', part: 0, parts: 1, updatedAt: Date.now(), owner: null };
+  try {
+    if (demoMode) {
+      const all = encDemoRead('shared').filter(x => x.fileId !== row.fileId);
+      all.push({ id: row.fileId + '_0', ...row });
+      encDemoWrite(all, 'shared');
+    } else {
+      if (!db) return toast('تعذر الحفظ: قاعدة البيانات غير متاحة');
+      await db.collection('encyclopedia').doc().set(row);
+    }
+  } catch (e) { return toast('تعذر حفظ المفكر: ' + e.message); }
+  encMetaFigures[pid] = { id: pid, name, icon, sub: row.source };
+  encPersonId = pid; encFolder = '';
+  toast('تمت إضافة المفكر ✅');
+  await render();
+}
+
+async function encDeleteFigure(pid) {
+  if (!isTeacher || memberPreview) return toast('حذف المفكر متاح للمعلم فقط');
+  if (encScope !== 'shared') return toast('حذف المفكرين يتم في المكتبة المشتركة');
+  const fig = encFigById(pid);
+  if (!fig) return;
+  if (!confirm('حذف «' + fig.name + '» وكل أقواله نهائيًا من المكتبة المشتركة؟')) return;
+  const isBuiltin = !!ENC_FIG_MAP[pid];
+  try {
+    if (demoMode) {
+      let all = encDemoRead('shared').filter(x => x.person !== pid || x.kind === 'tombstone');
+      if (isBuiltin && !all.some(x => String(x.fileId || '') === 'tombstone_fig_' + pid)) {
+        all.push({ id: 'tombstone_fig_' + pid + '_0', fileId: 'tombstone_fig_' + pid, person: pid, scope: 'shared', owner: null, title: fig.name, kind: 'tombstone', parent: '', content: '', source: '', sourceUrl: '', part: 0, parts: 1, updatedAt: Date.now() });
+      }
+      encDemoWrite(all, 'shared');
+    } else {
+      if (!db) return toast('تعذر الحذف: قاعدة البيانات غير متاحة');
+      const col = db.collection('encyclopedia');
+      if (isBuiltin) {
+        await col.doc().set({ fileId: 'tombstone_fig_' + pid, person: pid, scope: 'shared', title: fig.name, kind: 'tombstone', parent: '', content: '', source: '', sourceUrl: '', part: 0, parts: 1, updatedAt: Date.now(), owner: null });
+      }
+      const snap = await col.where('person', '==', pid).get();
+      const refs = snap.docs.filter(d => String((d.data() || {}).fileId || '').indexOf('tombstone_fig_') !== 0).map(d => d.ref);
+      for (let i = 0; i < refs.length; i += 400) {
+        const b = db.batch();
+        refs.slice(i, i + 400).forEach(r => b.delete(r));
+        await b.commit();
+      }
+    }
+  } catch (e) { return toast('تعذر حذف المفكر: ' + e.message); }
+  delete encMetaFigures[pid];
+  encMetaTombstones.add(pid);
+  encMetaCleared.delete(pid);
+  if (encPersonId === pid) encPersonId = 'all';
+  toast('تم حذف المفكر ✅');
+  await render();
+}
+
 function openEncBatchPaste() {
-  const pid = encPersonId === 'all' ? ENC_FIGURES[0].id : encPersonId;
-  const personOpts = ENC_FIGURES.map(f => `<option value="${esc(f.id)}" ${f.id === pid ? 'selected' : ''}>${esc(f.icon + ' ' + f.name)}</option>`).join('');
+  const pid = encPersonId === 'all' ? encFirstFigureId() : encPersonId;
+  const personOpts = encAllFigures().map(f => `<option value="${esc(f.id)}" ${f.id === pid ? 'selected' : ''}>${esc(f.icon + ' ' + f.name)}</option>`).join('');
   const s = sheet(`
     <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="4.5" width="12" height="17" rx="2"/><rect x="9.2" y="2.8" width="5.6" height="3.6" rx="1.2"/><path d="M9.2 11h5.6M9.2 15h5.6"/></svg> لصق مجلد كامل أو نص كبير</h3>
     <p class="muted small" style="margin-bottom:10px">ألصق مجلد نصوص كاملة دفعة واحدة (يُقسّم إلى ملفات مستقلة عند كل فاصل <code>---</code> أو سطرين فارغين) أو احفظ كتاباً/نصاً طويلاً كملف واحد مقسّم تلقائياً لأجزاء سحابية آمنة (&lt;400KB لكل جزء).</p>
@@ -6806,10 +6939,10 @@ async function encBackupImport(input) {
   try {
     const d = JSON.parse(await f.text());
     if (d.format !== 'b3d-encyclopedia-v1' || !Array.isArray(d.items)) throw Error('تنسيق النسخة غير معروف');
-    if (typeof d.person !== 'string' || !['all', ...ENC_FIGURES.map(x => x.id)].includes(d.person) || !['shared', 'personal'].includes(d.scope)) throw Error('بيانات هوية النسخة غير صالحة');
+    if (typeof d.person !== 'string' || !['all', ...encAllFigures().map(x => x.id)].includes(d.person) || !['shared', 'personal'].includes(d.scope)) throw Error('بيانات هوية النسخة غير صالحة');
     const grouped = new Map();
     for (const item of d.items) {
-      if (!item || typeof item !== 'object' || Array.isArray(item) || typeof item.fileId !== 'string' || !item.fileId.trim() || typeof item.title !== 'string' || !item.title.trim() || !ENC_FIG_MAP[item.person] || !['file', 'folder'].includes(item.kind) || !Number.isInteger(item.part) || !Number.isInteger(item.parts) || item.part < 0 || item.parts < 1 || item.part >= item.parts || typeof item.content !== 'string') throw Error('عنصر غير صالح في النسخة؛ أُلغي الاستيراد قبل الكتابة');
+      if (!item || typeof item !== 'object' || Array.isArray(item) || typeof item.fileId !== 'string' || !item.fileId.trim() || typeof item.title !== 'string' || !item.title.trim() || !encFigById(item.person) || !['file', 'folder'].includes(item.kind) || !Number.isInteger(item.part) || !Number.isInteger(item.parts) || item.part < 0 || item.parts < 1 || item.part >= item.parts || typeof item.content !== 'string') throw Error('عنصر غير صالح في النسخة؛ أُلغي الاستيراد قبل الكتابة');
       const key = item.person + '::' + item.fileId;
       if (!grouped.has(key)) grouped.set(key, []);
       grouped.get(key).push(item);
@@ -6827,7 +6960,7 @@ async function encBackupImport(input) {
     for (const parts of grouped.values()) {
       parts.sort((a, b) => (a.part || 0) - (b.part || 0));
       const first = parts[0];
-      const pid = ENC_FIG_MAP[first.person] ? first.person : (encPersonId === 'all' ? ENC_FIGURES[0].id : encPersonId);
+      const pid = encFigById(first.person) ? first.person : (encPersonId === 'all' ? encFirstFigureId() : encPersonId);
       await encWriteFile({
         fileId: first.fileId || uidGen(),
         person: pid,
@@ -7172,6 +7305,7 @@ function openSuggestedMediaForm(editId) {
 async function viewEncyclopedia() {
   suggestedMediaKickCloud();
   const allRows = await encLoadAllScope();
+  const figuresAll = encAllFigures();
   const countByPerson = {};
   const seenFilesByPerson = {};
   allRows.forEach(r => {
@@ -7179,9 +7313,10 @@ async function viewEncyclopedia() {
     if (!seenFilesByPerson[r.person]) seenFilesByPerson[r.person] = new Set();
     seenFilesByPerson[r.person].add(r.fileId);
   });
-  ENC_FIGURES.forEach(f => { countByPerson[f.id] = seenFilesByPerson[f.id] ? seenFilesByPerson[f.id].size : 0; });
+  figuresAll.forEach(f => { countByPerson[f.id] = seenFilesByPerson[f.id] ? seenFilesByPerson[f.id].size : 0; });
   const totalFiles = Object.values(countByPerson).reduce((a, b) => a + b, 0);
 
+  if (encScope === 'shared' && encPersonId !== 'all' && !encFigById(encPersonId)) { encPersonId = 'all'; encFolder = ''; }
   const visibleRows = encPersonId === 'all' ? allRows : allRows.filter(x => x.person === encPersonId);
   const grouped = new Map();
   visibleRows.forEach(x => {
@@ -7206,7 +7341,7 @@ async function viewEncyclopedia() {
   const filteredFiles = files.filter(({ head, text }) => {
     if (encFolder && head.parent !== encFolder) return false;
     if (!q) return true;
-    const figName = ENC_FIG_MAP[head.person]?.name || '';
+    const figName = encFigById(head.person)?.name || '';
     const parentTitle = head.parent && folderMap[head.parent] ? folderMap[head.parent].title : '';
     return matchAr(`${head.title} ${text} ${head.source || ''} ${figName} ${parentTitle}`, encQuery);
   });
@@ -7217,9 +7352,9 @@ async function viewEncyclopedia() {
       <button class="enc-person-card ${encPersonId === 'all' ? 'on' : ''}" onclick="encPersonId='all';encFolder='';render()">
         <div class="ep-top"><span>🌐</span><span class="pill pill-gold">${totalFiles}</span></div>
         <div class="ep-name">كل الشخصيات</div>
-        <div class="ep-sub">بحث شامل في الموسوعات الـ ٨</div>
+        <div class="ep-sub">بحث شامل في كل الموسوعات</div>
       </button>
-      ${ENC_FIGURES.map(f => `
+      ${figuresAll.map(f => `
         <button class="enc-person-card ${encPersonId === f.id ? 'on' : ''}" onclick="encPersonId=${jsArg(f.id)};encFolder='';render()">
           <div class="ep-top"><span>${f.icon}</span><span class="pill ${encPersonId === f.id ? 'pill-gold' : 'pill-muted'}">${countByPerson[f.id]}</span></div>
           <div class="ep-name">${esc(f.name)}</div>
@@ -7246,6 +7381,7 @@ async function viewEncyclopedia() {
       </div>` : ''}` : '';
 
   const canSeedEmptyCloud = !demoMode && isTeacher && encScope === 'shared';
+  const canManageFigures = !!(isTeacher && !memberPreview && encScope === 'shared');
   const controls = editable ? `
     <div class="row-wrap" style="margin:8px 0 10px;gap:6px">
       <button class="btn-xs" onclick="encCreate('file')">＋ قول / ملف جديد</button>
@@ -7254,6 +7390,8 @@ async function viewEncyclopedia() {
       <button class="btn-xs btn-sec" onclick="encBackupExport(false)">⬇️ تصدير الحالية</button>
       <button class="btn-xs btn-sec" onclick="encBackupExport(true)">⬇️ تصدير الكل</button>
       <label class="btn-xs btn-sec" style="cursor:pointer;display:inline-flex;align-items:center">⬆️ استيراد<input type="file" accept="application/json" onchange="encBackupImport(this)" hidden></label>
+      ${canManageFigures ? `<button class="btn-xs" onclick="encAddFigure()">＋ مفكر جديد</button>` : ''}
+      ${canManageFigures && encPersonId !== 'all' ? `<button class="btn-xs btn-rose" onclick="encDeleteFigure(${jsArg(encPersonId)})">🗑️ حذف المفكر</button>` : ''}
       ${canSeedEmptyCloud ? `<button class="btn-xs btn-sec" onclick="encSyncAllSeedsToCloud()">☁️ إضافة الأقوال الأولية للشخصيات الفارغة</button>` : ''}
     </div>` : `
     <div class="row-wrap" style="margin:8px 0 10px;gap:6px">
@@ -7261,7 +7399,7 @@ async function viewEncyclopedia() {
     </div>`;
 
   const cards = filteredFiles.map(({ head, parts, text }) => {
-    const fig = ENC_FIG_MAP[head.person] || { icon: '📖', name: head.person };
+    const fig = encFigById(head.person) || { icon: '📖', name: head.person };
     const parentName = head.parent && folderMap[head.parent] ? folderMap[head.parent].title : '';
     const isLong = text.length > 650;
     const expanded = encExpanded.has(head.fileId);
@@ -7283,7 +7421,7 @@ async function viewEncyclopedia() {
       </article>`;
   }).join('');
 
-  const activeFig = ENC_FIG_MAP[encPersonId];
+  const activeFig = encFigById(encPersonId);
   const scopeNote = encScope === 'shared'
     ? (isTeacher
         ? '🌍 المكتبة المشتركة (Firestore — <code>encyclopedia</code>): متاحة لكل من يدخل التطبيق، وتملك كامل صلاحية الإضافة والتعديل واللصق وإعادة التسمية والحذف.'
@@ -7298,9 +7436,9 @@ async function viewEncyclopedia() {
             <h2 style="margin:0">📖 ${esc(names.encyclopedia || 'المكتبة')}</h2>
             ${isTeacher ? `<button class="icon-btn sm" onclick="editSectionName('encyclopedia','تغيير اسم المكتبة')" title="تعديل الاسم"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 19.5h3.8L20 7.8a2.12 2.12 0 00-3-3L5.3 16.5l-.8 3z"/><path d="M13.8 6.2l3 3"/></svg></button>` : ''}
           </div>
-          <div class="muted small" style="margin-top:3px">مكتبة مستقلة لثماني شخصيات صوفية وروحية — أقوال موثّقة بمصادرها ومتاحة لكل من يدخل التطبيق</div>
+          <div class="muted small" style="margin-top:3px">مكتبة مستقلة لشخصيات صوفية وروحية — أقوال موثّقة بمصادرها ومتاحة لكل من يدخل التطبيق</div>
         </div>
-        <span class="pill pill-gold">٨ شخصيات · ${totalFiles} ملف</span>
+        <span class="pill pill-gold">${figuresAll.length} شخصية · ${totalFiles} ملف</span>
       </div>
 
       <div class="tabs" style="margin-top:12px">
@@ -7315,11 +7453,11 @@ async function viewEncyclopedia() {
 
       <div class="card-soft" style="padding:10px 12px;margin-bottom:10px">
         <div class="row-between" style="flex-wrap:wrap;gap:6px">
-          <b>${activeFig ? activeFig.icon + ' ' + esc(activeFig.name) : '🌐 جميع الشخصيات الثماني'}</b>
+          <b>${activeFig ? activeFig.icon + ' ' + esc(activeFig.name) : '🌐 جميع الشخصيات'}</b>
           <span class="muted small">${activeFig ? esc(activeFig.sub) : 'ابحث عبر جميع المجلدات والأقوال الموثّقة'}</span>
         </div>
         ${controls}
-        ${renderSearchBar({ id: 'encSearch', key: 'encQuery', placeholder: activeFig ? 'ابحث في أقوال ' + activeFig.name + ' أو المصدر…' : 'ابحث عن أي كلمة في كل الشخصيات الثماني…', matched: filteredFiles.length, total: scopeTotalFiles, unit: 'قول' })}
+        ${renderSearchBar({ id: 'encSearch', key: 'encQuery', placeholder: activeFig ? 'ابحث في أقوال ' + activeFig.name + ' أو المصدر…' : 'ابحث عن أي كلمة في كل الشخصيات…', matched: filteredFiles.length, total: scopeTotalFiles, unit: 'قول' })}
         ${foldersBar}
       </div>
 
@@ -7858,20 +7996,22 @@ function hudhudQuoteKey(person, content) {
 }
 async function hudhudLoadPool() {
   let rows = [];
-  if (demoMode) { try { rows = encDemoRead('shared'); } catch (e) { rows = []; } }
+  if (demoMode) { try { const demoRows = encDemoRead('shared'); encIngestMetaRows(demoRows); rows = encDisplayRows(demoRows); } catch (e) { rows = []; } }
   else if (uid && db) {
     try {
       const docs = await Store.getCol('encyclopedia');
       const live = (docs || []).map(d => ({ id: d.id, ...(d.data ? d.data() : {}) })).filter(x => x.scope === 'shared');
-      const liveIds = new Set(live.map(x => x.fileId));
-      const syncedPersons = new Set(live.filter(x => String(x.fileId || '').startsWith('seed_')).map(x => x.person));
-      const extraSeeds = encBuildSeedRows('all').filter(r => !syncedPersons.has(r.person) && !liveIds.has(r.fileId));
-      rows = [...live, ...extraSeeds];
+      encIngestMetaRows(live);
+      const liveDisplay = encDisplayRows(live);
+      const liveIds = new Set(liveDisplay.map(x => x.fileId));
+      const syncedPersons = new Set(liveDisplay.filter(x => String(x.fileId || '').startsWith('seed_')).map(x => x.person));
+      const extraSeeds = encBuildSeedRows('all').filter(r => !encMetaTombstones.has(r.person) && !encMetaCleared.has(r.person) && !syncedPersons.has(r.person) && !liveIds.has(r.fileId));
+      rows = [...liveDisplay, ...extraSeeds];
     } catch (e) { rows = encBuildSeedRows('all'); }
   } else { rows = encBuildSeedRows('all'); }
   const byFile = new Map();
   (rows || []).forEach(r => {
-    if (!r || r.kind === 'folder' || !r.fileId) return;
+    if (!r || r.kind === 'folder' || !r.fileId || encMetaTombstones.has(r.person)) return;
     if (!byFile.has(r.fileId)) byFile.set(r.fileId, { person: r.person, title: r.title || '', source: r.source || '', sourceUrl: r.sourceUrl || '', parts: [] });
     byFile.get(r.fileId).parts.push(r);
   });
@@ -7880,13 +8020,13 @@ async function hudhudLoadPool() {
     g.parts.sort((a, b) => (a.part || 0) - (b.part || 0));
     const text = g.parts.map(x => String(x.content || '')).join('').trim();
     if (!text) return;
-    const fig = (typeof ENC_FIG_MAP !== 'undefined' && ENC_FIG_MAP[g.person]) || ENC_FIGURES.find(f => f.id === g.person);
+    const fig = encFigById(g.person);
     if (!fig) return;
     const key = 'q_' + hudhudQuoteKey(g.person, text);
     if (seen.has(key)) return; seen.add(key);
     pool.push({ key, person: g.person, figure: fig.name || '', icon: fig.icon || '', title: g.title || '', content: text, source: g.source || '', sourceUrl: g.sourceUrl || '', fileId: String(fileId) });
   });
-  const figIndex = {}; ENC_FIGURES.forEach((f, i) => { figIndex[f.id] = i; });
+  const figIndex = {}; encAllFigures().forEach((f, i) => { figIndex[f.id] = i; });
   pool.sort((a, b) => ((figIndex[a.person] != null ? figIndex[a.person] : 99) - (figIndex[b.person] != null ? figIndex[b.person] : 99)) || String(a.fileId).localeCompare(String(b.fileId)));
   return pool;
 }
@@ -7918,6 +8058,24 @@ async function hudhudEditExplanation(key) {
   toast('تم حفظ الشرح ✅');
   await render();
 }
+async function hudhudMigrateQuoteKey(person, oldContent, newContent) {
+  if (!isTeacher || memberPreview || demoMode) return;
+  const oldText = String(oldContent || '').trim();
+  const newText = String(newContent || '').trim();
+  if (!oldText || !newText || oldText === newText) return;
+  const oldKey = 'q_' + hudhudQuoteKey(person, oldText);
+  const newKey = 'q_' + hudhudQuoteKey(person, newText);
+  if (oldKey === newKey) return;
+  const doc = await Store.getDoc('config/hudhud', { fresh: true });
+  const decisions = { ...(((doc && doc.hudhudDecisions) || {})) };
+  const explanations = { ...(((doc && doc.hudhudExplanations) || {})) };
+  let changed = false;
+  if (Object.prototype.hasOwnProperty.call(decisions, oldKey)) { if (!Object.prototype.hasOwnProperty.call(decisions, newKey)) decisions[newKey] = decisions[oldKey]; delete decisions[oldKey]; changed = true; }
+  if (Object.prototype.hasOwnProperty.call(explanations, oldKey)) { if (!Object.prototype.hasOwnProperty.call(explanations, newKey)) explanations[newKey] = explanations[oldKey]; delete explanations[oldKey]; changed = true; }
+  if (!changed) return;
+  await Store.setDoc('config/hudhud', { hudhudDecisions: decisions, hudhudExplanations: explanations, hudhudUpdatedAt: Date.now() }, true);
+}
+
 async function hudhudTodayReviewCardHtml() {
   if (!isTeacher || memberPreview) return '';
   const doc = await Store.getDoc('config/hudhud', { fresh: true });
