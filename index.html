@@ -6096,7 +6096,7 @@ async function encBackupExport(allFigures = false) {
   a.href = URL.createObjectURL(blob);
   a.download = `encyclopedia-${allFigures ? 'all' : encPersonId}-${encScope}.json`;
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 4000);
   toast('تم تصدير النسخة الاحتياطية ✅');
 }
 
@@ -10358,7 +10358,7 @@ async function exportTwinsStats(fmt) {
   a.href = URL.createObjectURL(blob);
   a.download = `ihsa-tawam-alshuala-${dayKey()}.${ext}`;
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 4000);
   toast('تم تصدير ملف إحصاء توائم الشعلة ✅');
 }
 
@@ -15179,6 +15179,39 @@ window.B3DChessRemote = {
   refreshWaiting: chRemoteRefreshWaitingList,
   publish: chRemotePublish
 };
+</script>
+<script>
+// Android app only: back button + saving exported files (no effect on the web).
+window.b3dHandleBack = function () {
+  const sheets = document.querySelectorAll('.sheet');
+  if (sheets.length) {
+    const s = sheets[sheets.length - 1], x = s.querySelector('[data-close-x]');
+    if (x) x.click(); else s.remove();
+    return true;
+  }
+  const story = document.getElementById('storyViewer');
+  if (story && story.innerHTML.trim()) { closeUserStory(); return true; }
+  if (postsLightboxId) { closePostImage(); return true; }
+  if (!uid) return false;
+  const dd = document.getElementById('topDropdownHost');
+  if (dd && dd.innerHTML.trim()) { closeTopDropdown(); return true; }
+  if (tab === 'posts') { closePostsReader(); return true; }
+  if (tab === 'home') return false;
+  appGoBack();
+  return true;
+};
+(function () {
+  const originalClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (!window.B3DNative || !this.download || !this.href.startsWith('blob:')) return originalClick.call(this);
+    const name = this.download;
+    fetch(this.href).then(r => r.blob()).then(blob => {
+      const reader = new FileReader();
+      reader.onload = () => window.B3DNative.saveFile(name, blob.type.split(';')[0] || 'application/octet-stream', String(reader.result).split(',')[1] || '');
+      reader.readAsDataURL(blob);
+    }).catch(() => toast('تعذر حفظ الملف'));
+  };
+})();
 </script>
 </body>
 </html>
