@@ -7147,7 +7147,7 @@ async function viewHome() {
     }
   }
 
-  const greetName = memberPreview ? 'عضو مقبول' : (isTeacher ? 'أستاذ محمد رؤوف' : esc(me.name || 'ضيفنا الكريم'));
+  const greetName = memberPreview ? 'عضو مقبول' : (isTeacher ? 'الأُستاذ مُحَمَّد رؤُوف' : esc(me.name || 'ضيفنا الكريم'));
   const pencilHudhud = isTeacher ? `<button class="icon-btn sm" onclick="editSectionName('hudhud','تغيير مسمى هدهد الروح')" title="تعديل المسمى"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 19.5h3.8L20 7.8a2.12 2.12 0 00-3-3L5.3 16.5l-.8 3z"/><path d="M13.8 6.2l3 3"/></svg></button>` : '';
   const canEditDaily = !memberPreview && (isTeacher || modPerms.dailyPosts);
   const activeOffers = offersDocs.map(d => ({ id: d.id, ...d.data() })).filter(o => o.active !== false).sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -9677,7 +9677,7 @@ async function viewAdmin() {
       <div class="row" style="gap:8px;align-items:center">
         <h1>👑 لوحة المعلم</h1>
         <button type="button" class="icon-btn sm" title="تحرير الألوان والمجموعات" aria-label="تحرير الألوان والمجموعات" onclick="toggleTeacherCustomizeMode()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 19.5h3.8L20 7.8a2.12 2.12 0 00-3-3L5.3 16.5l-.8 3z"/><path d="M13.8 6.2l3 3"/></svg></button>
-        <button type="button" class="btn-xs btn-sec" onclick="show('account')" title="ملفي الشخصي" aria-label="فتح الملف الشخصي">${userAvatarHtml({ id: uid, name: TEACHER_NAME, avatar: me.avatar, statusText: me.statusText, statusUpdatedAt: me.statusUpdatedAt, storyVideoUpdatedAt: me.storyVideoUpdatedAt || 0 }, 26, { story: false })}<span>أستاذ محمد رؤوف</span></button>
+        <button type="button" class="btn-xs btn-sec" onclick="show('account')" title="ملفي الشخصي" aria-label="فتح الملف الشخصي">${userAvatarHtml({ id: uid, name: TEACHER_NAME, avatar: me.avatar, statusText: me.statusText, statusUpdatedAt: me.statusUpdatedAt, storyVideoUpdatedAt: me.storyVideoUpdatedAt || 0 }, 26, { story: false })}<span>الأُستاذ مُحَمَّد رؤُوف</span></button>
       </div>
       <div class="row" style="gap:6px">
         <button class="btn-xs btn-sec" onclick="enterMemberPreview()">👁️ معاينة كعضو</button>
