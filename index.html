@@ -9724,6 +9724,8 @@ async function viewAdmin() {
     const tile = (onclick, title, sub) => `<div class="switch-row" style="cursor:pointer" onclick="${onclick}"><div><b>${title}</b><div class="muted small">${sub}</div></div><span style="color:var(--gold);font-size:20px">‹</span></div>`;
     const grp = t => `<div class="small" style="font-weight:800;margin:12px 0 4px">${t}</div>`;
     body = `<div class="card"><h3>🧭 أقسام لوحة المعلم</h3><p class="muted small">كل قسم بصفحته المستقلة — اختر قسمًا لفتحه وحده.</p>
+      ${grp('🎙️ الغرف الصوتية')}
+      ${tile("adminSection='settings';teacherSettingsPage='voice';render()", '🎙️ الغرف الصوتية', 'للمعلم فقط — افتحها هنا مباشرة: التفعيل والدفع والتأكيد وكل الميزات الاختيارية، وتبقى مخفية عن الأعضاء لحد التفعيل')}
       ${grp('📝 النشر والمحتوى اليومي')}
       ${tile("adminSection='content';render()", '📝 المحتوى اليومي والنشر', 'منشور اليوم ووجهات النشر والاستيراد اليدوي من فيسبوك')}
       ${tile("adminSection='social';render()", '🌐 وجهات النشر والربط', 'منصات التواصل والنشر التلقائي')}
@@ -10164,12 +10166,12 @@ async function viewAdmin() {
       body = `<div class="card">
       <h3>⚙️ إعدادات المعلم</h3>
       <p class="muted small" style="margin-bottom:8px">كل قسم بصفحته المستقلة — اضغط أي قسم لفتحه وحده.</p>
+      ${menuRow('voice', '🎙️ ' + VOICE_ROOMS_DEFAULT_TITLE, 'داخل لوحة المعلم فقط — مخفي عن الأعضاء لحد التفعيل، وكل ميزات الغرف اختيارية تُشغّل وتُطفأ من هنا')}
       ${menuRow('general', '⚙️ إعدادات عامة للمعلم', 'رقم واتساب المعلم، الأسعار، التخزين الصوتي، المناسبات الروحية')}
       ${menuRow('grouplinks', '🔗 روابط الجروبات', 'اسم ورابط وتفعيل كل مجموعة')}
       ${menuRow('copy', '📘 مجموعات النسخ', 'غروب الفيسبوك المرتبط تلقائيًا + مجموعات نسخ إضافية للمشرفين')}
       ${menuRow('links', '🔗 مشاركة التطبيق وتنزيل APK', 'رابط تنزيل تطبيق الأندرويد عند المشاركة')}
       ${menuRow('notify', '🔔 الإشعارات والبث المباشر وZoom', 'تنبيهات اللايف وإشعارات الشاشة المغلقة وإعدادات Zoom')}
-      ${menuRow('voice', '🎙️ ' + VOICE_ROOMS_DEFAULT_TITLE, 'داخل لوحة المعلم فقط — مخفي عن الأعضاء لحد التفعيل، وكل ميزات الغرف اختيارية تُشغّل وتُطفأ من هنا')}
       ${menuRow('password', '🔐 كلمة مرور المعلم', 'تغيير كلمة مرور حساب المعلم')}
     </div>`;
     }
@@ -10194,6 +10196,12 @@ async function viewAdmin() {
       <div class="kpi"><b style="color:var(--green)">${subStats.active}</b><span>تلغرام نشط</span></div>
       <div class="kpi"><b style="color:${subStats.expired + subStats.expiring ? 'var(--rose)' : 'var(--gold)'}">${subStats.expired + subStats.expiring}</b><span>منتهي/قريب</span></div>
       <div class="kpi"><b style="color:${pendingJoins ? 'var(--gold)' : 'inherit'}">${pendingJoins + newOrders}</b><span>طلبات معلقة</span></div>
+    </div>
+    <div class="card card-gold" style="margin-bottom:10px;border-color:rgba(245,200,76,0.65)">
+      <div class="row-between" style="flex-wrap:wrap;gap:8px">
+        <div><b style="color:var(--gold)">🎙️ الغرف الصوتية — للمعلم فقط هلق</b><div class="small muted">مخفي عن الأعضاء لحد ما تفعّله من هنا. التفعيل يفتح إعدادات الدفع والتأكيد، والخطة مجانية للتجربة.</div></div>
+        <button type="button" class="btn-sm btn-gold" onclick="adminSection='settings';teacherSettingsPage='voice';render()">🎙️ فتح الغرف الصوتية</button>
+      </div>
     </div>
     ${pendingJoins ? `
       <div class="card card-gold" style="margin-bottom:10px;border-color:rgba(245,200,76,0.65)">
