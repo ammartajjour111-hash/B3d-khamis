@@ -792,9 +792,9 @@ body.posts-lightbox-open{overflow:hidden}
 .ch-sq.target::after{content:'';position:absolute;left:50%;top:50%;width:24%;height:24%;min-width:9px;min-height:9px;transform:translate(-50%,-50%);border-radius:50%;background:#15803D;box-shadow:0 0 0 2px rgba(255,255,255,.72),0 1px 4px rgba(0,0,0,.28);z-index:4;pointer-events:none}
 .ch-sq.cap::after{inset:5%;width:auto;height:auto;min-width:0;min-height:0;transform:none;border:clamp(3px,.9vw,5px) solid rgba(220,38,38,.92);background:rgba(220,38,38,.10);box-shadow:0 0 0 2px rgba(255,255,255,.42)}
 .ch-sq.castle::before{content:'';position:absolute;inset:7%;border-radius:50%;border:3px dashed #B45309;background:rgba(245,158,11,.16);z-index:3;pointer-events:none}
-.ch-pc{position:relative;z-index:3;display:block;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Symbols","DejaVu Sans",serif;font-size:clamp(24px,8vw,42px);font-weight:700;line-height:1;transform:translateY(-1px);pointer-events:none;user-select:none}
-.ch-pc.w{color:#FFF7E0;-webkit-text-stroke:1.2px #4A2C0A;text-shadow:0 2px 3px rgba(59,32,4,.55),0 0 2px rgba(59,32,4,.7)}
-.ch-pc.b{color:#17110B;-webkit-text-stroke:.5px rgba(255,225,170,.65);text-shadow:0 1px 2px rgba(255,244,214,.5),0 2px 4px rgba(0,0,0,.32)}
+.ch-pc{position:relative;z-index:3;display:block;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Symbols","DejaVu Sans",serif;font-size:clamp(30px,10vw,56px);font-weight:700;line-height:1;transform:translateY(-1px);pointer-events:none;user-select:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.ch-pc.w{color:#FFFFFF;-webkit-text-stroke:2px #14171C;text-shadow:0 2px 3px rgba(0,0,0,.55)}
+.ch-pc.b{color:#171A1F;-webkit-text-stroke:1.5px #000000;text-shadow:0 2px 3px rgba(0,0,0,.4),0 0 2px rgba(255,255,255,.35)}
 .ch-coord{position:absolute;z-index:5;font-size:clamp(9px,2.5vw,12px);font-weight:800;line-height:1;padding:2px 3px;border-radius:5px;pointer-events:none}
 .ch-sq.light .ch-coord,.ch-learn-sq.light .ch-coord{color:#7C5A34;background:rgba(255,248,230,.62)}
 .ch-sq.dark .ch-coord,.ch-learn-sq.dark .ch-coord{color:#FFEFC4;background:rgba(59,36,16,.38)}
@@ -805,9 +805,9 @@ body.posts-lightbox-open{overflow:hidden}
 .chess-log{display:grid;gap:3px;line-height:1.8;max-height:220px;overflow:auto}
 .ch-guide-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-soft)}
 .ch-guide-pair{display:flex;gap:6px;flex:none}
-.ch-guide-pc{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1px solid var(--border-soft);font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Symbols","DejaVu Sans",serif;font-size:29px;font-weight:700;line-height:1}
-.ch-guide-pc.w{background:#F0D9B5;color:#FFF7E0;-webkit-text-stroke:1px #4A2C0A;text-shadow:0 1px 2px rgba(59,32,4,.6)}
-.ch-guide-pc.b{background:#B58863;color:#17110B;-webkit-text-stroke:.5px rgba(255,225,170,.6)}
+.ch-guide-pc{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;border:1px solid var(--border-soft);font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Symbols","DejaVu Sans",serif;font-size:35px;font-weight:700;line-height:1}
+.ch-guide-pc.w{background:#F0D9B5;color:#FFFFFF;-webkit-text-stroke:1.6px #14171C;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.ch-guide-pc.b{background:#B58863;color:#171A1F;-webkit-text-stroke:1.2px #000000;text-shadow:0 1px 2px rgba(255,255,255,.3)}
 .ch-guide-text{min-width:0;flex:1}
 .chess-code{font-size:26px;font-weight:900;letter-spacing:3px;margin-top:6px;color:var(--gold)}
 .ch-learn-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -838,6 +838,33 @@ html[data-app-theme="daylight"] .ch-learn-pick{background:rgba(0,0,0,.04)}
 .ch-learn-ringblock{width:15px;height:15px;border-radius:4px;border:3px dashed #B45309;flex:none}
 .ch-learn-ringcastle{width:15px;height:15px;border-radius:50%;border:3px dashed #B45309;background:rgba(245,158,11,.20);flex:none}
 .ch-learn-info{margin-top:10px;line-height:1.9}
+
+/* Chess settings (options) + lessons list + player bars (mod18) */
+.ch-player-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(100%,560px);margin:10px auto 0;padding:10px 14px;border-radius:12px;background:rgba(20,42,66,.92);color:#EAF2FB;font-weight:800;font-size:15px}
+.ch-player-bar.is-bottom{margin:0 auto}
+.ch-player-bar .ch-bar-sub{font-size:12px;font-weight:700;opacity:.85}
+.ch-settings{margin-top:10px}
+.ch-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:2px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden;margin-top:10px}
+.ch-seg button{border:0;background:rgba(255,255,255,.06);color:inherit;padding:12px 4px;font-weight:800;font-size:15px;cursor:pointer;min-height:56px}
+.ch-seg button.on{background:#155E8A;color:#fff}
+.ch-seg button+button{border-left:1px solid rgba(255,255,255,.25)}
+.ch-opt-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:right;background:rgba(21,94,138,.55);border-radius:14px;padding:12px 16px;margin-top:9px;font-weight:800;font-size:16px;cursor:pointer}
+.ch-switch{position:relative;flex:none;width:58px;height:32px;display:inline-block}
+.ch-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.ch-switch>span{position:absolute;inset:0;border-radius:999px;background:#4B5563;transition:background .15s}
+.ch-switch>span::after{content:'';position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:#E5E7EB;transition:transform .15s,background .15s}
+.ch-switch input:checked+span{background:#7DD3FC}
+.ch-switch input:checked+span::after{transform:translateX(-26px);background:#082F49}
+.ch-switch input:focus-visible+span{outline:3px solid #FACC15;outline-offset:2px}
+.ch-range{width:100%;accent-color:#38BDF8;height:34px;margin-top:4px}
+.ch-lesson-row{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:rgba(21,94,138,.45);color:inherit;border:1px solid rgba(255,255,255,.12);border-bottom:4px solid #22C55E;border-radius:14px;padding:14px 16px;margin-top:9px;font-weight:800;font-size:16px;cursor:pointer;min-height:54px}
+.ch-lesson-row.is-open{box-shadow:inset 0 0 0 2px #F59E0B;background:rgba(21,94,138,.75)}
+.ch-lesson-check{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#22C55E;color:#052e16;font-weight:900;font-size:17px}
+.ch-lesson-check.no{background:rgba(255,255,255,.14);color:rgba(255,255,255,.75);font-size:14px}
+.ch-lesson-num{flex:none;opacity:.85;font-weight:800}
+.ch-lesson-title{flex:1;min-width:0}
+.ch-progress{height:8px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:8px}
+.ch-progress>i{display:block;height:100%;background:#38BDF8;border-radius:999px}
 @media (prefers-reduced-motion: reduce){.ch-sq{transition:none}}
 </style>
 <style id="b3d-profile-story-css">
@@ -13566,7 +13593,7 @@ async function openPaymentCheckout(item){
 // ==================== CHESS PAGE (local only: two players / vs computer + Arabic guide) ====================
 const CHESS_KEY = 'b3d_chess_v1';
 const CH_NAMES = { k: 'الملك', q: 'الوزير', r: 'الرخ', b: 'الفيل', n: 'الحصان', p: 'البيدق' };
-const CH_GLYPH = { wk: '♔', wq: '♕', wr: '♖', wb: '♗', wn: '♘', wp: '♙', bk: '♚', bq: '♛', br: '♜', bb: '♝', bn: '♞', bp: '♟' };
+const CH_GLYPH = { wk: '♚', wq: '♛', wr: '♜', wb: '♝', wn: '♞', wp: '♟', bk: '♚', bq: '♛', br: '♜', bb: '♝', bn: '♞', bp: '♟' };
 const CH_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
 let chessState = null;
 let chessCpuPending = false;
@@ -13586,6 +13613,10 @@ function chInitialState(keep) {
     board, turn: 'w', castling: { K: true, Q: true, k: true, q: true }, ep: null,
     mode: keep && keep.mode ? keep.mode : 'two',
     playerColor: keep && keep.playerColor ? keep.playerColor : 'w',
+    sideChoice: keep && keep.sideChoice ? keep.sideChoice : 'w',
+    cpuLevel: keep && keep.cpuLevel ? Math.min(2400, Math.max(400, Number(keep.cpuLevel) || 1200)) : 1200,
+    allowUndo: keep && typeof keep.allowUndo === 'boolean' ? keep.allowUndo : true,
+    showHints: keep && typeof keep.showHints === 'boolean' ? keep.showHints : true,
     flipped: keep ? !!keep.flipped : false,
     history: [], log: [], status: 'playing', selected: null, lastMove: null, promoPending: null
   };
@@ -13598,7 +13629,7 @@ function chEnsure() {
   if (chessState && Array.isArray(chessState.board) && chessState.board.length === 8) return chessState;
   try {
     const raw = localStorage.getItem(CHESS_KEY);
-    if (raw) { const s = JSON.parse(raw); if (s && Array.isArray(s.board) && s.board.length === 8 && s.board.every(r => Array.isArray(r) && r.length === 8)) { chessState = s; return chessState; } }
+    if (raw) { const s = JSON.parse(raw); if (s && Array.isArray(s.board) && s.board.length === 8 && s.board.every(r => Array.isArray(r) && r.length === 8)) { if (typeof s.allowUndo !== 'boolean') s.allowUndo = true; if (typeof s.showHints !== 'boolean') s.showHints = true; s.cpuLevel = Math.min(2400, Math.max(400, Number(s.cpuLevel) || 1200)); if (['w','b','random'].indexOf(s.sideChoice) < 0) s.sideChoice = s.playerColor === 'b' ? 'b' : 'w'; chessState = s; return chessState; } }
   } catch (e) {}
   chessState = chInitialState(null);
   return chessState;
@@ -13798,13 +13829,19 @@ function chMakeMove(mvIn, promo) {
   chMaybeCpu();
   return true;
 }
+function chLevelName(lvl) { lvl = Number(lvl) || 1200; return lvl <= 700 ? 'مبتدئ' : lvl <= 1100 ? 'سهل' : lvl <= 1550 ? 'متوسط' : lvl <= 1950 ? 'متقدم' : 'خبير'; }
 function chCpuMove() {
   const st = chEnsure();
   const legal = chAllLegal(st, st.turn);
   if (!legal.length) return;
-  const scored = legal.map(mv => ({ mv, score: chMinimax(chApplyCore(st, mv), 1) }));
+  const lvl = Math.min(2400, Math.max(400, Number(st.cpuLevel) || 1200));
+  const blunder = lvl <= 700 ? 0.35 : lvl <= 1000 ? 0.18 : lvl <= 1400 ? 0.07 : 0;
+  if (blunder && Math.random() < blunder) { chMakeMove(legal[Math.floor(Math.random() * legal.length)]); return; }
+  const depth = lvl >= 1900 ? 2 : 1;
+  const tol = lvl <= 800 ? 260 : lvl <= 1200 ? 110 : lvl <= 1700 ? 40 : 12;
+  const scored = legal.map(mv => ({ mv, score: chMinimax(chApplyCore(st, mv), depth) }));
   const best = st.turn === 'w' ? Math.max(...scored.map(s => s.score)) : Math.min(...scored.map(s => s.score));
-  const pool = scored.filter(s => Math.abs(s.score - best) <= 25);
+  const pool = scored.filter(s => Math.abs(s.score - best) <= tol);
   const pick = pool[Math.floor(Math.random() * pool.length)];
   chMakeMove(pick.mv);
 }
@@ -13844,13 +13881,14 @@ function chPromoPick(t) {
 }
 function chRestart() {
   if (chessState && chessState.mode === 'remote') return toast('لا يمكن إعادة اللعب داخل غرفة عن بُعد — استقل أو غادر الغرفة أولًا');
-  const keep = chessState ? { mode: chessState.mode, playerColor: chessState.playerColor, flipped: chessState.flipped } : null;
+  const keep = chessState ? { mode: chessState.mode, playerColor: chessState.playerColor, flipped: chessState.flipped, sideChoice: chessState.sideChoice, cpuLevel: chessState.cpuLevel, allowUndo: chessState.allowUndo, showHints: chessState.showHints } : null;
   chessState = chInitialState(keep);
   chessCpuPending = false;
   chSave(); render(); chMaybeCpu();
 }
 function chUndo() {
   const st = chEnsure();
+  if (st.allowUndo === false) return toast('التراجع متوقف — فعّله من ⚙️ إعدادات الشطرنج');
   if (st.mode === 'remote') return toast('التراجع غير متاح داخل غرفة عن بُعد');
   if (chessCpuPending) return toast('انتظر حركة الكمبيوتر…');
   let popped = 0;
@@ -13867,6 +13905,15 @@ function chUndo() {
   chSave(); render();
 }
 function chFlip() { const st = chEnsure(); st.flipped = !st.flipped; chSave(); render(); }
+function chSetAllowUndo(v) { const st = chEnsure(); st.allowUndo = !!v; chSave(); render(); }
+function chSetShowHints(v) { const st = chEnsure(); st.showHints = !!v; st.selected = null; chSave(); render(); }
+function chSetCpuLevel(v) { const st = chEnsure(); st.cpuLevel = Math.min(2400, Math.max(400, Math.round(Number(v) || 1200))); chSave(); render(); }
+function chSetSideChoice(c) {
+  const st = chEnsure();
+  const pc = c === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : (c === 'b' ? 'b' : 'w');
+  chessState = chInitialState({ mode: 'cpu', playerColor: pc, sideChoice: c === 'random' ? 'random' : pc, flipped: pc === 'b', cpuLevel: st.cpuLevel, allowUndo: st.allowUndo, showHints: st.showHints });
+  chessCpuPending = false; chSave(); render(); chMaybeCpu();
+}
 function chSetMode(m) {
   if (m === 'remote') {
     const rs = chRemoteEnsure();
@@ -13878,14 +13925,14 @@ function chSetMode(m) {
     return;
   }
   chRemoteStopPolling();
-  const keep = chessState ? { playerColor: chessState.playerColor, flipped: chessState.flipped } : null;
-  chessState = chInitialState({ mode: m, playerColor: keep ? keep.playerColor : 'w', flipped: keep ? keep.flipped : false });
+  const keep = chessState || {};
+  chessState = chInitialState({ mode: m, playerColor: keep.playerColor || 'w', flipped: !!keep.flipped, sideChoice: keep.sideChoice, cpuLevel: keep.cpuLevel, allowUndo: keep.allowUndo, showHints: keep.showHints });
   chessCpuPending = false;
   chSave(); render(); chMaybeCpu();
 }
 function chSetPlayerColor(c) {
-  const keep = chessState ? { mode: chessState.mode, flipped: chessState.flipped } : null;
-  chessState = chInitialState({ mode: keep && keep.mode ? keep.mode : 'cpu', playerColor: c, flipped: keep ? keep.flipped : false });
+  const keep = chessState || {};
+  chessState = chInitialState({ mode: keep.mode || 'cpu', playerColor: c, sideChoice: c, flipped: !!keep.flipped, cpuLevel: keep.cpuLevel, allowUndo: keep.allowUndo, showHints: keep.showHints });
   chessCpuPending = false;
   chSave(); render(); chMaybeCpu();
 }
@@ -13906,6 +13953,10 @@ function chSetPosition(pos) {
     ep: pos.ep || null,
     mode: pos.mode || keep.mode || 'two',
     playerColor: pos.playerColor || keep.playerColor || 'w',
+    sideChoice: pos.sideChoice || keep.sideChoice || (pos.playerColor || keep.playerColor || 'w'),
+    cpuLevel: pos.cpuLevel || keep.cpuLevel || 1200,
+    allowUndo: typeof keep.allowUndo === 'boolean' ? keep.allowUndo : true,
+    showHints: typeof keep.showHints === 'boolean' ? keep.showHints : true,
     flipped: !!keep.flipped,
     history: [], log: [], status: 'playing', selected: null, lastMove: null, promoPending: null
   };
@@ -14111,6 +14162,97 @@ function chLearnHtml() {
   </div>`;
 }
 
+const CH_LESSONS_KEY = 'b3d_chess_lessons_v1';
+const CH_LESSONS = [
+  { id: 'board', title: 'رقعة الشطرنج', text: 'الرقعة 64 مربعًا (8×8) بألوان متناوبة فاتحة وداكنة. لكل لاعب 16 قطعة: ملك ووزير ورخان وفيلان وحصانان و8 بيادق. المربع الصحيح في الزاوية اليمنى السفلية فاتح اللون — «أبيض في اليمين». الأبيض يبدأ دائمًا.' },
+  { id: 'names', title: 'أسماء الخانات', text: 'للأعمدة الأحرف a إلى h من اليسار، وللصفوف الأرقام 1 إلى 8 من الأسفل (من جهة الأبيض). اسم الخانة حرف+رقم، مثل e4 وd5. هكذا تُقرأ سجل الحركات: e2 ← e4 تعني البيدق من e2 إلى e4. الأرقام والأحرف الصغيرة على حواف الرقعة تساعدك دائمًا.' },
+  { id: 'r', title: 'الرخ', piece: 'r', text: 'الرخ يتحرك أفقيًا وعموديًا مهما ابتعد ما دام الطريق خاليًا. قوي في الصفوف والأعمدة المفتوحة، وقيمته 5.' },
+  { id: 'b', title: 'الفيل', piece: 'b', text: 'الفيل يتحرك قطريًا مهما ابتعد ما دام الطريق خاليًا، ويبقى على لون مربعه الأصلي طوال اللعبة. قيمته 3.' },
+  { id: 'q', title: 'الوزير', piece: 'q', text: 'الوزير أقوى قطعة: يجمع حركة الرخ والفيل معًا في ثمانية اتجاهات. قيمته 9. حافظ عليه ولا تخاطر به مبكرًا.' },
+  { id: 'n', title: 'الحصان', piece: 'n', text: 'الحصان يقفز على شكل L: خطوتين باتجاه ثم خطوة جانبًا، ويتجاوز القطع كلها. قيمته 3.' },
+  { id: 'k', title: 'الملك', piece: 'k', text: 'الملك يتحرك خطوة واحدة بأي اتجاه، ولا يُؤسر أبدًا. له حركة خاصة عند الافتتاح اسمها التبييت مع الرخ. هدفه حماية نفسه ووضع ملك الخصم بكش مات.' },
+  { id: 'p', title: 'البيدق', piece: 'p', text: 'البيدق يتحرك خطوة للأمام (خطوتان من صف البداية) ويأسر قطريًا خطوة واحدة للأمام فقط. عند وصوله آخر صف يترقى إلى قطعة أقوى. قيمته 1.' }
+];
+let chActiveLesson = 'board';
+let chLessonsDone = null;
+function chLessonsLoad() {
+  if (chLessonsDone) return chLessonsDone;
+  try { const raw = localStorage.getItem(CH_LESSONS_KEY); chLessonsDone = raw ? (JSON.parse(raw) || {}) : {}; } catch (e) { chLessonsDone = {}; }
+  return chLessonsDone;
+}
+function chLessonSet(id) {
+  const les = CH_LESSONS.find(x => x.id === id); if (!les) return;
+  chActiveLesson = id; if (les.piece) chLearnPiece = les.piece;
+  render();
+  setTimeout(() => { const el = document.getElementById('chess-lessons'); if (el) el.scrollIntoView({ block: 'start' }); }, 30);
+}
+function chLessonComplete(id) {
+  const done = chLessonsLoad(); done[id] = true; chLessonsDone = done;
+  try { localStorage.setItem(CH_LESSONS_KEY, JSON.stringify(done)); } catch (e) {}
+  render();
+  setTimeout(() => { const el = document.getElementById('chess-lessons'); if (el) el.scrollIntoView({ block: 'start' }); }, 30);
+}
+function chLessonsHtml() {
+  const done = chLessonsLoad();
+  const nums = ['١','٢','٣','٤','٥','٦','٧','٨'];
+  const doneCount = CH_LESSONS.filter(x => done[x.id]).length;
+  const pct = Math.round(doneCount * 100 / CH_LESSONS.length);
+  const rows = CH_LESSONS.map((x, i) => `<button type="button" class="ch-lesson-row ${chActiveLesson === x.id ? 'is-open' : ''}" data-chess-lesson="${x.id}" onclick="chLessonSet(${jsArg(x.id)})"><span class="ch-lesson-num">${nums[i] || (i + 1)}</span><span class="ch-lesson-title">${esc(x.title)}</span><span class="ch-lesson-check ${done[x.id] ? '' : 'no'}" aria-label="${done[x.id] ? 'مكتمل' : 'غير مكتمل'}">${done[x.id] ? '✓' : '○'}</span></button>`).join('');
+  const act = CH_LESSONS.find(x => x.id === chActiveLesson) || CH_LESSONS[0];
+  return `<div class="card card-gold" id="chess-lessons">
+    <h3>🎓 اختر درسًا</h3>
+    <p class="muted small" style="margin-top:4px">الرقعة والقطع — تعلّم خطوة خطوة، وعلّم كل درس عند إنجازه.</p>
+    <div class="muted small" style="margin-top:8px">الدروس المكتملة: ${doneCount} من ${CH_LESSONS.length}</div>
+    <div class="ch-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    ${rows}
+    <div class="card-soft" style="margin-top:12px" data-chess-lesson-detail="${act.id}">
+      <b>${esc(act.title)}</b>
+      <p class="muted small" style="margin-top:6px;line-height:1.9">${esc(act.text)}</p>
+      <div class="row-wrap" style="justify-content:center;margin-top:8px">
+        ${act.piece ? `<button type="button" class="btn-sm btn-sec" onclick="chLessonSet(${jsArg(act.id)});setTimeout(function(){var e=document.getElementById('chess-learn');if(e)e.scrollIntoView({block:'start'});},60)">↗ جرّب حركة ${esc(act.title)} بالأسهم أسفل</button>` : ''}
+        ${done[act.id] ? '<span class="pill pill-gold">أُنجز هذا الدرس ✓</span>' : `<button type="button" class="btn-sm" onclick="chLessonComplete(${jsArg(act.id)})">✓ أكملت هذا الدرس</button>`}
+      </div>
+    </div>
+  </div>`;
+}
+function chSettingsHtml(st) {
+  const lvl = Math.min(2400, Math.max(400, Number(st.cpuLevel) || 1200));
+  const side = ['w','b','random'].indexOf(st.sideChoice) >= 0 ? st.sideChoice : (st.playerColor === 'b' ? 'b' : 'w');
+  const undoOn = st.allowUndo !== false, hintsOn = st.showHints !== false;
+  return `<div class="card-soft ch-settings" data-chess-settings>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>⚙️ اختر الخيارات</b><span class="muted small">إعدادات الشطرنج</span></div>
+    ${st.mode === 'cpu' ? `<div class="ch-seg" role="tablist" aria-label="لونك ضد الكمبيوتر">
+      <button type="button" class="${side === 'w' ? 'on' : ''}" data-chess-side="w" onclick="chSetSideChoice('w')">⚪ الأبيض</button>
+      <button type="button" class="${side === 'random' ? 'on' : ''}" data-chess-side="random" onclick="chSetSideChoice('random')">🎲 عشوائي</button>
+      <button type="button" class="${side === 'b' ? 'on' : ''}" data-chess-side="b" onclick="chSetSideChoice('b')">⚫ الأسود</button>
+    </div>
+    <div style="text-align:center;margin-top:14px"><b>${chLevelName(lvl)}</b> <span class="muted small">مستوى ELO: ${lvl}</span></div>
+    <input type="range" class="ch-range" min="400" max="2400" step="100" value="${lvl}" data-chess-level-range aria-label="مستوى الكمبيوتر" onchange="chSetCpuLevel(this.value)">
+    <div class="muted small" style="display:flex;justify-content:space-between"><span>400 مبتدئ</span><span>1200 متوسط</span><span>2400 خبير</span></div>` : (st.mode === 'remote' ? '<p class="muted small" style="margin-top:8px">في الغرف عن بُعد التراجع وتغيير اللون غير متاحين — التلميحات فقط تعمل هنا.</p>' : '<p class="muted small" style="margin-top:8px">لاعبان على نفس الجهاز: التراجع والتلميحات يعملان من هنا أيضًا.</p>')}
+    <label class="ch-opt-row"><span>↩ التراجع عن النقلات</span><span class="ch-switch"><input type="checkbox" data-chess-opt-undo ${undoOn ? 'checked' : ''} onchange="chSetAllowUndo(this.checked)" aria-label="التراجع عن النقلات"><span></span></span></label>
+    <label class="ch-opt-row"><span>💡 إظهار تلميحات النقلات</span><span class="ch-switch"><input type="checkbox" data-chess-opt-hints ${hintsOn ? 'checked' : ''} onchange="chSetShowHints(this.checked)" aria-label="إظهار تلميحات النقلات"><span></span></span></label>
+    <button type="button" class="btn-sm" style="width:100%;margin-top:12px;min-height:48px" onclick="chRestart()">▶ العب من جديد</button>
+  </div>`;
+}
+function chBarHtml(st, pos) {
+  let main = '', sub = '';
+  const colorName = c => c === 'w' ? 'الأبيض ⚪' : 'الأسود ⚫';
+  if (st.mode === 'cpu') {
+    const lvl = Math.min(2400, Math.max(400, Number(st.cpuLevel) || 1200));
+    if (pos === 'top') { main = '🤖 الكمبيوتر'; sub = chLevelName(lvl) + ' • ELO ' + lvl; }
+    else { main = '👤 أنت'; sub = colorName(st.playerColor); }
+  } else if (st.mode === 'remote') {
+    const rs = chRemoteEnsure();
+    if (pos === 'top') { main = '🌐 ' + (rs.opponentName || 'الخصم'); sub = colorName(chOpp(st.playerColor)); }
+    else { main = '👤 أنت'; sub = colorName(st.playerColor); }
+  } else {
+    const topC = st.flipped ? 'w' : 'b', botC = st.flipped ? 'b' : 'w';
+    if (pos === 'top') { main = colorName(topC); sub = 'لاعب ' + (topC === 'w' ? 'الأبيض' : 'الأسود'); }
+    else { main = colorName(botC); sub = 'لاعب ' + (botC === 'w' ? 'الأبيض' : 'الأسود'); }
+  }
+  return `<div class="ch-player-bar ${pos === 'bottom' ? 'is-bottom' : ''}" data-chess-bar="${pos}"><span>${esc(main)}</span><span class="ch-bar-sub">${esc(sub)}</span></div>`;
+}
+
 function viewChess() {
   const st = chEnsure();
   if (st.mode === 'remote' && chRemoteEnsure().roomId) chRemoteStartPolling();
@@ -14119,7 +14261,7 @@ function viewChess() {
   const ys = whiteView ? [0,1,2,3,4,5,6,7] : [7,6,5,4,3,2,1,0];
   const xs = whiteView ? [0,1,2,3,4,5,6,7] : [7,6,5,4,3,2,1,0];
   let targetMap = new Map();
-  if (st.selected) {
+  if (st.showHints !== false && st.selected) {
     for (const mv of chLegalFrom(st, st.selected.x, st.selected.y)) targetMap.set(mv.tx + ',' + mv.ty, mv);
   }
   let checkSq = null;
@@ -14153,20 +14295,20 @@ function viewChess() {
       <button type="button" class="${st.mode === 'cpu' ? 'on' : ''}" data-chess-mode="cpu" onclick="chSetMode('cpu')">🤖 ضد الكمبيوتر</button>
       <button type="button" class="${st.mode === 'remote' ? 'on' : ''}" data-chess-mode="remote" onclick="chSetMode('remote')">🌐 عن بُعد (مسجلون)</button>
     </div>
-    ${st.mode === 'cpu' ? `<div class="archive-tabs cols2" style="margin-top:8px" role="tablist" aria-label="لونك">
-      <button type="button" class="${st.playerColor === 'w' ? 'on' : ''}" data-chess-color="w" onclick="chSetPlayerColor('w')">⚪ ألعب بالأبيض</button>
-      <button type="button" class="${st.playerColor === 'b' ? 'on' : ''}" data-chess-color="b" onclick="chSetPlayerColor('b')">⚫ ألعب بالأسود</button>
-    </div>` : ''}
     ${st.mode === 'remote' ? chRemotePanelHtml(st) : ''}
+    ${chSettingsHtml(st)}
     <div class="card-soft center" id="chess-status" data-status="${st.status}" style="margin-top:10px"><b>${chStatusLine(st)}</b></div>
+    ${chBarHtml(st, 'top')}
     <div class="chess-board" role="grid" aria-label="رقعة الشطرنج">${squares}</div>
+    ${chBarHtml(st, 'bottom')}
     ${promoHtml}
     <div class="row-wrap" style="justify-content:center;margin-top:10px">
       <button type="button" class="btn-sm" onclick="chRestart()">↺ إعادة من جديد</button>
-      <button type="button" class="btn-sm btn-sec" onclick="chUndo()">↩ تراجع</button>
+      ${st.allowUndo !== false ? '<button type="button" class="btn-sm btn-sec" onclick="chUndo()">↩ تراجع عن نقلة</button>' : ''}
       <button type="button" class="btn-sm btn-sec" onclick="chFlip()">⇄ قلب الرقعة</button>
     </div>
   </div>
+  ${chLessonsHtml()}
   ${chLearnHtml()}
   <div class="card">
     <h3>📝 سجل الحركات</h3>
@@ -14228,6 +14370,15 @@ window.B3DChess = {
   newGame: () => { chRestart(); return true; },
   setMode: chSetMode,
   setPlayerColor: chSetPlayerColor,
+  setAllowUndo: chSetAllowUndo,
+  setShowHints: chSetShowHints,
+  setCpuLevel: chSetCpuLevel,
+  setSideChoice: chSetSideChoice,
+  levelName: chLevelName,
+  lessons: () => CH_LESSONS.map(x => x.id),
+  lessonSet: chLessonSet,
+  lessonComplete: chLessonComplete,
+  lessonsDone: () => ({ ...chLessonsLoad() }),
   learn: () => ({ piece: chLearnPiece, color: chLearnColor }),
   learnSetPiece: chLearnSetPiece,
   learnSetColor: chLearnSetColor,
