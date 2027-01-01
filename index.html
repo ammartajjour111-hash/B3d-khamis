@@ -1695,13 +1695,16 @@ const CONTACT_CACHE_KEY = 'b3d_contact_numbers_v1';
 let contactNumbersCache = null;
 function cleanWaNumber(v) { return String(v || '').replace(/\D/g, '').slice(0, 20); }
 function contactNumbers() {
-  if (contactNumbersCache) return contactNumbersCache;
+  if (contactNumbersCache && contactNumbersCache.main) return contactNumbersCache;
   try {
     const raw = localStorage.getItem(CONTACT_CACHE_KEY);
     if (raw) {
       const c = JSON.parse(raw);
-      contactNumbersCache = { main: cleanWaNumber(c.main), alt: cleanWaNumber(c.alt), source: 'cache', hasRemote: true };
-      return contactNumbersCache;
+      const cachedMain = cleanWaNumber(c.main);
+      if (cachedMain) {
+        contactNumbersCache = { main: cachedMain, alt: cleanWaNumber(c.alt), source: 'cache', hasRemote: true };
+        return contactNumbersCache;
+      }
     }
   } catch (_) {}
   contactNumbersCache = { main: TEACHER_WHATSAPP, alt: TEACHER_WHATSAPP_ALT, source: 'embedded', hasRemote: false };
@@ -1714,8 +1717,10 @@ async function loadContactNumbers() {
       if (doc && typeof doc === 'object' && ('mainWhatsApp' in doc || 'altWhatsApp' in doc || 'main' in doc || 'alt' in doc)) {
         const main = cleanWaNumber(doc.mainWhatsApp || doc.main || '');
         const alt = cleanWaNumber(doc.altWhatsApp || doc.alt || '');
-        contactNumbersCache = { main, alt, source: 'remote', hasRemote: true };
-        try { localStorage.setItem(CONTACT_CACHE_KEY, JSON.stringify({ main, alt })); } catch (_) {}
+        if (main) {
+          contactNumbersCache = { main, alt, source: 'remote', hasRemote: true };
+          try { localStorage.setItem(CONTACT_CACHE_KEY, JSON.stringify({ main, alt })); } catch (_) {}
+        }
       }
     }
   } catch (_) {}
@@ -11276,7 +11281,7 @@ async function editPaySettings() {
   const oldPay = await Store.getDoc('config/pay');
   const oldContact = await loadContactNumbers();
   const res = await askModal('أرقام واتساب المعلم', [
-    { id: 'mainWhatsapp', label: 'الرقم الرئيسي (مع رمز البلد) — يظهر في الدخول والتواصل والكورسات والاستشارات، وإلزامي', value: oldContact.main || '' },
+    { id: 'mainWhatsapp', label: 'الرقم الرئيسي (مع رمز البلد) — يظهر في الدخول والتواصل والكورسات والاستشارات، وإلزامي', value: oldContact.main || TEACHER_WHATSAPP },
     { id: 'altWhatsapp', label: 'الرقم البديل (اختياري، مع رمز البلد) — إذا تُرك فارغاً يختفي زرّه', value: oldContact.alt || '' },
     { id: 'whatsapp', label: 'رقم التحويل (اختياري) — اتركه فارغاً ليلحق الرقم الرئيسي في تقرير التحويل', value: oldPay.whatsapp || '' },
     { id: 'messenger', label: 'رابط ماسنجر المعلم للتحقق بفيسبوك (https://m.me/...)', value: oldPay.messenger || '', placeholder: 'https://m.me/username' },
