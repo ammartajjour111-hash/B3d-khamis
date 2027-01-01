@@ -8880,16 +8880,43 @@ async function openCloudAudioConfig() {
 // Preparation only: visibility + LiveKit/token-endpoint settings + plan flag.
 // No media secret is ever stored in the web app; real audio needs a token server.
 const VOICE_ROOMS_DEFAULT_TITLE = 'الغرف الصوتية';
+const VOICE_ROOMS_SPEAKER_SLOTS = [4, 6, 8, 10, 12, 16, 20];
+const VOICE_ROOMS_FEATURES = [
+  { key: 'createRooms', icon: '🎙️', name: 'إنشاء الغرف الصوتية', desc: 'زر إنشاء غرفة يظهر داخل القسم', def: true },
+  { key: 'speakerSeats', icon: '💺', name: 'مقاعد المتحدثين', desc: 'مقاعد محددة العدد للمتحدثين على المسرح', def: true },
+  { key: 'raiseHand', icon: '✋', name: 'رفع اليد لطلب التحدث', desc: 'المستمع يرفع يده ويُمنح المايك من المشرف', def: false },
+  { key: 'listenOnlyDefault', icon: '🎧', name: 'الاستماع فقط افتراضياً', desc: 'من يدخل الغرفة يبدأ مستمعاً بدون مايك', def: true },
+  { key: 'micPermissions', icon: '🎤', name: 'صلاحيات المايك', desc: 'لا أحد يتحدث قبل إذن المعلم أو المشرف المخول', def: true },
+  { key: 'musicShare', icon: '🎵', name: 'مشاركة وتشغيل الأغاني', desc: 'تشغيل مقطع من الصوتيات للجميع داخل الغرفة', def: true },
+  { key: 'songRequests', icon: '📜', name: 'طلبات الأغاني وقائمة الانتظار', desc: 'المستمعون يقترحون أغنية تلي التالية', def: false },
+  { key: 'inRoomChat', icon: '💬', name: 'دردشة داخل الغرفة', desc: 'رسائل نصية بين المستمعين أثناء الجلسة', def: false },
+  { key: 'reactions', icon: '❤️', name: 'التفاعلات', desc: 'قلوب وتصفيق وتفاعلات لحظية من المستمعين', def: false },
+  { key: 'moderatorControls', icon: '🛡️', name: 'تحكم المشرفين', desc: 'كتم مايك أو إخراج عضو من الغرفة', def: true },
+  { key: 'roomLock', icon: '🔒', name: 'قفل الغرفة بكلمة مرور', desc: 'غرف مقفلة تُضبط كلمتها عند إنشاء الغرفة بعد ربط الصوت', def: false },
+  { key: 'privateRooms', icon: '👥', name: 'الغرف الخاصة', desc: 'غرف بدعوة فقط لأعضاء محددين', def: false },
+  { key: 'scheduledRooms', icon: '🗓️', name: 'الغرف المجدولة', desc: 'إعلان غرفة قادمة بموعد وتنبيه قبل بدئها', def: false },
+  { key: 'inviteShare', icon: '🔗', name: 'دعوة ومشاركة رابط الغرفة', desc: 'رابط مباشر للدخول أو مشاركة الغرفة الحالية', def: false },
+  { key: 'favoritesNotify', icon: '⭐', name: 'المفضلة وتنبيه البدء', desc: 'تنبيه للمشترك عند بدء غرفة يحبها', def: false },
+  { key: 'listenerCount', icon: '👂', name: 'إظهار عدد المستمعين', desc: 'عداد حاضرين حي داخل الغرفة', def: true },
+  { key: 'soundEffects', icon: '👏', name: 'المؤثرات الصوتية', desc: 'تصفيق وضحك ومؤثرات جاهزة للمشرف', def: false },
+  { key: 'recording', icon: '⏺️', name: 'تسجيل الغرفة', desc: 'تسجيل الجلسة بعد ربط الصوت وبإذن المشاركين', def: false }
+];
 let voiceRoomsCfgCache = null;
 function normalizeVoiceRoomsCfg(doc) {
   doc = (doc && typeof doc === 'object') ? doc : {};
   const title = String(doc.title || '').replace(/[<>"']/g, '').trim().slice(0, 40);
+  const rawFeat = (doc.features && typeof doc.features === 'object') ? doc.features : {};
+  const features = {};
+  VOICE_ROOMS_FEATURES.forEach(f => { features[f.key] = (f.key in rawFeat) ? rawFeat[f.key] === true : f.def; });
+  const slots = parseInt(doc.speakerSlots, 10);
   return {
     enabled: doc.enabled === true,
     title: title || VOICE_ROOMS_DEFAULT_TITLE,
     livekitUrl: String(doc.livekitUrl || '').trim().slice(0, 2048),
     tokenEndpoint: String(doc.tokenEndpoint || '').trim().slice(0, 2048),
-    plan: doc.plan === 'paid' ? 'paid' : 'free'
+    plan: doc.plan === 'paid' ? 'paid' : 'free',
+    features,
+    speakerSlots: VOICE_ROOMS_SPEAKER_SLOTS.includes(slots) ? slots : 8
   };
 }
 async function loadVoiceRoomsCfg(fresh) {
@@ -8907,9 +8934,51 @@ function voiceRoomsStatusLabel(cfg) {
   if (!cfg || !cfg.enabled) return 'مخفي عن الأعضاء';
   return (cfg.livekitUrl && cfg.tokenEndpoint) ? 'ظاهر للأعضاء — بانتظار تفعيل عميل الصوت' : 'ظاهر للأعضاء — الربط غير مكتمل';
 }
+function voiceRoomsFeatureOn(cfg, key) {
+  return !!(cfg && cfg.features && cfg.features[key] === true);
+}
+function voiceRoomsEnabledFeatureList(cfg) {
+  return VOICE_ROOMS_FEATURES.filter(f => voiceRoomsFeatureOn(cfg, f.key));
+}
+async function toggleVoiceRoomsFeature(key, on) {
+  if (memberPreview) return previewBlock('تغيير ميزات الغرف الصوتية');
+  if (!isTeacher) return toast('ميزات الغرف الصوتية للمعلم فقط.');
+  const def = VOICE_ROOMS_FEATURES.find(f => f.key === key);
+  if (!def) return toast('ميزة غير معروفة.');
+  try {
+    await saveVoiceRoomsCfg({ features: { [key]: on === true } });
+    toast(on === true ? 'فُعّلت: ' + def.name + ' ✅' : 'أُطفئت: ' + def.name);
+    render();
+  } catch (e) { toast('تعذّر حفظ الميزة: تحقق من الاتصال وصلاحيات Firestore ثم أعد المحاولة'); }
+}
+async function openVoiceRoomsFeatures() {
+  if (memberPreview) return previewBlock('ضبط ميزات الغرف الصوتية');
+  if (!isTeacher) return toast('ميزات الغرف الصوتية للمعلم فقط.');
+  const cfg = await loadVoiceRoomsCfg(true);
+  const fields = VOICE_ROOMS_FEATURES.map(f => ({
+    id: 'feat_' + f.key,
+    label: f.icon + ' ' + f.name + ' — ' + f.desc,
+    type: 'select',
+    value: voiceRoomsFeatureOn(cfg, f.key) ? 'true' : 'false',
+    options: [['true', 'مفعّلة'], ['false', 'مطفأة']]
+  }));
+  fields.push({ id: 'speakerSlots', label: 'عدد مقاعد المتحدثين في الغرفة', type: 'select', value: String(cfg.speakerSlots), options: VOICE_ROOMS_SPEAKER_SLOTS.map(n => [String(n), n + ' مقاعد']) });
+  const res = await askModal('🎚️ ميزات الغرف الصوتية الاختيارية', fields, 'حفظ الميزات');
+  if (!res) return;
+  const features = {};
+  VOICE_ROOMS_FEATURES.forEach(f => { features[f.key] = res['feat_' + f.key] === 'true'; });
+  const slots = parseInt(res.speakerSlots, 10);
+  try {
+    await saveVoiceRoomsCfg({ features, speakerSlots: VOICE_ROOMS_SPEAKER_SLOTS.includes(slots) ? slots : cfg.speakerSlots });
+    toast('تم حفظ ميزات الغرف الصوتية ✅');
+    render();
+  } catch (e) { toast('تعذّر حفظ الميزات: تحقق من الاتصال وصلاحيات Firestore ثم أعد المحاولة'); }
+}
 async function saveVoiceRoomsCfg(patch) {
   const prev = await loadVoiceRoomsCfg(false);
-  const next = normalizeVoiceRoomsCfg({ ...prev, ...patch });
+  const merged = { ...prev, ...patch };
+  merged.features = { ...(prev.features || {}), ...((patch && patch.features) || {}) };
+  const next = normalizeVoiceRoomsCfg(merged);
   await Store.setDoc('config/voiceRooms', { ...next, updatedAt: Date.now() }, true);
   voiceRoomsCfgCache = next;
   return next;
@@ -8983,9 +9052,13 @@ function renderVoiceRoomsTeacherCard(cfg) {
     <div class="switch-row"><div><b>ربط LiveKit</b><div class="muted small" dir="ltr">${esc(cfg.livekitUrl || 'غير مربوط بعد')}</div></div></div>
     <div class="switch-row"><div><b>خادم التوكنات</b><div class="muted small" dir="ltr">${esc(cfg.tokenEndpoint || 'غير مضاف — لا يوضع أي مفتاح سري في الموقع')}</div></div></div>
     <div class="switch-row"><div><b>الخطة والدفع</b><div class="muted small">${esc(voiceRoomsPlanLabel(cfg))} — الترقية والدفع لاحقاً من حساب LiveKit الخاص بالمعلم بدون تغيير الكود</div></div></div>
+    <div class="switch-row"><div><b>🎚️ الميزات الاختيارية</b><div class="muted small">المفعّل الآن ${voiceRoomsEnabledFeatureList(cfg).length} من ${VOICE_ROOMS_FEATURES.length} — كل ميزة تُشغّل وتُطفأ لوحدها من هنا، ولا تُظهر شيئاً للأعضاء قبل تفعيل القسم</div></div></div>
+    ${VOICE_ROOMS_FEATURES.map(f => { const on = voiceRoomsFeatureOn(cfg, f.key); return `<div class="switch-row"><div><b>${f.icon} ${esc(f.name)}</b><div class="muted small">${esc(f.desc)}</div></div><button type="button" class="toggle ${on ? 'on' : ''}" onclick="toggleVoiceRoomsFeature('${f.key}',${on ? 'false' : 'true'})" aria-label="${esc(f.name)}"></button></div>`; }).join('')}
+    <div class="switch-row"><div><b>💺 مقاعد المتحدثين</b><div class="muted small">${cfg.speakerSlots} مقاعد في الغرفة الواحدة</div></div><button type="button" class="btn-xs btn-sec" onclick="openVoiceRoomsFeatures()">ضبط الكل</button></div>
     <p class="muted small voice-room-note" style="margin-top:8px">${linked ? 'بيانات الربط مُدخلة. تبقى خطوة تفعيل عميل الصوت وخادم التوكنات لتشغيل الغرف فعلياً.' : 'القسم مجهّز ومخفي افتراضياً. الصوت المباشر يحتاج حساب LiveKit مجاني أولاً ثم خادم توكنات. زر التفعيل أعلاه يفتح إعدادات الدفع والتأكيد قبل أي حفظ.'}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button class="btn-sm" onclick="openVoiceRoomsConfig()">⚙️ تعديل الإعدادات</button>
+      <button class="btn-sm" onclick="openVoiceRoomsFeatures()">🎚️ ضبط كل الميزات</button>
+      <button class="btn-sm btn-sec" onclick="openVoiceRoomsConfig()">⚙️ تعديل الإعدادات</button>
       <button class="btn-sm btn-sec" onclick="toggleVoiceRoomsEnabled()">${cfg.enabled ? '🙈 إخفاء عن الأعضاء' : '👁️ إظهار للأعضاء'}</button>
     </div>
   </div>`;
@@ -9003,13 +9076,12 @@ async function viewVoiceRooms() {
     <div class="row-between"><h2 style="margin:0">🎙️ ${esc(cfg.title)}</h2><span class="pill pill-gold">${esc(voiceRoomsPlanLabel(cfg))}</span></div>
     <p class="muted small voice-room-note" style="margin-top:8px">${linked ? 'تم إدخال بيانات ربط LiveKit وخادم التوكنات. تشغيل الغرف فعلياً ينتظر تفعيل عميل الصوت.' : 'القسم مجهّز للتجربة من لوحة المعلم، لكن الصوت المباشر غير مربوط بعد بـ LiveKit وخادم توكنات، لذلك لا توجد غرف متاحة حالياً.'}</p>
     <div class="voice-room-feats">
-      <div class="card-soft"><b>🎧 استماع فقط</b><div class="muted small">الوضع الافتراضي للمستمعين عند تفعيل الربط</div></div>
-      <div class="card-soft"><b>🎤 تحدث بصلاحية</b><div class="muted small">المايك يُفتح بصلاحية من المعلم أو المشرفين المخولين</div></div>
-      <div class="card-soft"><b>🎵 مشاركة أغنية</b><div class="muted small">تشغيل مقطع من الصوتيات للجميع داخل الغرفة بعد الربط</div></div>
+      ${voiceRoomsEnabledFeatureList(cfg).map(f => `<div class="card-soft"><b>${f.icon} ${esc(f.name)}</b><div class="muted small">${esc(f.desc)}</div></div>`).join('') || '<div class="card-soft"><b>🎙️ قريباً</b><div class="muted small">لم يُفعّل المعلم أي ميزة بعد</div></div>'}
     </div>
+    <p class="muted small" style="margin-top:8px">💺 مقاعد المتحدثين: ${esc(cfg.speakerSlots)} — الميزات الظاهرة هنا هي التي فعّلها المعلم من لوحته، وتتغير متى غيّرها</p>
     ${isTeacher && !memberPreview ? `<button type="button" class="btn-sm btn-gold" style="width:100%;margin-top:12px" onclick="openVoiceRoomsActivation()">${cfg.enabled ? '⚙️ إعدادات الدفع والتأكيد' : '🚀 تفعيل الغرف الصوتية — افتح إعدادات الدفع والتأكيد'}</button>` : ''}
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
-      <button class="btn-sm" onclick="voiceRoomsComingSoon()">🎙️ إنشاء غرفة صوتية</button>
+      ${voiceRoomsFeatureOn(cfg, 'createRooms') ? `<button class="btn-sm" onclick="voiceRoomsComingSoon()">🎙️ إنشاء غرفة صوتية</button>` : ''}
       ${isTeacher && !memberPreview ? `<button class="btn-sm btn-sec" onclick="adminSection='settings';teacherSettingsPage='voice';show('admin')">⚙️ إعدادات المعلم</button>` : ''}
     </div>
   </div>`;
@@ -9842,7 +9914,7 @@ async function viewAdmin() {
       ${menuRow('copy', '📘 مجموعات النسخ', 'غروب الفيسبوك المرتبط تلقائيًا + مجموعات نسخ إضافية للمشرفين')}
       ${menuRow('links', '🔗 مشاركة التطبيق وتنزيل APK', 'رابط تنزيل تطبيق الأندرويد عند المشاركة')}
       ${menuRow('notify', '🔔 الإشعارات والبث المباشر وZoom', 'تنبيهات اللايف وإشعارات الشاشة المغلقة وإعدادات Zoom')}
-      ${menuRow('voice', '🎙️ ' + VOICE_ROOMS_DEFAULT_TITLE, 'مخفي افتراضياً — زر تفعيل واضح يفتح الدفع والتأكيد، رابط LiveKit، وخطة مجانية جاهزة للترقية لاحقاً')}
+      ${menuRow('voice', '🎙️ ' + VOICE_ROOMS_DEFAULT_TITLE, 'داخل لوحة المعلم فقط — مخفي عن الأعضاء لحد التفعيل، وكل ميزات الغرف اختيارية تُشغّل وتُطفأ من هنا')}
       ${menuRow('password', '🔐 كلمة مرور المعلم', 'تغيير كلمة مرور حساب المعلم')}
     </div>`;
     }
