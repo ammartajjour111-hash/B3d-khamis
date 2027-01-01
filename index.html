@@ -5254,6 +5254,7 @@ const show = t => {
   if (memberPreview && t === 'admin') return previewBlock('فتح لوحة المعلم');
   if (t !== tab && tab) { appNavHistory.push(tab); if (appNavHistory.length > 32) appNavHistory.shift(); pendingNavTransition = true; lastRenderedTab = t; }
   if (t !== 'party' && partyRoomId) { partyClean(); partyRoomId = ''; try { history.replaceState({}, '', location.pathname); } catch (_) {} }
+  if (t !== 'voiceRooms') leaveVoiceRoomAndCleanup();
   try { B3DTabScroll[tab] = window.scrollY || 0; } catch (_) {}
   tab = t;
   // Instant 0ms visual feedback on bottom nav before async view renders
@@ -5270,6 +5271,7 @@ function appGoBack() {
   if (target !== tab) pendingNavTransition = true;
   lastRenderedTab = target;
   if (target !== 'party' && partyRoomId) { partyClean(); partyRoomId = ''; try { history.replaceState({}, '', location.pathname); } catch (_) {} }
+  if (target !== 'voiceRooms') leaveVoiceRoomAndCleanup();
   try { B3DTabScroll[tab] = window.scrollY || 0; } catch (_) {}
   tab = target;
   document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === mainDestForTab(target)));
@@ -5287,6 +5289,7 @@ async function renderViewOnly() {
   const html = await (views[tab] || viewHome)();
   if (mySeq !== b3dRenderSeq) return;
   $('app').innerHTML = memberPreviewBarHtml() + html;
+  if (tab === 'voiceRooms') vrAfterRender();
   updateAudioUI();
 }
 
@@ -5425,6 +5428,7 @@ async function render() {
   const viewHtml = await (views[tab] || viewHome)();
   if (mySeq !== b3dRenderSeq) return;
   app.innerHTML = memberPreviewBarHtml() + pageHead + viewHtml;
+  if (tab === 'voiceRooms') vrAfterRender();
   try { B3DPageCache.set(_cacheKey, viewHtml); if (B3DPageCache.size > 14) B3DPageCache.delete(B3DPageCache.keys().next().value); } catch (_) {}
   pendingNavTransition = false;
   if (_isMainTab && typeof B3DTabScroll[tab] === 'number') { try { window.scrollTo(0, B3DTabScroll[tab] || 0); } catch (_) {} }
@@ -8877,9 +8881,16 @@ async function openCloudAudioConfig() {
 
 
 // ==================== VOICE ROOMS (hidden by default, teacher-controlled) ====================
-// Preparation only: visibility + LiveKit/token-endpoint settings + plan flag.
-// No media secret is ever stored in the web app; real audio needs a token server.
+// Linked to LiveKit through the token server (configured=true): default
+// LiveKit/token URLs below, free plan, and the audio client in this section.
+// No media secret is ever stored in the web app. Roles are bound server-side
+// to the verified Firebase account (see the token server); the client only
+// requests a role and shows whatever the server actually granted.
 const VOICE_ROOMS_DEFAULT_TITLE = 'الغرف الصوتية';
+// Default free-plan linkage (non-secret URLs; the LiveKit secret stays only
+// on the token server, never in this site or GitHub).
+const VOICE_ROOMS_DEFAULT_LIVEKIT_URL = 'wss://b3d-khamis-lcgdwqcm.livekit.cloud';
+const VOICE_ROOMS_DEFAULT_TOKEN_ENDPOINT = 'https://voice-token-server.vercel.app/api/livekit-token';
 const VOICE_ROOMS_SPEAKER_SLOTS = [4, 6, 8, 10, 12, 16, 20];
 const VOICE_ROOMS_FEATURES = [
   { key: 'createRooms', icon: '🎙️', name: 'إنشاء الغرف الصوتية', desc: 'زر إنشاء غرفة يظهر داخل القسم', def: true },
@@ -8912,8 +8923,8 @@ function normalizeVoiceRoomsCfg(doc) {
   return {
     enabled: doc.enabled === true,
     title: title || VOICE_ROOMS_DEFAULT_TITLE,
-    livekitUrl: String(doc.livekitUrl || '').trim().slice(0, 2048),
-    tokenEndpoint: String(doc.tokenEndpoint || '').trim().slice(0, 2048),
+    livekitUrl: String(doc.livekitUrl || '').trim().slice(0, 2048) || VOICE_ROOMS_DEFAULT_LIVEKIT_URL,
+    tokenEndpoint: String(doc.tokenEndpoint || '').trim().slice(0, 2048) || VOICE_ROOMS_DEFAULT_TOKEN_ENDPOINT,
     plan: doc.plan === 'paid' ? 'paid' : 'free',
     features,
     speakerSlots: VOICE_ROOMS_SPEAKER_SLOTS.includes(slots) ? slots : 8
@@ -8932,7 +8943,7 @@ function voiceRoomsPlanLabel(cfg) {
 }
 function voiceRoomsStatusLabel(cfg) {
   if (!cfg || !cfg.enabled) return 'مخفي عن الأعضاء';
-  return (cfg.livekitUrl && cfg.tokenEndpoint) ? 'ظاهر للأعضاء — بانتظار تفعيل عميل الصوت' : 'ظاهر للأعضاء — الربط غير مكتمل';
+  return (cfg.livekitUrl && cfg.tokenEndpoint) ? 'ظاهر للأعضاء — مربوط بـ LiveKit والغرف تعمل داخل القسم' : 'ظاهر للأعضاء — الربط غير مكتمل';
 }
 function voiceRoomsFeatureOn(cfg, key) {
   return !!(cfg && cfg.features && cfg.features[key] === true);
@@ -9000,14 +9011,14 @@ async function openVoiceRoomsConfig() {
   const res = await askModal('🎙️ إعداد الغرف الصوتية', [
     { id: 'enabled', label: 'ظهور القسم للأعضاء', type: 'select', value: String(!!cfg.enabled), options: [['false', 'مخفي عن الأعضاء (المعلم يراه للتجربة)'], ['true', 'ظاهر للأعضاء']] },
     { id: 'title', label: 'اسم القسم الظاهر (الافتراضي الآن «الغرف الصوتية» ويُغيّر من هنا لاحقاً)', value: cfg.title, placeholder: 'الغرف الصوتية' },
-    { id: 'livekitUrl', label: 'رابط LiveKit (wss://...) — اتركه فارغاً حتى يُنشأ حساب مجاني', value: cfg.livekitUrl, placeholder: 'wss://your-project.livekit.cloud' },
-    { id: 'tokenEndpoint', label: 'رابط خادم التوكنات (https://...) — المفتاح السري لا يوضع في الموقع أبداً', value: cfg.tokenEndpoint, placeholder: 'https://.../livekit-token' },
+    { id: 'livekitUrl', label: 'رابط LiveKit (wss://...) — الافتراضي مربوط الآن بالخطة المجانية', value: cfg.livekitUrl, placeholder: VOICE_ROOMS_DEFAULT_LIVEKIT_URL },
+    { id: 'tokenEndpoint', label: 'رابط خادم التوكنات (https://...) — المفتاح السري لا يوضع في الموقع أبداً', value: cfg.tokenEndpoint, placeholder: VOICE_ROOMS_DEFAULT_TOKEN_ENDPOINT },
     { id: 'plan', label: 'الخطة الحالية', type: 'select', value: cfg.plan, options: [['free', 'مجانية للتجربة'], ['paid', 'مدفوعة — ترقية لاحقة من حساب LiveKit']] }
   ], 'حفظ إعدادات الغرف الصوتية');
   if (!res) return;
   const title = String(res.title || '').replace(/[<>"']/g, '').trim().slice(0, 40) || VOICE_ROOMS_DEFAULT_TITLE;
-  const livekitUrl = String(res.livekitUrl || '').trim();
-  const tokenEndpoint = String(res.tokenEndpoint || '').trim();
+  const livekitUrl = (String(res.livekitUrl || '').trim() || VOICE_ROOMS_DEFAULT_LIVEKIT_URL).slice(0, 2048);
+  const tokenEndpoint = (String(res.tokenEndpoint || '').trim() || VOICE_ROOMS_DEFAULT_TOKEN_ENDPOINT).slice(0, 2048);
   if (livekitUrl && (!/^wss:\/\/[^\s"'<>]+$/.test(livekitUrl) || livekitUrl.length > 2048)) return toast('رابط LiveKit غير صالح: يجب أن يبدأ بـ wss:// وبدون مسافات.');
   if (tokenEndpoint && (!/^https:\/\/[^\s"'<>]+$/.test(tokenEndpoint) || tokenEndpoint.length > 2048)) return toast('رابط خادم التوكنات غير صالح: يجب أن يبدأ بـ https:// وبدون مسافات.');
   try {
@@ -9023,23 +9034,23 @@ async function openVoiceRoomsActivation() {
   const res = await askModal('🎙️ تفعيل الغرف الصوتية — الدفع والتأكيد', [
     { id: 'enabled', label: 'إظهار القسم للأعضاء عند التأكيد', type: 'select', value: 'true', options: [['true', 'ظاهر للأعضاء'], ['false', 'مخفي عن الأعضاء (المعلم يراه للتجربة)']] },
     { id: 'title', label: 'اسم القسم الظاهر (الافتراضي «الغرف الصوتية»)', value: cfg.title, placeholder: 'الغرف الصوتية' },
-    { id: 'livekitUrl', label: 'رابط LiveKit (wss://...) — اتركه فارغاً للتجربة حتى يُنشأ حساب مجاني', value: cfg.livekitUrl, placeholder: 'wss://your-project.livekit.cloud' },
-    { id: 'tokenEndpoint', label: 'رابط خادم التوكنات (https://...) — لا يوضع أي مفتاح سري أو بيانات دفع في الموقع', value: cfg.tokenEndpoint, placeholder: 'https://.../livekit-token' },
+    { id: 'livekitUrl', label: 'رابط LiveKit (wss://...) — الافتراضي مربوط الآن بالخطة المجانية', value: cfg.livekitUrl, placeholder: VOICE_ROOMS_DEFAULT_LIVEKIT_URL },
+    { id: 'tokenEndpoint', label: 'رابط خادم التوكنات (https://...) — لا يوضع أي مفتاح سري أو بيانات دفع في الموقع', value: cfg.tokenEndpoint, placeholder: VOICE_ROOMS_DEFAULT_TOKEN_ENDPOINT },
     { id: 'plan', label: 'خطة الدفع: مجانية هلق، والترقية لاحقاً من حساب LiveKit الخاص بالمعلم متى ما بده', type: 'select', value: cfg.plan, options: [['free', 'مجانية للتجربة'], ['paid', 'مدفوعة — رقّاها المعلم من حساب LiveKit الخاص به']] },
     { id: 'confirm', label: 'التأكيد قبل التفعيل (بدون تأكيد لا يُحفظ شيء)', type: 'select', value: 'no', options: [['no', 'لا أؤكد بعد'], ['yes', 'نعم، أؤكد التفعيل بهذه الإعدادات']] }
   ], 'تأكيد التفعيل');
   if (!res) return;
   if (res.confirm !== 'yes') return toast('ما تم التفعيل: اختر «نعم، أؤكد التفعيل» أولاً.');
   const title = String(res.title || '').replace(/[<>"']/g, '').trim().slice(0, 40) || VOICE_ROOMS_DEFAULT_TITLE;
-  const livekitUrl = String(res.livekitUrl || '').trim();
-  const tokenEndpoint = String(res.tokenEndpoint || '').trim();
+  const livekitUrl = (String(res.livekitUrl || '').trim() || VOICE_ROOMS_DEFAULT_LIVEKIT_URL).slice(0, 2048);
+  const tokenEndpoint = (String(res.tokenEndpoint || '').trim() || VOICE_ROOMS_DEFAULT_TOKEN_ENDPOINT).slice(0, 2048);
   if (livekitUrl && (!/^wss:\/\/[^\s"'<>]+$/.test(livekitUrl) || livekitUrl.length > 2048)) return toast('رابط LiveKit غير صالح: يجب أن يبدأ بـ wss:// وبدون مسافات.');
   if (tokenEndpoint && (!/^https:\/\/[^\s"'<>]+$/.test(tokenEndpoint) || tokenEndpoint.length > 2048)) return toast('رابط خادم التوكنات غير صالح: يجب أن يبدأ بـ https:// وبدون مسافات.');
   try {
     const enabled = res.enabled === 'true';
     await saveVoiceRoomsCfg({ enabled, title, livekitUrl, tokenEndpoint, plan: res.plan === 'paid' ? 'paid' : 'free' });
     const linked = !!(livekitUrl && tokenEndpoint);
-    toast(enabled ? (linked ? 'تم التفعيل وحفظ إعدادات الربط والدفع ✅ — بانتظار تفعيل عميل الصوت' : 'تم تفعيل القسم ✅ — الصوت الفعلي يحتاج رابط LiveKit وخادم توكنات') : 'تم حفظ الإعدادات — القسم مخفي عن الأعضاء');
+    toast(enabled ? (linked ? 'تم التفعيل ✅ الغرف الصوتية مربوطة — افتح القسم وادخل الغرفة' : 'تم تفعيل القسم ✅ — الصوت الفعلي يحتاج رابط LiveKit وخادم توكنات') : 'تم حفظ الإعدادات — القسم مخفي عن الأعضاء');
     render();
   } catch (e) { toast('تعذّر حفظ الإعدادات: تحقق من الاتصال وصلاحيات Firestore ثم أعد المحاولة'); }
 }
@@ -9055,7 +9066,7 @@ function renderVoiceRoomsTeacherCard(cfg) {
     <div class="switch-row"><div><b>🎚️ الميزات الاختيارية</b><div class="muted small">المفعّل الآن ${voiceRoomsEnabledFeatureList(cfg).length} من ${VOICE_ROOMS_FEATURES.length} — كل ميزة تُشغّل وتُطفأ لوحدها من هنا، ولا تُظهر شيئاً للأعضاء قبل تفعيل القسم</div></div></div>
     ${VOICE_ROOMS_FEATURES.map(f => { const on = voiceRoomsFeatureOn(cfg, f.key); return `<div class="switch-row"><div><b>${f.icon} ${esc(f.name)}</b><div class="muted small">${esc(f.desc)}</div></div><button type="button" class="toggle ${on ? 'on' : ''}" onclick="toggleVoiceRoomsFeature('${f.key}',${on ? 'false' : 'true'})" aria-label="${esc(f.name)}"></button></div>`; }).join('')}
     <div class="switch-row"><div><b>💺 مقاعد المتحدثين</b><div class="muted small">${cfg.speakerSlots} مقاعد في الغرفة الواحدة</div></div><button type="button" class="btn-xs btn-sec" onclick="openVoiceRoomsFeatures()">ضبط الكل</button></div>
-    <p class="muted small voice-room-note" style="margin-top:8px">${linked ? 'بيانات الربط مُدخلة. تبقى خطوة تفعيل عميل الصوت وخادم التوكنات لتشغيل الغرف فعلياً.' : 'القسم مجهّز ومخفي افتراضياً. الصوت المباشر يحتاج حساب LiveKit مجاني أولاً ثم خادم توكنات. زر التفعيل أعلاه يفتح إعدادات الدفع والتأكيد قبل أي حفظ.'}</p>
+    <p class="muted small voice-room-note" style="margin-top:8px">${linked ? 'الربط الافتراضي مفعّل: LiveKit (خطة مجانية) عبر خادم التوكنات — عميل الصوت يعمل داخل القسم، والأدوار يحددها الخادم من حساب Firebase الموثّق. لا سرّ في الموقع أبداً.' : 'القسم مخفي افتراضياً ويظهر للمعلم دائماً للتجربة. زر التفعيل أعلاه يفتح إعدادات الدفع والتأكيد قبل أي حفظ.'}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn-sm" onclick="openVoiceRoomsFeatures()">🎚️ ضبط كل الميزات</button>
       <button class="btn-sm btn-sec" onclick="openVoiceRoomsConfig()">⚙️ تعديل الإعدادات</button>
@@ -9063,29 +9074,273 @@ function renderVoiceRoomsTeacherCard(cfg) {
     </div>
   </div>`;
 }
-function voiceRoomsComingSoon() {
-  toast('القسم مجهّز من لوحة المعلم، ويحتاج ربط LiveKit وخادم توكنات قبل تشغيل الغرف فعلياً.');
+// ---- LiveKit audio client (listen-only default; the server grants the role) ----
+let vrRoom = null;
+let vrRoomName = 'b3d-main-room';
+let vrGrantedRole = null;
+let vrMicOn = false;
+let vrMusicCtx = null;
+let vrMusicSource = null;
+let vrMusicTrack = null;
+let vrMusicEl = null;
+let vrLiveCfg = null;
+let voiceLkPromise = null;
+
+function loadVoiceLiveKitClient() {
+  if (!voiceLkPromise) {
+    voiceLkPromise = import('https://cdn.jsdelivr.net/npm/livekit-client@2.15.3/dist/livekit-client.esm.mjs').then(m => {
+      if (!m || !m.Room || !m.RoomEvent) throw new Error('livekit client unavailable');
+      return m;
+    });
+  }
+  return voiceLkPromise;
 }
+function vrEl(id) { return document.getElementById(id); }
+function vrSetStatus(txt) { const el = vrEl('voiceRoomStatus'); if (el) el.textContent = txt; }
+function vrSanitizeRoomName(raw) {
+  const slug = String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  return slug || 'b3d-main-room';
+}
+function vrDesiredRole() {
+  if (isTeacher || (modPerms && modPerms.partyHost)) return 'host';
+  if (typeof isModAny === 'function' && isModAny()) return 'speaker';
+  return 'listener';
+}
+function vrRoleLabelAr(role) {
+  return role === 'host' ? 'مضيف/مشرف 🎙️' : (role === 'speaker' ? 'متحدث 🎤' : 'مستمع 🎧');
+}
+async function vrFetchRoomToken(cfg, room, desiredRole) {
+  if (!auth || !auth.currentUser) throw new Error('سجّل الدخول الحقيقي أولاً لفتح الغرفة الصوتية');
+  const idToken = await auth.currentUser.getIdToken();
+  const res = await fetch(cfg.tokenEndpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken },
+    body: JSON.stringify({ room, role: desiredRole, name: (me && me.name) || auth.currentUser.displayName || '' })
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data || !data.token) {
+    const specific = {
+      not_approved: 'حسابك بانتظار موافقة المعلم بعد — الغرف الصوتية للأعضاء المعتمدين.',
+      banned: 'هذا الحساب محظور.',
+      invalid_firebase_token: 'انتهت جلسة الدخول — سجّل الدخول من جديد ثم حاول.',
+      server_not_configured: 'خادم التوكنات غير مهيأ بعد.'
+    };
+    throw new Error((data && specific[data.error]) || ('تعذّر فتح الغرفة (' + ((data && data.error) || res.status) + ')'));
+  }
+  return data;
+}
+function vrParticipantsText() {
+  if (!vrRoom) return '';
+  const names = [];
+  const add = (p, mine) => { names.push(((p && (p.name || p.identity)) || 'عضو') + (mine ? ' (أنت)' : '')); };
+  add(vrRoom.localParticipant, true);
+  vrRoom.remoteParticipants.forEach(p => add(p, false));
+  return names.join('، ');
+}
+function vrSyncLiveUI() {
+  const panel = vrEl('voiceRoomPanel');
+  if (!panel) return;
+  const joinBtn = vrEl('voiceRoomJoinBtn'), leaveBtn = vrEl('voiceRoomLeaveBtn');
+  const micBtn = vrEl('voiceRoomMicBtn'), musicWrap = vrEl('voiceRoomMusicWrap');
+  const connected = !!vrRoom;
+  if (joinBtn) joinBtn.disabled = connected;
+  if (leaveBtn) leaveBtn.disabled = !connected;
+  if (micBtn) micBtn.textContent = vrMicOn ? '🔇 كتم المايك' : '🎤 تشغيل المايك';
+  if (musicWrap) musicWrap.style.display = (connected && vrGrantedRole && vrGrantedRole !== 'listener') ? '' : 'none';
+  if (connected) {
+    // Re-attach remote audio into the fresh container after a re-render.
+    const host = vrEl('voiceRoomRemoteAudio');
+    if (host) {
+      host.innerHTML = '';
+      vrRoom.remoteParticipants.forEach(p => {
+        p.trackPublications.forEach(pub => {
+          if (pub.track && pub.track.kind === 'audio') {
+            try { const el = pub.track.attach(); el.autoplay = true; host.appendChild(el); } catch (_) {}
+          }
+        });
+      });
+    }
+    const namesEl = vrEl('voiceRoomParticipants');
+    if (namesEl) namesEl.textContent = (vrLiveCfg && voiceRoomsFeatureOn(vrLiveCfg, 'listenerCount')) ? ('👂 الحاضرون: ' + vrParticipantsText()) : '';
+  }
+}
+function vrAfterRender() { try { vrSyncLiveUI(); } catch (_) {} }
+async function joinVoiceRoom() {
+  if (memberPreview) return previewBlock('دخول الغرفة الصوتية');
+  if (demoMode) return toast('الغرف الصوتية تعمل بالدخول الحقيقي فقط — افتح التطبيق وسجّل الدخول.');
+  const cfg = await loadVoiceRoomsCfg(false);
+  vrLiveCfg = cfg;
+  if (!cfg.livekitUrl || !cfg.tokenEndpoint) return toast('ربط LiveKit غير مكتمل بعد من لوحة المعلم.');
+  if (!auth || !auth.currentUser) return toast('سجّل الدخول الحقيقي أولاً لفتح الغرفة الصوتية.');
+  const nameEl = vrEl('voiceRoomName');
+  const roomName = vrSanitizeRoomName(nameEl ? nameEl.value : '');
+  vrRoomName = roomName;
+  let desiredRole = vrDesiredRole();
+  if (!voiceRoomsFeatureOn(cfg, 'createRooms') && desiredRole === 'host') desiredRole = 'speaker';
+  if (!voiceRoomsFeatureOn(cfg, 'micPermissions') && desiredRole === 'speaker') desiredRole = 'listener';
+  const joinBtn = vrEl('voiceRoomJoinBtn');
+  if (joinBtn) joinBtn.disabled = true;
+  vrSetStatus('⏳ عم نطلب توكن الغرفة من الخادم…');
+  try {
+    const lk = await loadVoiceLiveKitClient();
+    const tok = await vrFetchRoomToken(cfg, roomName, desiredRole);
+    vrGrantedRole = tok.role || 'listener';
+    const serverUrl = tok.serverUrl || cfg.livekitUrl;
+    const room = new lk.Room({ adaptiveStream: true, dynacast: true });
+    vrRoom = room;
+    room.on(lk.RoomEvent.TrackSubscribed, (track, publication, participant) => {
+      if (track.kind !== 'audio' || participant === room.localParticipant) return;
+      const host = vrEl('voiceRoomRemoteAudio');
+      if (host) { try { const el = track.attach(); el.autoplay = true; host.appendChild(el); } catch (_) {} }
+      vrSyncLiveUI();
+    });
+    room.on(lk.RoomEvent.TrackUnsubscribed, (track) => {
+      try { track.detach().forEach(el => el.remove()); } catch (_) {}
+      vrSyncLiveUI();
+    });
+    room.on(lk.RoomEvent.ParticipantConnected, () => vrSyncLiveUI());
+    room.on(lk.RoomEvent.ParticipantDisconnected, () => vrSyncLiveUI());
+    room.on(lk.RoomEvent.ConnectionStateChanged, (state) => {
+      vrSetStatus(state === 'connected' ? '🟢 متصل بالغرفة — دورك: ' + vrRoleLabelAr(vrGrantedRole) : 'حالة الاتصال: ' + state);
+    });
+    room.on(lk.RoomEvent.Disconnected, () => { vrCleanupAfterLeave(); });
+    await room.connect(serverUrl, tok.token);
+    vrSetStatus('🟢 متصل بالغرفة — دورك: ' + vrRoleLabelAr(vrGrantedRole) + (vrGrantedRole === 'listener' ? ' (استماع فقط — التحدث يُمنح من المشرف)' : ''));
+    toast('دخلت الغرفة الصوتية ✅');
+  } catch (e) {
+    vrRoom = null;
+    vrSetStatus('تعذّر الدخول: ' + (e && e.message ? e.message : e));
+    toast('تعذّر دخول الغرفة: ' + (e && e.message ? e.message : e));
+  }
+  vrSyncLiveUI();
+}
+function vrCleanupAfterLeave() {
+  stopVoiceRoomMusic();
+  vrRoom = null;
+  vrGrantedRole = null;
+  vrMicOn = false;
+  try { if (vrMusicCtx) vrMusicCtx.close(); } catch (_) {}
+  vrMusicCtx = null;
+  const host = vrEl('voiceRoomRemoteAudio'); if (host) host.innerHTML = '';
+  const namesEl = vrEl('voiceRoomParticipants'); if (namesEl) namesEl.textContent = '';
+  vrSetStatus('غادرت الغرفة الصوتية.');
+  vrSyncLiveUI();
+}
+async function leaveVoiceRoom() {
+  if (!vrRoom) return;
+  const room = vrRoom;
+  vrCleanupAfterLeave();
+  try { await room.disconnect(); } catch (_) {}
+}
+function leaveVoiceRoomAndCleanup() {
+  if (!vrRoom) return;
+  const room = vrRoom;
+  vrCleanupAfterLeave();
+  room.disconnect().catch(() => {});
+}
+async function toggleVoiceRoomMic() {
+  if (memberPreview) return previewBlock('تشغيل المايك في الغرفة الصوتية');
+  if (!vrRoom) return toast('ادخل الغرفة أولاً.');
+  if (!vrGrantedRole || vrGrantedRole === 'listener') return toast('دورك الحالي مستمع فقط — التحدث يُمنح من المشرف.');
+  try {
+    vrMicOn = !vrMicOn;
+    await vrRoom.localParticipant.setMicrophoneEnabled(vrMicOn);
+    vrSetStatus(vrMicOn ? '🎤 المايك مفتوح — الجميع يسمعك الآن.' : '🔇 المايك مكتوم.');
+  } catch (e) {
+    vrMicOn = false;
+    toast('تعذّر تشغيل المايك: اسمح بالوصول للميكروفون في المتصفح ثم حاول من جديد.');
+  }
+  vrSyncLiveUI();
+}
+async function startVoiceRoomMusic(input) {
+  if (!vrRoom) { if (input) input.value = ''; return toast('ادخل الغرفة أولاً.'); }
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  if (!vrGrantedRole || vrGrantedRole === 'listener') { input.value = ''; return toast('مشاركة الأغاني للمضيف أو المتحدث فقط.'); }
+  try {
+    stopVoiceRoomMusic();
+    const el = document.createElement('audio');
+    el.src = URL.createObjectURL(file);
+    el.controls = true;
+    el.style.width = '100%';
+    const host = vrEl('voiceRoomMusicHost');
+    if (host) { host.innerHTML = ''; host.appendChild(el); }
+    vrMusicEl = el;
+    el.play().catch(() => {});
+    const AC = window.AudioContext || window.webkitAudioContext;
+    vrMusicCtx = new AC();
+    try { await vrMusicCtx.resume(); } catch (_) {}
+    vrMusicSource = vrMusicCtx.createMediaElementSource(el);
+    const dest = vrMusicCtx.createMediaStreamDestination();
+    vrMusicSource.connect(vrMusicCtx.destination);
+    vrMusicSource.connect(dest);
+    vrMusicTrack = dest.stream.getAudioTracks()[0];
+    await vrRoom.localParticipant.publishTrack(vrMusicTrack, { name: 'music' });
+    el.onended = () => stopVoiceRoomMusic();
+    vrSetStatus('🎵 عم تشارك الأغنية مع المستمعين الآن.');
+  } catch (e) {
+    toast('تعذّرت مشاركة الأغنية: ' + (e && e.message ? e.message : e));
+  }
+  if (input) input.value = '';
+}
+function stopVoiceRoomMusic() {
+  try {
+    if (vrRoom && vrMusicTrack) Promise.resolve(vrRoom.localParticipant.unpublishTrack(vrMusicTrack, true)).catch(() => {});
+  } catch (_) {}
+  try { if (vrMusicTrack) vrMusicTrack.stop(); } catch (_) {}
+  try { if (vrMusicEl) vrMusicEl.pause(); } catch (_) {}
+  try { if (vrMusicSource) vrMusicSource.disconnect(); } catch (_) {}
+  vrMusicTrack = null;
+  vrMusicSource = null;
+  if (vrMusicEl) {
+    try { URL.revokeObjectURL(vrMusicEl.src); } catch (_) {}
+    const host = vrEl('voiceRoomMusicHost');
+    if (host && vrMusicEl.parentNode === host) host.innerHTML = '';
+    vrMusicEl = null;
+  }
+}
+try { window.addEventListener('beforeunload', function () { leaveVoiceRoomAndCleanup(); }); } catch (_) {}
+
 async function viewVoiceRooms() {
   const cfg = await loadVoiceRoomsCfg(false);
+  vrLiveCfg = cfg;
   if (!cfg.enabled && !isTeacher) {
     return `<div class="card card-alert"><h3>🎙️ ${esc(cfg.title)}</h3><p class="muted">هذا القسم غير متاح حالياً.</p></div>`;
   }
   const linked = !!(cfg.livekitUrl && cfg.tokenEndpoint);
+  const canHost = isTeacher || (modPerms && modPerms.partyHost);
   return `<div class="card card-gold">
     <div class="row-between"><h2 style="margin:0">🎙️ ${esc(cfg.title)}</h2><span class="pill pill-gold">${esc(voiceRoomsPlanLabel(cfg))}</span></div>
-    <p class="muted small voice-room-note" style="margin-top:8px">${linked ? 'تم إدخال بيانات ربط LiveKit وخادم التوكنات. تشغيل الغرف فعلياً ينتظر تفعيل عميل الصوت.' : 'القسم مجهّز للتجربة من لوحة المعلم، لكن الصوت المباشر غير مربوط بعد بـ LiveKit وخادم توكنات، لذلك لا توجد غرف متاحة حالياً.'}</p>
+    <p class="muted small voice-room-note" style="margin-top:8px">${linked ? 'الغرف الصوتية مربوطة بـ LiveKit عبر خادم التوكنات — الدخول بالحساب الموثّق، والخادم يحدد دورك (مستمع/متحدث/مضيف).' : 'القسم مجهّز للتجربة من لوحة المعلم، لكن الصوت المباشر غير مربوط بعد بـ LiveKit وخادم توكنات، لذلك لا توجد غرف متاحة حالياً.'}</p>
     <div class="voice-room-feats">
       ${voiceRoomsEnabledFeatureList(cfg).map(f => `<div class="card-soft"><b>${f.icon} ${esc(f.name)}</b><div class="muted small">${esc(f.desc)}</div></div>`).join('') || '<div class="card-soft"><b>🎙️ قريباً</b><div class="muted small">لم يُفعّل المعلم أي ميزة بعد</div></div>'}
     </div>
     <p class="muted small" style="margin-top:8px">💺 مقاعد المتحدثين: ${esc(cfg.speakerSlots)} — الميزات الظاهرة هنا هي التي فعّلها المعلم من لوحته، وتتغير متى غيّرها</p>
+    ${linked ? `<div id="voiceRoomPanel" class="card-soft" style="margin-top:12px">
+      <b>🎙️ الغرفة المباشرة</b>
+      <div id="voiceRoomStatus" class="muted small" style="margin:6px 0">${demoMode ? 'المعاينة التجريبية لا تفتح الصوت — سجّل الدخول الحقيقي.' : (memberPreview ? 'وضع المعاينة كعضو لا يفتح الصوت الفعلي.' : 'اضغط دخول الغرفة للانضمام — تبدأ مستمعاً 🎧')}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end">
+        <label class="small">اسم الغرفة<br><input id="voiceRoomName" value="${esc(vrRoomName)}" dir="ltr" style="padding:8px 10px;border-radius:10px;width:180px;max-width:70vw"></label>
+        <button type="button" id="voiceRoomJoinBtn" class="btn-sm btn-gold" onclick="joinVoiceRoom()" ${vrRoom ? 'disabled' : ''}>🎧 دخول الغرفة</button>
+        <button type="button" id="voiceRoomLeaveBtn" class="btn-sm btn-sec" onclick="leaveVoiceRoom()" ${vrRoom ? '' : 'disabled'}>🚪 مغادرة</button>
+      </div>
+      <div id="voiceRoomParticipants" class="muted small" style="margin-top:6px"></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
+        ${voiceRoomsFeatureOn(cfg, 'micPermissions') ? '<button type="button" id="voiceRoomMicBtn" class="btn-sm" onclick="toggleVoiceRoomMic()">🎤 تشغيل المايك</button>' : ''}
+        ${voiceRoomsFeatureOn(cfg, 'musicShare') ? `<span id="voiceRoomMusicWrap" style="display:none">🎵 شارك أغنية من جهازك: <input type="file" id="voiceRoomMusicFile" accept="audio/*" onchange="startVoiceRoomMusic(this)"> <button type="button" class="btn-xs btn-sec" onclick="stopVoiceRoomMusic()">⏹ إيقاف الأغنية</button></span>` : ''}
+      </div>
+      <div id="voiceRoomMusicHost" style="margin-top:8px"></div>
+      <div id="voiceRoomRemoteAudio"></div>
+      <p class="muted small" style="margin-top:6px">🔒 الدخول موثّق بـ Firebase: المعلم ومشرف الحضرة مضيفون، باقي المشرفين متحدثون، والأعضاء المعتمدون مستمعون افتراضياً. مشاركة الأغنية من ملف صوتي على جهاز المضيف.</p>
+    </div>` : ''}
     ${isTeacher && !memberPreview ? `<button type="button" class="btn-sm btn-gold" style="width:100%;margin-top:12px" onclick="openVoiceRoomsActivation()">${cfg.enabled ? '⚙️ إعدادات الدفع والتأكيد' : '🚀 تفعيل الغرف الصوتية — افتح إعدادات الدفع والتأكيد'}</button>` : ''}
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
-      ${voiceRoomsFeatureOn(cfg, 'createRooms') ? `<button class="btn-sm" onclick="voiceRoomsComingSoon()">🎙️ إنشاء غرفة صوتية</button>` : ''}
+      ${linked && voiceRoomsFeatureOn(cfg, 'createRooms') ? `<button class="btn-sm" onclick="joinVoiceRoom()">${canHost ? '🎙️ فتح/إنشاء الغرفة كمضيف' : '🎙️ إنشاء غرفة صوتية'}</button>` : ''}
       ${isTeacher && !memberPreview ? `<button class="btn-sm btn-sec" onclick="adminSection='settings';teacherSettingsPage='voice';show('admin')">⚙️ إعدادات المعلم</button>` : ''}
     </div>
   </div>`;
 }
+
 
 // ==================== 15. VIEW: LIBRARY (نفحات الجوهر + COURSES + ORDERS) ====================
 async function viewLibrary() {
