@@ -503,6 +503,11 @@ nav#nav{
 }
 .nav-inner{display:flex;width:100%;max-width:680px;justify-content:space-around;gap:4px;overflow-x:auto;scrollbar-width:none}
 .nav-inner::-webkit-scrollbar{display:none}
+/* Teacher 4-tab bottom nav: fit narrow phones without scrolling */
+.nav-inner.nav-4{overflow-x:hidden;gap:2px}
+nav#nav .nav-inner.nav-4 button{font-size:11.5px;padding:8px 1px;min-width:0}
+nav#nav .nav-inner.nav-4 button .ni .ic{width:22px;height:22px}
+nav#nav .nav-inner.nav-4 button>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 nav#nav button{
   flex:1 0 auto;margin:0;padding:6px 3px;border-radius:14px;background:none;box-shadow:none;
   color:var(--muted);flex-direction:column;gap:2px;font-size:10px;font-weight:700;min-width:48px;white-space:nowrap;
@@ -2298,7 +2303,7 @@ let copySourcesItems = [];
 let copySourcesLoaded = false;
 let activeCopySourceId = '';
 let archiveTab = 'posts';
-function mainDestForTab(t) { if (t === 'posts') return 'posts'; if (t === 'home') return 'home'; return 'sections'; }
+function mainDestForTab(t) { if (t === 'posts') return 'posts'; if (t === 'home') return 'home'; if (t === 'admin' && isTeacher) return 'admin'; return 'sections'; }
 function syncMainNavActive() { const dest = mainDestForTab(tab); document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === dest)); }
 let pendingReferral = null;
 let pushAutoRefreshedForUid = '';
@@ -5415,7 +5420,7 @@ async function render() {
   $('topbar').classList.remove('hide');
   const displayName = isTeacher ? 'محمد رؤوف' : (me.name || 'عضو');
   const roleIcon = isTeacher ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 8l4 3.8L12 5l4.5 6.8 4-3.8-1.2 9H4.7L3.5 8z"/><path d="M5 21h14"/></svg>' : (isModAny() ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.8L12 3z"/></svg>' : (hasActiveTelegram() ? '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h10l4 5.2L12 21 3 8.2 7 3z"/><path d="M3 8.2h18M12 21L8.8 8.2 10 3M12 21l3.2-12.8L14 3"/></svg>' : esc(displayName.slice(0, 1))));
-  const chromeKey = [uid, demoMode ? demoRole : 'live', roleIcon, isTeacher ? 'T' : (isModAny() ? 'M' : 'U')].join('|');
+  const chromeKey = [uid, demoMode ? demoRole : 'live', roleIcon, memberPreview ? 'P' : '', isTeacher ? 'T' : (isModAny() ? 'M' : 'U')].join('|');
   if (lastChromeKey !== chromeKey || !$('topbar').innerHTML) {
     lastChromeKey = chromeKey;
     $('topbar').innerHTML = `
@@ -5434,14 +5439,15 @@ async function render() {
       <button class="icon-btn sm" onclick="show('account')" title="الإعدادات وحسابي" style="background:linear-gradient(135deg,rgba(124,41,72,0.28),rgba(74,158,255,0.28));border-color:rgba(245,200,76,0.45)">${roleIcon}</button>
     </div>`;
 
-    // Bottom Navigation: exactly 3 main destinations (RTL: home, posts, sections)
+    // Bottom Navigation: 3 main destinations for members; the teacher also gets the admin tab (RTL: home, posts, sections, admin)
     const navItems = [
       ['home', '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 11.2 12 4l8 7.2M6.5 9.5V20h11V9.5M10 20v-5h4v5"/></svg>', 'الرئيسية'],
       ['posts', '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h14M5 9h14M5 14h8M5 19h13"/><circle cx="18" cy="14" r="1.2" fill="currentColor" stroke="none"/></svg>', nafahatName()],
       ['sections', '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>', 'الأقسام']
     ];
-    $('nav').innerHTML = '<div class="nav-inner">' + navItems.map(([k, ico, lbl]) => {
-      const action = k === 'posts' ? 'openPostsReader()' : `show('${k}')`;
+    if (isTeacher && !memberPreview) navItems.push(['admin', '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 8l4 3.8L12 5l4.5 6.8 4-3.8-1.2 9H4.7L3.5 8z"/><path d="M5 21h14"/></svg>', 'لوحة المعلم']);
+    $('nav').innerHTML = '<div class="nav-inner' + (navItems.length === 4 ? ' nav-4' : '') + '">' + navItems.map(([k, ico, lbl]) => {
+      const action = k === 'posts' ? 'openPostsReader()' : (k === 'admin' ? "openSectionPage('admin')" : `show('${k}')`);
       return `<button type="button" data-tab="${k}" class="${mainDestForTab(tab) === k ? 'on' : ''}" title="${esc(lbl)}" aria-label="${esc(lbl)}" onclick="${action}"><span class="ni">${ico}</span><span>${esc(lbl)}</span></button>`;
     }).join('') + '</div>';
   } else {
