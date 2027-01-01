@@ -1691,6 +1691,50 @@ const CATALOG_DEFAULT = [
 ];
 const TEACHER_WHATSAPP = '201090680512';
 const TEACHER_WHATSAPP_ALT = '201550705118';
+const CONTACT_CACHE_KEY = 'b3d_contact_numbers_v1';
+let contactNumbersCache = null;
+function cleanWaNumber(v) { return String(v || '').replace(/\D/g, '').slice(0, 20); }
+function contactNumbers() {
+  if (contactNumbersCache) return contactNumbersCache;
+  try {
+    const raw = localStorage.getItem(CONTACT_CACHE_KEY);
+    if (raw) {
+      const c = JSON.parse(raw);
+      contactNumbersCache = { main: cleanWaNumber(c.main), alt: cleanWaNumber(c.alt), source: 'cache', hasRemote: true };
+      return contactNumbersCache;
+    }
+  } catch (_) {}
+  contactNumbersCache = { main: TEACHER_WHATSAPP, alt: TEACHER_WHATSAPP_ALT, source: 'embedded', hasRemote: false };
+  return contactNumbersCache;
+}
+async function loadContactNumbers() {
+  try {
+    if (typeof Store !== 'undefined' && Store.getDoc) {
+      const doc = await Store.getDoc('config/contact');
+      if (doc && typeof doc === 'object' && ('mainWhatsApp' in doc || 'altWhatsApp' in doc || 'main' in doc || 'alt' in doc)) {
+        const main = cleanWaNumber(doc.mainWhatsApp || doc.main || '');
+        const alt = cleanWaNumber(doc.altWhatsApp || doc.alt || '');
+        contactNumbersCache = { main, alt, source: 'remote', hasRemote: true };
+        try { localStorage.setItem(CONTACT_CACHE_KEY, JSON.stringify({ main, alt })); } catch (_) {}
+      }
+    }
+  } catch (_) {}
+  return contactNumbers();
+}
+function contactButtonsHtml(btnClass) {
+  const c = contactNumbers();
+  const parts = [];
+  if (c.main) parts.push(`<a class="${btnClass}" dir="ltr" href="https://wa.me/${esc(c.main)}" target="_blank" rel="noopener">واتساب +${esc(c.main)} ↗</a>`);
+  if (c.alt) parts.push(`<a class="${btnClass}" dir="ltr" href="https://wa.me/${esc(c.alt)}" target="_blank" rel="noopener">واتساب +${esc(c.alt)} ↗</a>`);
+  return parts.join('');
+}
+function refreshContactButtons() {
+  document.querySelectorAll('[data-contact-wa]').forEach(el => { el.innerHTML = contactButtonsHtml(el.getAttribute('data-contact-wa') || 'btn-sec'); });
+}
+function transferWhatsAppNumber(payCtx) {
+  const t = cleanWaNumber(payCtx && payCtx.whatsapp || '');
+  return t || contactNumbers().main || '';
+}
 const DEMO_STORAGE_KEY = 'b3d_khamis_v5_demo_v3';
 function makeSeedDemo() {
   const now = Date.now(), d = 86400000;
@@ -2140,10 +2184,7 @@ function contactCard() {
   return `<div class="card card-sapphire">
     <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7l.6 3a2 2 0 01-.5 1.7L8.1 10a16 16 0 006 6l1.5-1.1a2 2 0 011.7-.5l3 .6a2 2 0 011.7 1.9z"/></svg> تواصل مع المعلم</h3>
     <p class="muted small">للكورسات والاستشارات فقط.</p>
-    <div class="row-wrap" style="margin-top:8px">
-      <a class="btn-xs btn-sec" dir="ltr" href="https://wa.me/201090680512" target="_blank" rel="noopener">واتساب +20 109 068 0512 ↗</a>
-      <a class="btn-xs btn-sec" dir="ltr" href="https://wa.me/201550705118" target="_blank" rel="noopener">واتساب +20 155 070 5118 ↗</a>
-    </div>
+    <div class="row-wrap" style="margin-top:8px" data-contact-wa="btn-sec">${contactButtonsHtml('btn-sec')}</div>
     <div class="small" style="margin-top:8px;line-height:1.9" dir="ltr">
       <a href="mailto:mohamedsyd035@gmail.com">mohamedsyd035@gmail.com</a><br>
       <a href="mailto:mohamedsyd035@yahoo.com">mohamedsyd035@yahoo.com</a>
@@ -2365,7 +2406,7 @@ function renderDisplayPreferencesCard() {
     <div class="row-between" style="gap:10px;flex-wrap:wrap"><div class="muted small">الافتراضي الأنيق: تاجوال مع المسيري، وثيم الذهب والعنابي.</div><button type="button" class="btn-xs btn-sec" onclick="resetDisplayPreferences()">إعادة الافتراضي</button></div>
     <label class="field" style="display:block;margin-top:12px"><span class="small" style="font-weight:800;color:var(--gold)">الخط</span><select aria-label="اختيار خط التطبيق" onchange="setDisplayFont(this.value)">${Object.entries(FONT_PRESETS).map(([key, f]) => `<option value="${key}" ${displayPrefs.font === key ? 'selected' : ''}>${esc(f.label)}</option>`).join('')}</select></label>
     <div class="small" style="font-weight:800;color:var(--gold);margin:10px 2px 6px">الثيمات والألوان</div>
-    <div class="theme-preset-grid">${themeCards.map(({key,label,preset}) => `<button type="button" class="theme-preset ${displayPrefs.themePreset === key ? 'selected' : ''}" onclick="setDisplayTheme('${key}')"><span class="theme-swatches"><i style="background:${preset.bg}"></i><i style="background:${preset.gold}"></i><i style="background:${preset.ember}"></i><i style="background:${preset.sapphire}"></i></span><b>${esc(label)}</b>${displayPrefs.themePreset === key ? '<span class="theme-selected-mark">✓</span>' : ''}</button>`).join('')}</div>
+    <div class="theme-preset-grid">${themeCards.map(({key,label,preset}) => `<button type="button" class="theme-preset ${displayPrefs.themePreset === key ? 'selected' : ''}" onclick="setDisplayTheme(${jsArg(key)})"><span class="theme-swatches"><i style="background:${preset.bg}"></i><i style="background:${preset.gold}"></i><i style="background:${preset.ember}"></i><i style="background:${preset.sapphire}"></i></span><b>${esc(label)}</b>${displayPrefs.themePreset === key ? '<span class="theme-selected-mark">✓</span>' : ''}</button>`).join('')}</div>
     <div class="row-between" style="gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
       <div><b class="small">التكبير المعتدل</b><div class="muted small">${displayPrefs.zoomEnabled ? 'مفعّل حتى 150% عند الحاجة.' : 'مغلق — يمكنك التكبير حتى 150% لراحة القراءة.'}</div></div>
       <button type="button" class="btn-xs ${displayPrefs.zoomEnabled ? 'btn-green' : 'btn-sec'}" aria-pressed="${displayPrefs.zoomEnabled ? 'true' : 'false'}" onclick="setDisplayZoomEnabled(${displayPrefs.zoomEnabled ? 'false' : 'true'})">${displayPrefs.zoomEnabled ? 'إيقاف التكبير' : 'تفعيل التكبير'}</button>
@@ -2539,7 +2580,7 @@ async function saveTeacherCustomization() {
         const old = groupsList.find(g => g.id === group.id);
         if (!old || old.url !== group.url || old.tier !== group.tier) operations.push({ path: 'links/' + group.id, data: { url: group.url || '', tier: group.tier, ...(old ? {} : { kickedMemberIds: [], mutedMemberIds: [] }) }, merge: true });
       }
-      operations.push({ path: 'config/groupMetadata', data: { items: nextGroups.map(({url, kickedMemberIds, mutedMemberIds, _kicked, ...metadata}) => metadata) } });
+      operations.push({ path: 'config/groupMetadata', data: { items: nextGroups.map(({url, draftUrl, kickedMemberIds, mutedMemberIds, _kicked, ...metadata}) => metadata) } });
     }
     for (const change of changes.filter(c => c.type === 'whatsapp')) {
       if (change.id.startsWith('draft_') && change.remove) continue;
@@ -2668,9 +2709,9 @@ function renderSearchBar({ id, key, placeholder, matched, total, unit = 'نتي�
   const active = !!normalizeAr(valStr);
   return `<div class="search-wrap">
     <div class="search-bar">
-      <input type="search" id="${esc(id)}" placeholder="${esc(placeholder)}" value="${esc(valStr)}" oninput="applySearch('${esc(key)}','${esc(id)}',this.value,false)" onkeydown="if(event.key==='Enter'){event.preventDefault();applySearch('${esc(key)}','${esc(id)}',this.value,true);}">
-      <button type="button" class="btn-xs" onclick="applySearch('${esc(key)}','${esc(id)}',undefined,true)">🔍 بحث</button>
-      ${valStr ? `<button type="button" class="btn-xs btn-sec" onclick="clearSearch('${esc(key)}','${esc(id)}')">✕ مسح</button>` : ''}
+      <input type="search" id="${esc(id)}" placeholder="${esc(placeholder)}" value="${esc(valStr)}" oninput="applySearch(${jsArg(key)},${jsArg(id)},this.value,false)" onkeydown="if(event.key==='Enter'){event.preventDefault();applySearch(${jsArg(key)},${jsArg(id)},this.value,true);}">
+      <button type="button" class="btn-xs" onclick="applySearch(${jsArg(key)},${jsArg(id)},undefined,true)">🔍 بحث</button>
+      ${valStr ? `<button type="button" class="btn-xs btn-sec" onclick="clearSearch(${jsArg(key)},${jsArg(id)})">✕ مسح</button>` : ''}
     </div>
     ${active ? `<div class="search-meta">
       <span>نتائج البحث: <b>${matched}</b> من أصل ${total} ${esc(unit)}</span>
@@ -3557,7 +3598,7 @@ function renderCountryCodeField(id, selected = '+963', onChangeExpr = '') {
   const opts = COUNTRY_CODES.map(([code, lbl]) => `<option value="${code}" ${cur === code ? 'selected' : ''}>${lbl}</option>`).join('')
     + (!known && cur ? `<option value="${esc(cur)}" selected>🌍 ${esc(cur)}</option>` : '')
     + `<option value="__other__">🌍 رمز دولة آخر...</option>`;
-  return `<div class="field-box wa-attention" style="padding:0 6px"><select id="${id}" name="cc" autocomplete="tel-country-code" dir="rtl" style="margin:0;padding:11px 2px;border:0;background:transparent;font-size:12.5px;width:100%;min-width:0" onchange="handleCountryCodeChange('${id}', this.value);${onChangeExpr}">${opts}</select><span class="wa-required-badge" aria-hidden="true">إلزامي</span></div>`;
+  return `<div class="field-box wa-attention" style="padding:0 6px"><select id="${id}" name="cc" autocomplete="tel-country-code" dir="rtl" style="margin:0;padding:11px 2px;border:0;background:transparent;font-size:12.5px;width:100%;min-width:0" onchange="handleCountryCodeChange(${jsArg(id)}, this.value);${onChangeExpr}">${opts}</select><span class="wa-required-badge" aria-hidden="true">إلزامي</span></div>`;
 }
 function handleCountryCodeChange(id, v) {
   if (v !== '__other__') return;
@@ -3648,7 +3689,7 @@ function renderFbStepperBox(prefix, initUrl = '') {
               <div id="${prefix}_short" dir="ltr" style="font-size:11.5px;color:rgba(255,255,255,0.78);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(shortUrl)}</div>
             </div>
           </div>
-          <button type="button" class="fb-bound-edit" onclick="reopenFbStepper('${prefix}')">تعديل</button>
+          <button type="button" class="fb-bound-edit" onclick="reopenFbStepper(${jsArg(prefix)})">تعديل</button>
         </div>
       </div>
 
@@ -3658,23 +3699,23 @@ function renderFbStepperBox(prefix, initUrl = '') {
           <span class="muted" style="font-size:11px">① ربط ← ② نسخ ← ③ لصق</span>
         </div>
         <div class="fb-step-grid">
-          <button id="${prefix}_s1" type="button" class="fb-step-item ${step === 1 ? 'active-gold' : 'done'}" onclick="startFacebookAutoBind('${prefix}','${prefix}')">
+          <button id="${prefix}_s1" type="button" class="fb-step-item ${step === 1 ? 'active-gold' : 'done'}" onclick="startFacebookAutoBind(${jsArg(prefix)},${jsArg(prefix)})">
             <span class="fb-step-num">${step > 1 ? '✓' : '①'} ربط</span>
             <span class="fb-step-sub">فتح صفحتك</span>
           </button>
-          <button id="${prefix}_s2" type="button" class="fb-step-item ${step >= 2 ? 'active-gold' : ''}" onclick="guideFacebookCopyStep('${prefix}')">
+          <button id="${prefix}_s2" type="button" class="fb-step-item ${step >= 2 ? 'active-gold' : ''}" onclick="guideFacebookCopyStep(${jsArg(prefix)})">
             <span class="fb-step-num">② نسخ</span>
             <span class="fb-step-sub">⋯ ← نسخ الرابط</span>
           </button>
-          <button id="${prefix}_s3" type="button" class="fb-step-item ${step >= 2 ? 'active-emerald' : ''}" onclick="tryAutoPasteFacebook('${prefix}','${prefix}',false)">
+          <button id="${prefix}_s3" type="button" class="fb-step-item ${step >= 2 ? 'active-emerald' : ''}" onclick="tryAutoPasteFacebook(${jsArg(prefix)},${jsArg(prefix)},false)">
             <span class="fb-step-num">③ لصق</span>
             <span class="fb-step-sub">📋 لصق الرابط</span>
           </button>
         </div>
         <div id="${prefix}_helper" class="fb-manual-wrap ${step >= 2 ? '' : 'hide'}">
           <div class="row" style="gap:6px">
-            <div class="field-box" style="flex:1"><span class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" d="M13.6 21v-7h2.5l.4-3h-2.9V9c0-.9.3-1.5 1.6-1.5h1.3V4.8c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.4V11H9v3h2.4v7h2.2z"/></svg></span><input id="${prefix}" dir="ltr" style="text-align:right" value="${esc(initUrl)}" placeholder="الصق رابط فيسبوك أو اسم المستخدم هنا..." oninput="${onInp}" onpaste="setTimeout(()=>confirmManualFbBind('${prefix}',true),40)"></div>
-            <button type="button" class="btn-xs btn-green" style="min-height:42px;white-space:nowrap" onclick="confirmManualFbBind('${prefix}',false)">✅ ربط</button>
+            <div class="field-box" style="flex:1"><span class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" d="M13.6 21v-7h2.5l.4-3h-2.9V9c0-.9.3-1.5 1.6-1.5h1.3V4.8c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.4V11H9v3h2.4v7h2.2z"/></svg></span><input id="${prefix}" dir="ltr" style="text-align:right" value="${esc(initUrl)}" placeholder="الصق رابط فيسبوك أو اسم المستخدم هنا..." oninput="${onInp}" onpaste="setTimeout(()=>confirmManualFbBind(${jsArg(prefix)},true),40)"></div>
+            <button type="button" class="btn-xs btn-green" style="min-height:42px;white-space:nowrap" onclick="confirmManualFbBind(${jsArg(prefix)},false)">✅ ربط</button>
           </div>
         </div>
       </div>
@@ -4250,10 +4291,7 @@ function renderLogin() {
 
       <div class="card-soft small" style="margin-top:12px;line-height:1.75;border-color:rgba(245,200,76,0.32)">
         <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3.5 20l1.1-4.3A8.5 8.5 0 1121 11.5z"/></svg> <b>للتواصل مع المعلم عبر واتساب:</b></div>
-        <div class="row-wrap" style="gap:6px;margin-top:6px">
-          <a class="btn-xs btn-green" dir="ltr" href="https://wa.me/201090680512" target="_blank" rel="noopener">📱 +20 109 068 0512</a>
-          <a class="btn-xs btn-green" dir="ltr" href="https://wa.me/201550705118" target="_blank" rel="noopener">📱 +20 155 070 5118</a>
-        </div>
+        <div class="row-wrap" style="gap:6px;margin-top:6px" data-contact-wa="btn-green">${contactButtonsHtml('btn-green')}</div>
         <div class="muted" style="margin-top:8px">عند تفعيل «حفظ تسجيل الدخول»، يكفي في المرات القادمة الضغط على زر <b>«دخول البعد الخامس»</b> مباشرة دون إعادة كتابة بياناتك.</div>
       </div>
     </div>
@@ -4276,6 +4314,7 @@ function renderLogin() {
   if (isReg) updateJoinSubmitReadiness();
   if (isReg) { restoreJoinDraft(); updateJoinSubmitReadiness(); }
   else updateLoginTeacherHint();
+  loadContactNumbers().then(() => refreshContactButtons()).catch(() => {});
 }
 
 function showTerms() {
@@ -5215,6 +5254,7 @@ async function renderViewOnly() {
 async function render() {
   syncPostsReaderChrome();
   captureTeacherGroupDraft();
+  loadContactNumbers().then(() => refreshContactButtons()).catch(() => {});
   if (catalogStop && (!uid || demoMode || tab !== 'library')) { catalogStop(); catalogStop = null; }
   if (twinsStop && (!uid || demoMode || !isTeacher || tab !== 'admin' || adminSection !== 'twins')) { twinsStop(); twinsStop = null; }
   if (!uid) return renderLogin();
@@ -5318,7 +5358,7 @@ async function render() {
     ];
     $('nav').innerHTML = '<div class="nav-inner">' + navItems.map(([k, ico, lbl]) => {
       const action = k === 'posts' ? 'openPostsReader()' : `show('${k}')`;
-      return `<button type="button" data-tab="${k}" class="${mainDestForTab(tab) === k ? 'on' : ''}" title="${lbl}" aria-label="${lbl}" onclick="${action}"><span class="ni">${ico}</span><span>${lbl}</span></button>`;
+      return `<button type="button" data-tab="${k}" class="${mainDestForTab(tab) === k ? 'on' : ''}" title="${esc(lbl)}" aria-label="${esc(lbl)}" onclick="${action}"><span class="ni">${ico}</span><span>${esc(lbl)}</span></button>`;
     }).join('') + '</div>';
   } else {
     document.querySelectorAll('#nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === mainDestForTab(tab)));
@@ -6177,7 +6217,7 @@ function suggestedMediaCardHtml(item) {
     : [];
   const seriesOpen = suggestedMediaOpenEpisodes.has(item.id);
   const mainLink = (!pending && isSeries)
-    ? `<button type="button" class="btn-sm btn-sec" onclick="toggleSuggestedEpisodes('${esc(item.id)}')">${seriesOpen ? 'إخفاء الحلقات' : 'عرض الحلقات'} (${episodes.length})</button>`
+    ? `<button type="button" class="btn-sm btn-sec" onclick="toggleSuggestedEpisodes(${jsArg(item.id)})">${seriesOpen ? 'إخفاء الحلقات' : 'عرض الحلقات'} (${episodes.length})</button>`
     : (!pending && /^https:\/\//i.test(item.url || ''))
       ? `<a class="btn-sm sm-watch" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.urlLabel || 'المشاهدة — مصدر رسمي')}</a>`
       : ((isTranslated || item.linkFrom === 'teacher') ? `<button type="button" class="btn-sm btn-sec" disabled>رابط المشاهدة من إضافة المعلم</button>` : `<button type="button" class="btn-sm btn-sec" disabled>معلّق — بلا رابط</button>`);
@@ -6188,7 +6228,7 @@ function suggestedMediaCardHtml(item) {
     ? `<div class="sm-episodes"${seriesOpen ? '' : ' hidden'}>${episodes.length ? episodes.map(ep => `<div class="sm-episode"><span>${esc(ep.title)}</span><a class="btn-sm sm-watch" href="${esc(ep.url)}" target="_blank" rel="noopener noreferrer">المشاهدة</a></div>`).join('') : '<p class="muted small" style="margin:0">لم يضف المعلم حلقات بعد.</p>'}</div>`
     : '';
   const delBtn = (isTeacher && !memberPreview && item.custom)
-    ? `<button type="button" class="btn-sm btn-rose" onclick="removeSuggestedMedia('${esc(item.id)}')">حذف</button>` : '';
+    ? `<button type="button" class="btn-sm btn-rose" onclick="removeSuggestedMedia(${jsArg(item.id)})">حذف</button>` : '';
   return `<article class="suggested-media-card ${pending ? 'sm-pending' : ''}">
       ${thumb}
       <div class="sm-body">
@@ -6341,7 +6381,7 @@ async function viewEncyclopedia() {
         <div class="ep-sub">بحث شامل في الموسوعات الـ ٨</div>
       </button>
       ${ENC_FIGURES.map(f => `
-        <button class="enc-person-card ${encPersonId === f.id ? 'on' : ''}" onclick="encPersonId='${f.id}';encFolder='';render()">
+        <button class="enc-person-card ${encPersonId === f.id ? 'on' : ''}" onclick="encPersonId=${jsArg(f.id)};encFolder='';render()">
           <div class="ep-top"><span>${f.icon}</span><span class="pill ${encPersonId === f.id ? 'pill-gold' : 'pill-muted'}">${countByPerson[f.id]}</span></div>
           <div class="ep-name">${esc(f.name)}</div>
           <div class="ep-sub">${esc(f.sub)}</div>
@@ -6354,15 +6394,15 @@ async function viewEncyclopedia() {
       <button class="enc-folder-btn ${!encFolder ? 'on' : ''}" onclick="encFolder='';render()">📚 كل الملفات (${files.length})</button>
       ${folders.map(fl => {
         const cnt = files.filter(x => x.head.parent === fl.fileId).length;
-        return `<button class="enc-folder-btn ${encFolder === fl.fileId ? 'on' : ''}" onclick="encFolder='${esc(fl.fileId)}';render()">📁 ${esc(fl.title)} (${cnt})</button>`;
+        return `<button class="enc-folder-btn ${encFolder === fl.fileId ? 'on' : ''}" onclick="encFolder=${jsArg(fl.fileId)};render()">📁 ${esc(fl.title)} (${cnt})</button>`;
       }).join('')}
     </div>
     ${activeFolderObj && editable ? `
       <div class="row-between card-soft" style="padding:8px 12px;margin:0 0 10px">
         <span class="small"><b>📁 المجلد المحدد:</b> ${esc(activeFolderObj.title)}</span>
         <div class="row" style="gap:6px">
-          <button class="btn-xs btn-sec" onclick="encEdit('${esc(activeFolderObj.fileId)}','${esc(activeFolderObj.person)}')">✏️ إعادة تسمية</button>
-          <button class="btn-xs btn-rose" onclick="encDelete('${esc(activeFolderObj.fileId)}','${esc(activeFolderObj.person)}')">🗑️ حذف</button>
+          <button class="btn-xs btn-sec" onclick="encEdit(${jsArg(activeFolderObj.fileId)},${jsArg(activeFolderObj.person)})">✏️ إعادة تسمية</button>
+          <button class="btn-xs btn-rose" onclick="encDelete(${jsArg(activeFolderObj.fileId)},${jsArg(activeFolderObj.person)})">🗑️ حذف</button>
         </div>
       </div>` : ''}` : '';
 
@@ -6401,14 +6441,14 @@ async function viewEncyclopedia() {
           </div>
         </div>
         <div class="enc-quote-body">${highlightAr(displayTxt, encQuery)}</div>
-        ${isLong ? `<button class="btn-xs btn-sec" style="margin-bottom:8px" onclick="encToggleExpand('${esc(head.fileId)}')">${expanded ? '▲ طيّ النص' : '▼ عرض النص كاملاً (' + text.length + ' حرف)'}</button>` : ''}
+        ${isLong ? `<button class="btn-xs btn-sec" style="margin-bottom:8px" onclick="encToggleExpand(${jsArg(head.fileId)})">${expanded ? '▲ طيّ النص' : '▼ عرض النص كاملاً (' + text.length + ' حرف)'}</button>` : ''}
         ${head.source ? `<div class="enc-source"><span>📚 المصدر: ${highlightAr(head.source, encQuery)}</span>${head.sourceUrl ? `<a href="${esc(head.sourceUrl)}" target="_blank" rel="noopener noreferrer">رابط المرجع ↗</a>` : ''}</div>` : ''}
         <div class="row-wrap" style="gap:6px">
           <button class="btn-xs btn-sec" onclick="copyText(${jsArg(copyPayload)}, 'تم نسخ القول مع المصدر ✅')">📋 نسخ</button>
           <button class="btn-xs btn-sec" onclick="encSaveNafahat(${jsArg(text)}, ${jsArg(head.title)}, ${jsArg(fig.name)}, ${jsArg(head.source || '')})">💾 نفحات الجوهر</button>
           <button class="btn-xs btn-sapphire" onclick="encShareTelegram(${jsArg(text)}, ${jsArg(head.title)}, ${jsArg(fig.name)}, ${jsArg(head.source || '')})">✈️ تلغرام / مشاركة</button>
           <button class="btn-xs btn-sec" onclick="reflectWithAi(${jsArg(text)}, ${jsArg(head.title)}, ${jsArg(fig.name)})">🤖 تأمّل مع الذكاء الاصطناعي</button>
-          ${editable ? `<button class="btn-xs btn-sec" onclick="encEdit('${esc(head.fileId)}','${esc(head.person)}')">✏️ تعديل</button><button class="btn-xs btn-rose" onclick="encDelete('${esc(head.fileId)}','${esc(head.person)}')">🗑️ حذف</button>` : ''}
+          ${editable ? `<button class="btn-xs btn-sec" onclick="encEdit(${jsArg(head.fileId)},${jsArg(head.person)})">✏️ تعديل</button><button class="btn-xs btn-rose" onclick="encDelete(${jsArg(head.fileId)},${jsArg(head.person)})">🗑️ حذف</button>` : ''}
         </div>
       </article>`;
   }).join('');
@@ -6679,7 +6719,6 @@ function archiveTabsForRole() {
   const tabs = [];
   if (!memberPreview && canFbImport()) tabs.push(['manage', 'إدارة الأرشيف']);
   tabs.push(['posts', nafahatName()]);
-  if (!memberPreview && isTeacher) tabs.push(['copy', 'مجموعات النسخ']);
   return tabs;
 }
 function visibleArchiveTab() { return archiveTabsForRole().some(x => x[0] === archiveTab) ? archiveTab : 'posts'; }
@@ -6687,7 +6726,7 @@ function archiveTabsHtml() {
   const tabs = archiveTabsForRole();
   if (tabs.length < 2) return '';
   const cur = visibleArchiveTab();
-  return `<div class="archive-tabs cols${tabs.length}" role="tablist" aria-label="صفحات الأرشيف">${tabs.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === cur}" class="${k === cur ? 'on' : ''}" onclick="setArchiveTab('${k}')">${l}</button>`).join('')}</div>`;
+  return `<div class="archive-tabs cols${tabs.length}" role="tablist" aria-label="صفحات الأرشيف">${tabs.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === cur}" class="${k === cur ? 'on' : ''}" onclick="setArchiveTab(${jsArg(k)})">${esc(l)}</button>`).join('')}</div>`;
 }
 function setArchiveTab(t) {
   const allowed = archiveTabsForRole().map(x => x[0]);
@@ -6844,7 +6883,7 @@ function postsFeedHeaderHtml() {
         <span aria-hidden="true">✕</span><span>إغلاق</span>
       </button>
       <div class="posts-title">
-        <h2>${headTitle}</h2>
+        <h2>${esc(headTitle)}</h2>
         <div class="muted small" style="margin-top:2px">${headSub}</div>
       </div>
       <button type="button" class="btn-sec posts-refresh" onclick="refreshPostsFeed()" ${postsFeedLoading ? 'disabled' : ''} aria-label="تحديث المنشورات">
@@ -6859,7 +6898,7 @@ function postsAdminBarHtml() {
   const mine = visibleCopySourcesForMe();
   const canUse = !!isTeacher || (mine.length > 0 && mine.some(x => x.id === activeCopySourceId && x.enabled));
   const shown = isTeacher ? copySourcesItems : mine;
-  const rows = shown.length ? shown.map(src => `<div class="row-between" style="gap:8px;margin-top:6px"><span class="small"><b>${esc(src.name)}</b>${isTeacher ? ` <span class="pill ${src.enabled ? 'pill-green' : 'pill-muted'}">${src.enabled ? 'مفعّلة' : 'معطّلة'}</span>` : ''}</span><button type="button" class="btn-xs btn-sec" onclick="${isTeacher ? `openExternal(${jsArg(src.url)})` : `openCopySourceForArchive('${src.id}')`}">فتح وتصفح ↗</button></div>`).join('') : `<div class="muted small" style="margin-top:6px">${isTeacher ? 'لم تضف مجموعات نسخ بعد — أضفها من إعدادات المعلم.' : 'لم يحدد المعلم مجموعة نسخ بعد'}</div>`;
+  const rows = shown.length ? shown.map(src => `<div class="row-between" style="gap:8px;margin-top:6px"><span class="small"><b>${esc(src.name)}</b>${isTeacher ? ` <span class="pill ${src.enabled ? 'pill-green' : 'pill-muted'}">${src.enabled ? 'مفعّلة' : 'معطّلة'}</span>` : ''}</span><button type="button" class="btn-xs btn-sec" onclick="${isTeacher ? `openExternal(${jsArg(src.url)})` : `openCopySourceForArchive(${jsArg(src.id)})`}">فتح وتصفح ↗</button></div>`).join('') : `<div class="muted small" style="margin-top:6px">${isTeacher ? 'لم تضف مجموعات نسخ بعد — أضفها من إعدادات المعلم.' : 'لم يحدد المعلم مجموعة نسخ بعد'}</div>`;
   const selectionHint = !isTeacher && mine.length && !canUse ? '<div class="muted small" style="margin-top:6px">اختر «فتح وتصفح» لأحد المصادر المخصصة لك قبل اللصق أو الإضافة.</div>' : '';
   return `<div class="card card-gold" style="margin-bottom:12px">
     <div class="row-between" style="flex-wrap:wrap;gap:8px">
@@ -6867,7 +6906,6 @@ function postsAdminBarHtml() {
       <div class="row-wrap" style="gap:6px">
         <button type="button" class="btn-xs" ${canUse ? '' : 'disabled title="لم يحدد المعلم مجموعة نسخ بعد"'} onclick="openFbPasteSheet()">📋 لصق منشور جديد</button>
         <button type="button" class="btn-xs btn-sec" ${canUse ? '' : 'disabled title="لم يحدد المعلم مجموعة نسخ بعد"'} onclick="openFbAddPostSheet()">✍️ إضافة منشور</button>
-        ${isTeacher ? `<button type="button" class="btn-xs btn-sec" onclick="setArchiveTab('copy')">📘 مجموعات النسخ</button>` : ''}
       </div>
     </div>
     <div class="small" style="font-weight:800;margin-top:10px">📘 مجموعات النسخ</div>
@@ -6914,13 +6952,10 @@ async function viewPosts() {
   archiveTab = at;
   if (canFbImport() || isTeacher) await loadCopySources(true);
   const lightbox = postsLightboxHtml();
-  const shell = inner => `<section class="posts-feed" aria-label="${nafahatName()} — الأرشيف الجماعي">${postsFeedHeaderHtml()}${archiveTabsHtml()}${inner}${lightbox}</section>`;
+  const shell = inner => `<section class="posts-feed" aria-label="${esc(nafahatName())} — الأرشيف الجماعي">${postsFeedHeaderHtml()}${archiveTabsHtml()}${inner}${lightbox}</section>`;
   if (postsFeedLoading) {
-    const loadingInner = at === 'manage' ? postsAdminBarHtml() : at === 'copy' ? `${renderFacebookGroupSettingCard('archive')}${renderCopySourcesSettingCard()}` : postsFeedSkeletonHtml();
+    const loadingInner = at === 'manage' ? postsAdminBarHtml() : postsFeedSkeletonHtml();
     return shell(loadingInner);
-  }
-  if (at === 'copy') {
-    return shell(`${renderFacebookGroupSettingCard('archive')}${renderCopySourcesSettingCard()}`);
   }
   if (at === 'manage') {
     return shell(postsAdminBarHtml());
@@ -6956,18 +6991,24 @@ function viewSections() {
   const roleTiles = [];
   if (!memberPreview && isTeacher) roleTiles.push(tile("openSectionPage('admin')", '👑', 'لوحة المعلم', 'النشر والأرشيف والأعضاء والإعدادات بصفحات مستقلة'));
   else if (!memberPreview && (isModAny() || canFbImport())) roleTiles.push(tile("openSectionPage('admin')", '⭐', 'الإشراف', 'صلاحياتك الممنوحة من المعلم فقط'));
-  if (!memberPreview && canFbImport()) roleTiles.push(tile("openArchiveTab('manage')", '📘', 'إدارة الأرشيف', 'لصق وإضافة المنشورات من مجموعات النسخ المخصصة لك'));
-  return `<div class="card card-gold"><h2>🧭 الأقسام</h2><p class="muted small" style="margin-top:4px">اختر قسمًا لفتحه في صفحته المستقلة.</p><div class="sections-grid">
+  return `<div class="card card-gold"><h2>🧭 الأقسام</h2><p class="muted small" style="margin-top:4px">اختر قسمًا لفتحه في صفحته المستقلة.</p>
+    <h3 style="margin:14px 0 4px">📚 معرفة</h3><div class="sections-grid">
     ${tile("show('encyclopedia')", '📚', 'المكتبة', 'أقوال موثّقة وشخصيات العشق')}
-    ${tile("show('library')", '✨', 'نفحات الجوهر', 'الأرشيف الجماعي الموحد والكورسات والكتب')}
+    ${tile("show('library')", '✨', 'الكورسات والكتب والخدمات', 'العروض وطلباتي والمحتوى المدفوع')}
+    </div>
+    <h3 style="margin:14px 0 4px">🎧 استماع ومشاهدة</h3><div class="sections-grid">
     ${tile("show('audio')", '🎧', 'الصوتيات', 'مشغل الجهاز والسحابة')}
     ${tile("show('party')", '🎵', 'حضرة السماع', 'استماع جماعي ودردشة')}
-    ${tile("show('groups')", '🤝', 'المجموعات', 'الانضمام والاشتراك')}
     ${tile("show('live')", '📺', 'Wisdom Live', 'البثوث وقائمة يوتيوب')}
-    ${tile("show('account')", '👤', 'حسابي', 'الملف والحالة والقصة والتفضيلات')}
+    </div>
+    <h3 style="margin:14px 0 4px">🤝 مجتمع ولعب</h3><div class="sections-grid">
+    ${tile("show('groups')", '🤝', 'المجموعات', 'الانضمام والاشتراك')}
     ${tile("show('chess')", '♟️', 'الألعاب', 'الشطرنج فقط مع دليل تعليمي')}
+    </div>
+    <h3 style="margin:14px 0 4px">👤 حسابي والإدارة</h3><div class="sections-grid">
+    ${tile("show('account')", '👤', 'حسابي', 'الملف والحالة والقصة والتفضيلات')}
     ${roleTiles.join('')}
-  </div></div>`;
+    </div></div>`;
 }
 
 // ==================== 11. VIEW: HOME ====================
@@ -7101,7 +7142,6 @@ async function viewHome() {
         <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 3.5c-6.2.3-12.2 5-13.3 11.7L4.5 20l4.8-2.7C16 18 18.5 10.2 20.5 3.5z"/><path d="M7.2 16.8L16.5 7.5"/></svg> ${esc(names.hudhud)}</h3>
         <div class="row">
           <button class="btn-xs btn-sec" onclick="reflectWithAi(${jsArg(hudhudMsg)}, ${jsArg(names.hudhud)}, 'البعد الخامس')">🤖 تأمّل</button>
-          ${canEditDaily ? `<button class="btn-xs btn-sec" onclick="openQuickDailyPublisher()">✍️ نشر يومي</button>` : ''}
           ${pencilHudhud}
         </div>
       </div>
@@ -7109,14 +7149,6 @@ async function viewHome() {
     </div>
     ${postsFeedAllowed() ? `<div class="card"><div class="row-between" style="flex-wrap:wrap;gap:8px"><h3>🕊️ الأحدث من المنشورات</h3><button type="button" class="btn-xs btn-sec" onclick="openPostsReader()">عرض الكل ↗</button></div>${homeLatestPosts.length ? homeLatestPosts.map(p => `<div class="card-soft" style="margin-top:8px;cursor:pointer" data-home-latest-post="${esc(p.id)}" onclick="openPostsReader()"><b>${esc(p.title && p.title !== 'منشور يومي' ? p.title : 'منشور')}</b><div class="muted small">${esc(p.date || '')} · ${esc(p.author || '')}</div><p class="small" style="margin-top:4px;line-height:1.7">${esc((p.body || p.text || '').slice(0, 140))}${(p.body || p.text || '').length > 140 ? '…' : ''}</p></div>`).join('') : '<p class="muted small" style="margin-top:6px">لا توجد منشورات أرشيفية بعد — سيظهر هنا الأحدث فور نشره.</p>'}</div>` : ''}
     ${offersBanner}
-    <div class="card"><h3>🧭 اختصارات</h3><div class="grid-2" style="gap:8px;margin-top:8px">
-      <button type="button" class="btn-sec" onclick="openPostsReader()">📖 نفحات الجوهر</button>
-      <button type="button" class="btn-sec" onclick="show('sections')">🧭 الأقسام</button>
-      <button type="button" class="btn-sec" onclick="openSpiritualOccasionsSheet()">🌙 المناسبات الروحية</button>
-      <button type="button" class="btn-sec" onclick="openAskAiSheet()">🤖 اسأل الذكاء الاصطناعي</button>
-      <button type="button" class="btn-sec" onclick="openConsult()">✉️ استشارة خاصة</button>
-      <button type="button" class="btn-sec" onclick="openSupportForm()">💬 تواصل مع الدعم</button>
-    </div></div>
     ${contactCard()}`
 }
 
@@ -7137,7 +7169,6 @@ function openDailySheet() {
       <button class="btn-sec" onclick="copyText(${jsArg(daily.text || '')}, 'تم نسخ نص المنشور')">📋 نسخ النص</button>
     </div>
     <button class="btn-sec" style="margin-top:8px" onclick="document.querySelector('.sheet')?.remove();reflectWithAi(${jsArg(daily.text || '')}, 'منشور اليوم', ${jsArg(daily.author || 'البعد الخامس')})">🤖 تأمّل في هذا المنشور مع الذكاء الاصطناعي</button>
-    ${canEdit ? `<button class="btn-sapphire" style="margin-top:8px" onclick="document.querySelector('.sheet')?.remove();openQuickDailyPublisher()">✍️ تحديث منشور اليوم</button>` : ''}
   `);
 }
 async function saveDailyToLibrary() {
@@ -7151,7 +7182,9 @@ async function openConsult() {
 }
 async function openWhatsapp(text) {
   const pay = await Store.getDoc('config/pay');
-  const num = String(pay.whatsapp || '').replace(/\D/g, '');
+  const contact = await loadContactNumbers();
+  const old = cleanWaNumber(pay.whatsapp);
+  const num = contact.source === 'embedded' ? (old || contact.main) : contact.main;
   if (!num) return toast('لم يضف المعلم رقم واتساب بعد من الإعدادات');
   window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(text), '_blank');
 }
@@ -7354,13 +7387,13 @@ function renderGroupCard(g, canEnter, price) {
   const menuId = 'gmenu_reg_' + String(g.id).replace(/[^a-zA-Z0-9_-]/g, '_');
   const groupMenu = `
     <div class="grp-menu-wrap">
-      <button type="button" class="grp-menu-btn" onclick="toggleGroupCardMenu(event, '${menuId}')" title="خيارات المجموعة" aria-label="خيارات المجموعة">⋮</button>
+      <button type="button" class="grp-menu-btn" onclick="toggleGroupCardMenu(event, ${jsArg(menuId)})" title="خيارات المجموعة" aria-label="خيارات المجموعة">⋮</button>
       <div id="${menuId}" class="grp-menu-pop hide">
         ${canEnter && !isKickedHere && g.url ? `<button type="button" onclick="closeAllGroupMenus();copyText(${jsArg(g.url || '')}, 'تم نسخ رابط المجموعة')">📋 نسخ رابط المجموعة</button>` : ''}
         <button type="button" onclick="toggleMuteGroupLocal(${jsArg(gKey)}, ${jsArg(g.name)})">${localMuted ? '🔊 إلغاء كتم المجموعة' : '🔕 كتم إشعارات المجموعة'}</button>
         ${!isTeacher ? `<button type="button" class="danger" onclick="leaveGroupLocal(${jsArg(gKey)}, ${jsArg(g.name)})">🚪 خروج من المجموعة</button>` : ''}
         ${isTeacher ? `<div class="top-dd-sep"></div>
-          <button type="button" onclick="closeAllGroupMenus();openRegularGroupModeration('${esc(g.id)}')">🛡️ إدارة الكتم والطرد</button>` : ''}
+          <button type="button" onclick="closeAllGroupMenus();openRegularGroupModeration(${jsArg(g.id)})">🛡️ إدارة الكتم والطرد</button>` : ''}
       </div>
     </div>`;
 
@@ -7461,7 +7494,7 @@ function renderWhatsappGroupCard(w, compactTeacher = false) {
         </div>
       </div>
       <div class="grp-menu-wrap">
-        <button type="button" class="grp-menu-btn" onclick="toggleGroupCardMenu(event, '${menuId}')" title="خيارات المجموعة" aria-label="خيارات المجموعة">⋮</button>
+        <button type="button" class="grp-menu-btn" onclick="toggleGroupCardMenu(event, ${jsArg(menuId)})" title="خيارات المجموعة" aria-label="خيارات المجموعة">⋮</button>
         <div id="${menuId}" class="grp-menu-pop hide">
           ${w.url ? `<button type="button" onclick="closeAllGroupMenus();copyText(${jsArg(w.url)}, 'تم نسخ رابط مجموعة الواتساب')">📋 نسخ رابط المجموعة</button>` : ''}
           <button type="button" onclick="toggleMuteGroupLocal(${jsArg(wKey)}, ${jsArg(w.name)})">${localMuted ? '🔊 إلغاء كتم المجموعة' : '🔕 كتم إشعارات المجموعة'}</button>
@@ -7870,15 +7903,15 @@ async function renderMaghazelVaultSection() {
           </div>
           ${playable && isOpen ? `<div style="margin-top:8px">${renderOnlineVideoPlayer(item.url, item.platform)}</div>` : ''}
           <div class="row-wrap" style="margin-top:9px;gap:6px">
-            ${playable ? `<button class="btn-xs" onclick="toggleMaghazelPreview('${item.id}')">${isOpen ? '🔽 إخفاء المشغّل' : '▶️ مشاهدة هنا'}</button>` : ''}
+            ${playable ? `<button class="btn-xs" onclick="toggleMaghazelPreview(${jsArg(item.id)})">${isOpen ? '🔽 إخفاء المشغّل' : '▶️ مشاهدة هنا'}</button>` : ''}
             <button class="btn-xs ${playable ? 'btn-sapphire' : ''}" onclick="openExternal(${jsArg(item.url)})">🚀 دخول الآن</button>
             <button class="btn-xs btn-sec" onclick="saveLiveToNafahat(${jsArg(item.title)}, ${jsArg(item.url)}, ${jsArg(item.note || item.platform || names.maghazelVault)})">✨ حفظ في ${esc(names.library)}</button>
             <button class="btn-xs btn-sec" onclick="openArchiveRecordingSheet(${jsArg(item.title)}, ${jsArg(item.url)}, ${jsArg(item.note || '')})">🏛️ أرشفة التسجيل</button>
             <button class="btn-xs btn-sec" onclick="openShareToGroupSheet(${jsArg(item.title)}, ${jsArg(item.url)}, ${jsArg(item.note || '')})">📤 مشاركة إلى مجموعة</button>
             <button class="btn-xs btn-sec" onclick="copyText(${jsArg(item.url)}, 'تم نسخ رابط اللايف')">📋 نسخ</button>
             ${isTeacher ? `
-              <button class="btn-xs btn-sec" onclick="editMaghazelItem('${item.id}')">✏️ تعديل</button>
-              <button class="btn-xs btn-rose" onclick="deleteItem('telegram_live_vault/${item.id}')">🗑️ حذف</button>` : ''}
+              <button class="btn-xs btn-sec" onclick="editMaghazelItem(${jsArg(item.id)})">✏️ تعديل</button>
+              <button class="btn-xs btn-rose" onclick="deleteItem(${jsArg("telegram_live_vault/" + item.id)})">🗑️ حذف</button>` : ''}
           </div>
         </div>`;
       }).join('') : `<div class="card-soft center muted small">${normalizeAr(maghazelQuery) ? 'لا توجد لايفات مطابقة لـ «' + esc(maghazelQuery) + '» في خزنة ' + esc(names.maghazelVault) + '.' : 'خزنة ' + esc(names.maghazelVault) + ' فارغة حالياً — ' + (isTeacher ? 'الصق أول رابط لايف بالأعلى ليُحفظ فوراً لقافلة العشاق في تلغرام.' : 'سيضيف المعلم تسجيلات لايفات المجموعة هنا قريباً.')}</div>`}
@@ -8097,7 +8130,7 @@ async function saveGroupsToStore() {
       mutedMemberIds: Array.isArray(g.mutedMemberIds) ? g.mutedMemberIds : []
     });
   }
-  await Store.setDoc('config/groupMetadata', { items: groupsList.map(({url, kickedMemberIds, mutedMemberIds, _kicked, ...metadata}) => metadata) });
+  await Store.setDoc('config/groupMetadata', { items: groupsList.map(({url, draftUrl, kickedMemberIds, mutedMemberIds, _kicked, ...metadata}) => metadata) });
 }
 async function openGroupEditor(editId = null) {
   if (!isTeacher || !teacherCustomizeMode) return;
@@ -8235,15 +8268,15 @@ async function viewWisdomLive() {
           <button class="btn-sm btn-sec" onclick="openShareToGroupSheet(${jsArg(cur.title)}, ${jsArg(cur.url)}, ${jsArg(cur.desc || '')})">📤 مشاركة إلى مجموعة</button>
           <button class="btn-sm btn-sec" onclick="saveToPlaylist(${jsArg(cur.title)}, ${jsArg(cur.url)})">🎬 قائمتي</button>
           <button class="btn-sm btn-sec" onclick="copyText(${jsArg(cur.url)}, 'تم نسخ رابط اللايف')">📋 نسخ الرابط</button>
-          ${isTeacher ? `<button class="btn-sm btn-rose" onclick="deleteItem('wisdom_live/${cur.id}')">🗑️ حذف</button>` : ''}
+          ${isTeacher ? `<button class="btn-sm btn-rose" onclick="deleteItem(${jsArg("wisdom_live/" + cur.id)})">🗑️ حذف</button>` : ''}
         </div>
       </div>
 
       <div class="card">
         <h3 style="margin-bottom:8px">💬 التعليقات المباشرة (${shownComments.length})</h3>
         ${(!isTeacher && me.mutedGlobal) ? `<div class="card-soft small muted center" style="margin-bottom:10px;border-color:rgba(124,41,72,0.45)">🔇 تم كتم حسابك من التعليق حالياً من قبل المعلم — يمكنك المشاهدة والقراءة فقط.</div>` : `<div class="row" style="margin-bottom:10px">
-          <input id="live_cmt_in" maxlength="2000" placeholder="اكتب تعليقك أو سؤالك على البث..." style="margin:0" onkeydown="if(event.key==='Enter')postLiveComment('${cur.id}')">
-          <button class="btn-sm" onclick="postLiveComment('${cur.id}')">إرسال</button>
+          <input id="live_cmt_in" maxlength="2000" placeholder="اكتب تعليقك أو سؤالك على البث..." style="margin:0" onkeydown="if(event.key==='Enter')postLiveComment(${jsArg(cur.id)})">
+          <button class="btn-sm" onclick="postLiveComment(${jsArg(cur.id)})">إرسال</button>
         </div>`}
         ${shownComments.length ? shownComments.map(c => `
           <div class="card-soft" style="padding:10px 12px">
@@ -8254,7 +8287,7 @@ async function viewWisdomLive() {
               </div>
               <div class="row" style="gap:4px">
                 ${(isTeacher && c.uid && c.uid !== uid) ? `<button class="btn-xs btn-ghost" title="كتم هذا العضو" onclick="toggleGlobalMuteMember(${jsArg(c.uid)}, ${jsArg(c.name || '')}, true)">🔇</button>` : ''}
-                ${(isTeacher || c.uid === uid) ? `<button class="btn-xs btn-ghost" style="color:#fda4af" onclick="deleteItem('live_comments/${c.id}')">✕</button>` : ''}
+                ${(isTeacher || c.uid === uid) ? `<button class="btn-xs btn-ghost" style="color:#fda4af" onclick="deleteItem(${jsArg("live_comments/" + c.id)})">✕</button>` : ''}
               </div>
             </div>
             <div class="small" style="margin-top:3px">${highlightArLines(c.text, liveQuery)}</div>
@@ -8266,7 +8299,7 @@ async function viewWisdomLive() {
 
     if (filteredLives.length > 1) {
       html += `<h3 style="margin:14px 4px 6px">📺 جميع اللايفات والبثوث (${filteredLives.length})</h3>` + filteredLives.map(l => `
-        <div class="card-soft row-between" style="cursor:pointer;${l.id === activeLiveId ? 'border-color:var(--gold);background:rgba(245,200,76,0.08)' : ''}" onclick="activeLiveId='${l.id}';render()">
+        <div class="card-soft row-between" style="cursor:pointer;${l.id === activeLiveId ? 'border-color:var(--gold);background:rgba(245,200,76,0.08)' : ''}" onclick="activeLiveId=${jsArg(l.id)};render()">
           <div style="min-width:0;flex:1">
             <div style="font-weight:800;font-size:14.5px">${highlightAr(l.title, liveQuery)}</div>
             <div class="muted small">${highlightAr(l.platform, liveQuery)} · ${fmtDate(l.at)}</div>
@@ -8310,8 +8343,8 @@ async function viewWisdomLive() {
         ${renderOnlineVideoPlayer(activeVid.url, activeVid.platform)}
         <div class="row-between" style="margin-top:8px">
           <div class="row">
-            <button class="btn-xs btn-sec" ${prevId ? `onclick="activePlaylistId='${prevId}';render()"` : 'disabled'}>⏮️ السابق</button>
-            <button class="btn-xs btn-sec" ${nextId ? `onclick="activePlaylistId='${nextId}';render()"` : 'disabled'}>⏭️ التالي</button>
+            <button class="btn-xs btn-sec" ${prevId ? `onclick="activePlaylistId=${jsArg(prevId)};render()"` : 'disabled'}>⏮️ السابق</button>
+            <button class="btn-xs btn-sec" ${nextId ? `onclick="activePlaylistId=${jsArg(nextId)};render()"` : 'disabled'}>⏭️ التالي</button>
           </div>
           <div class="row">
             <button class="btn-xs btn-sec" onclick="copyText(${jsArg(activeVid.url)}, 'تم نسخ رابط الفيديو')">📋 نسخ الرابط</button>
@@ -8332,13 +8365,13 @@ async function viewWisdomLive() {
             <div style="font-weight:800;font-size:14.5px">${highlightAr(v.title, liveQuery)}</div>
             <div class="muted small" style="margin-top:2px">${highlightAr(v.platform || detectPlatform(v.url), liveQuery)} · ${fmtDate(v.at)}</div>
             <div class="row-wrap" style="margin-top:8px">
-              <button class="btn-xs" onclick="activePlaylistId='${v.id}';render()">▶️ تشغيل</button>
+              <button class="btn-xs" onclick="activePlaylistId=${jsArg(v.id)};render()">▶️ تشغيل</button>
               <button class="btn-xs btn-sapphire" onclick="openExternal(${jsArg(v.url)})">🚀 دخول الآن</button>
               <button class="btn-xs btn-sec" onclick="saveLiveToNafahat(${jsArg(v.title)}, ${jsArg(v.url)}, ${jsArg(v.platform || '')})">✨ نفحات</button>
               <button class="btn-xs btn-sec" onclick="openArchiveRecordingSheet(${jsArg(v.title)}, ${jsArg(v.url)}, '')">🏛️ أرشفة</button>
               <button class="btn-xs btn-sec" onclick="openShareToGroupSheet(${jsArg(v.title)}, ${jsArg(v.url)}, '')">📤 مشاركة</button>
               <button class="btn-xs btn-sec" onclick="copyText(${jsArg(v.url)}, 'تم نسخ الرابط')">📋 نسخ</button>
-              <button class="btn-xs btn-rose" onclick="deleteItem('playlists/${v.id}')">🗑️</button>
+              <button class="btn-xs btn-rose" onclick="deleteItem(${jsArg("playlists/" + v.id)})">🗑️</button>
             </div>
           </div>
         </div>
@@ -8554,9 +8587,9 @@ function renderAudioTrackRow(t) {
       <div class="muted" style="font-size:11.5px">${highlightAr(t.artist || '', audioQuery)} ${t.source ? '· ' + highlightAr(t.source, audioQuery) : ''} ${t.duration ? '· ' + esc(t.duration) : ''}</div>
     </div>
     <div class="row" style="gap:5px">
-      <button class="btn-xs" onclick='playTrack(${JSON.stringify({ id: t.id, title: t.title, artist: t.artist, url: t.url, source: t.source })})'>▶️</button>
+      <button class="btn-xs" onclick="playTrack(${esc(JSON.stringify({ id: t.id, title: t.title, artist: t.artist, url: t.url, source: t.source }))})">▶️</button>
       <button class="btn-xs btn-sec" onclick="copyText(${jsArg(t.url)}, 'تم نسخ الرابط الصوتي')">📋</button>
-      ${canDel ? `<button class="btn-xs btn-rose" onclick="deleteItem('audio_tracks/${t.id}')">🗑️</button>` : ''}
+      ${canDel ? `<button class="btn-xs btn-rose" onclick="deleteItem(${jsArg("audio_tracks/" + t.id)})">🗑️</button>` : ''}
     </div>
   </div>`;
 }
@@ -8776,9 +8809,6 @@ async function viewLibrary() {
   await loadPostsFeed(true);
   const nafahatCurrent = postsFeedItems.find(p => p.id === 'daily_current') || null;
   const nafahatOrdered = nafahatCurrent ? [nafahatCurrent, ...postsFeedItems.filter(p => p.id !== 'daily_current')] : postsFeedItems.slice();
-  const filteredPosts = String(libQuery || '').trim()
-    ? nafahatOrdered.filter(p => matchAr(`${p.title || ''} ${p.body || p.text || ''} ${p.author || ''} ${p.date || ''}`, libQuery))
-    : nafahatOrdered.slice(0, nafahatCurrent ? 11 : 10);
   const filteredCourses = courses.filter(c => matchAr(`${c.title || ''} ${c.about || ''} ${catalogPriceText(c)} ${c.type === 'book' ? 'كتاب كتب' : c.type === 'service' ? 'خدمة استشارة جلسة' : 'كورس دورة'}`, catalogQuery));
   const activeOffers = offersDocs.map(d => ({ id: d.id, ...d.data() })).filter(o => o.active !== false).sort((a, b) => (b.at || 0) - (a.at || 0));
   const orders = orderDocs.map(d => ({ id: d.id, ...d.data() }));
@@ -8794,16 +8824,12 @@ async function viewLibrary() {
       <button class="btn-xs btn-sec" onclick="setPersonalTelegram()">✈️ ربط تلغرامي</button>
     </div>
 
-    ${renderSearchBar({ id: 'libSearch', key: 'libQuery', placeholder: 'ابحث في منشورات نفحات الجوهر (الأرشيف الجماعي)…', matched: filteredPosts.length, total: postsFeedItems.length, unit: 'منشور' })}
-
-    ${filteredPosts.length ? filteredPosts.map(p => postCardHtml(p, { full: p.id === 'daily_current' })).join('') : `<div class="card center muted">${normalizeAr(libQuery) ? 'لا توجد منشورات مطابقة في نفحات الجوهر.' : 'لا توجد منشورات في نفحات الجوهر بعد — ستظهر هنا المنشورات اليومية والمنسوخة فور نشرها في الأرشيف.'}</div>`}
-    ${archiveExportActionsHtml()}
-    <div class="card card-gold center" style="padding:14px"><div class="muted small">نفحات الجوهر هي نفس قائمة المنشورات في الصفحة الوسطى — مصدر بيانات واحد وقواعد نشر ونسخ واحدة، وقائمة المنشورات نفسها تتصفحها هناك أيضًا.</div><button type="button" class="btn-sm btn-sec" style="margin-top:8px" onclick="openPostsReader()">فتح كل نفحات الجوهر في الصفحة الوسطى ↗</button></div>
+    
     ${orders.length ? `<h2 style="margin:18px 4px 6px">📦 طلباتي</h2>` + orders.map(o => `
       <div class="card">
         <div class="row-between"><b>${esc(o.item)}</b><span class="pill pill-gold">${orderStates[o.status] || o.status}</span></div>
         ${o.reply ? `<p class="small muted" style="margin-top:6px">${lines(o.reply)}</p>
-          <button class="btn-sm btn-green" style="margin-top:6px" onclick="openWhatsapp('تأكيد دفع للطلب ${o.id.slice(0,6)} — سأرفق صورة الإيصال هنا')">✅ إرسال تأكيد الدفع</button>` : ''}
+          <button class="btn-sm btn-green" style="margin-top:6px" onclick="openWhatsapp(${jsArg("تأكيد دفع للطلب " + o.id.slice(0,6) + " — سأرفق صورة الإيصال هنا")})">✅ إرسال تأكيد الدفع</button>` : ''}
       </div>`).join('') : ''}
 
     <h2 style="margin:18px 4px 6px">🎓 الكورسات والكتب والخدمات</h2>
@@ -8833,7 +8859,7 @@ async function viewLibrary() {
         <p class="muted small">${highlightAr(c.about, catalogQuery)}</p>
         <div class="row course-actions" style="margin-top:8px">
           ${(!memberPreview&&(entitledIds===null||entitledIds.has(String(c.id)))) ? `<span class="pill pill-green small">✅ مدفوع — الوصول مفتوح</span><button class="btn-sm btn-green" onclick="openPaidContent(${jsArg(c.id)})">📖 فتح المحتوى المدفوع</button>` : catalogCanPurchase(c) ? `<button class="btn-sm" onclick="openCatalogCheckout(${jsArg(c.id)})">💳 دفع / طلب الآن</button><span class="muted small">🔒 روابط المحتوى والتنزيل تفتح بعد تأكيد المعلم استلام التحويل فقط.</span>` : `<span class="muted small">الشراء غير متاح حتى يحفظ المعلم سعراً وعملة صالحين.</span>`}
-          ${isTeacher ? `<button class="btn-sm btn-sec" onclick="editCourse('${c.id}')">✏️ تعديل</button><button class="btn-sm btn-rose" onclick="hideCourse('${c.id}')">حذف</button>` : ''}
+          ${isTeacher ? `<button class="btn-sm btn-sec" onclick="editCourse(${jsArg(c.id)})">✏️ تعديل</button><button class="btn-sm btn-rose" onclick="hideCourse(${jsArg(c.id)})">حذف</button>` : ''}
         </div>
       </div>`).join('') : `<p class="muted center">${normalizeAr(catalogQuery) ? 'لا توجد كورسات أو كتب أو خدمات مطابقة لـ «' + esc(catalogQuery) + '».' : 'لا توجد كورسات أو كتب بعد.'}</p>`}`;
 }
@@ -9024,7 +9050,7 @@ function renderTeacherAppearanceTab(waGroups) {
         <input id="appThemePreset" type="hidden" value="${theme.preset}">
         <div class="theme-preset-grid" style="margin-top:12px">
           ${Object.entries(APP_THEME_PRESETS).map(([key, p]) => `
-            <button type="button" class="theme-preset ${theme.preset === key ? 'selected' : ''}" data-theme-preset="${key}" onclick="previewAppThemePreset('${key}')">
+            <button type="button" class="theme-preset ${theme.preset === key ? 'selected' : ''}" data-theme-preset="${key}" onclick="previewAppThemePreset(${jsArg(key)})">
               <span class="theme-swatches"><i style="background:${p.bg}"></i><i style="background:${p.gold}"></i><i style="background:${p.ember}"></i><i style="background:${p.sapphire}"></i></span>
               <b>${p.label}</b>${theme.preset === key ? '<span class="theme-selected-mark">✓</span>' : ''}
             </button>`).join('')}
@@ -9042,7 +9068,7 @@ function renderTeacherAppearanceTab(waGroups) {
           <div style="display:grid;gap:7px;margin-top:9px">
             ${customThemes.length ? customThemes.map(item => `<div class="row-between card-soft" style="gap:8px;padding:8px 9px">
               <div style="min-width:0"><b>${esc(item.name)}</b><div class="muted small">${esc(APP_THEME_PRESETS[item.preset]?.label || 'ثيم')}</div></div>
-              <div class="row-wrap" style="gap:6px;flex-shrink:0"><button type="button" class="btn-xs btn-sec" style="min-height:40px" onclick="loadCustomThemeDraft('${item.id}')">تحرير</button><button type="button" class="btn-xs btn-sec" style="min-height:40px" onclick="removeCustomThemeDraft('${item.id}')">حذف</button></div>
+              <div class="row-wrap" style="gap:6px;flex-shrink:0"><button type="button" class="btn-xs btn-sec" style="min-height:40px" onclick="loadCustomThemeDraft(${jsArg(item.id)})">تحرير</button><button type="button" class="btn-xs btn-sec" style="min-height:40px" onclick="removeCustomThemeDraft(${jsArg(item.id)})">حذف</button></div>
             </div>`).join('') : '<div class="muted small">لا توجد ثيمات مخصصة بعد.</div>'}
           </div>
         </div>
@@ -9106,7 +9132,7 @@ async function viewAdmin() {
         ${modPerms.dailyPosts ? '<span class="pill pill-gold">✅ نشر المنشورات اليومية</span>' : ''}
         ${modPerms.fbImport ? '<span class="pill pill-blue">📘 استيراد يدوي من فيسبوك</span>' : ''}
       </div>
-      <div class="tabs">${modTabs.map(([k, l]) => `<button class="${modSection === k ? 'on' : ''}" onclick="modSection='${k}';render()">${l}</button>`).join('')}</div>
+      <div class="tabs">${modTabs.map(([k, l]) => `<button class="${modSection === k ? 'on' : ''}" onclick="modSection=${jsArg(k)};render()">${l}</button>`).join('')}</div>
       ${body}`;
   }
 
@@ -9154,7 +9180,6 @@ async function viewAdmin() {
       ${tile("adminSection='content';render()", '📝 المحتوى اليومي والنشر', 'منشور اليوم ووجهات النشر والاستيراد اليدوي من فيسبوك')}
       ${tile("adminSection='social';render()", '🌐 وجهات النشر والربط', 'منصات التواصل والنشر التلقائي')}
       ${grp('📘 الأرشيف والنسخ ومجموعات النسخ')}
-      ${tile("openArchiveTab('manage')", '📖 أرشيف المنشورات', 'صفحة إدارة الأرشيف المستقلة — لصق منشور جديد أو إضافة منشور')}
       ${tile("adminSection='settings';teacherSettingsPage='copy';render()", '📘 مجموعات النسخ', 'غروب الفيسبوك المرتبط تلقائيًا ومصادر النسخ للمشرفين')}
       ${grp('👥 الأعضاء والمشرفون وصلاحياتهم')}
       ${tile("adminSection='members';render()", '👥 قافلة العشاق والمشرفون', 'طلبات الانضمام وصلاحيات المشرفين — ومنها مفتاح النسخ لكل مشرف')}
@@ -9207,7 +9232,7 @@ async function viewAdmin() {
       <input id="subSearchInp" placeholder="🔍 ابحث في قافلة العشاق بالاسم أو الهاتف..." value="${esc(subQuery)}" oninput="applySearch('subQuery','subSearchInp',this.value,false)">
       <div class="tabs">
         ${[['all', `الكل (${usersDocs.length})`], ['expired', `🔴 منتهي (${subStats.expired})`], ['expiring', `🟡 قريب (${subStats.expiring})`], ['active', `🟢 نشط (${subStats.active})`], ['none', `⚪ غير مفعّل (${subStats.none})`]].map(([k, l]) =>
-          `<button class="${subFilter === k ? 'on' : ''}" onclick="subFilter='${k}';render()">${l}</button>`).join('')}
+          `<button class="${subFilter === k ? 'on' : ''}" onclick="subFilter=${jsArg(k)};render()">${l}</button>`).join('')}
       </div>
 
       ${list.length ? list.map(({ id, u, st }) => `
@@ -9228,15 +9253,15 @@ async function viewAdmin() {
 
           <div class="small muted" style="margin-bottom:5px;font-weight:700">تفعيل / تمديد عملي سريع:</div>
           <div class="grid-4">
-            <button class="btn-xs btn-green" style="width:100%" onclick="activateTelegram('${id}', 1, 30)">+1 شهر</button>
-            <button class="btn-xs btn-sapphire" style="width:100%" onclick="activateTelegram('${id}', 3, 90)">+3 أشهر</button>
-            <button class="btn-xs" style="width:100%" onclick="activateTelegram('${id}', 6, 180)">+6 أشهر</button>
-            <button class="btn-xs" style="width:100%;background:linear-gradient(135deg,#A855F7,#F5C84C);color:#090D1A" onclick="activateTelegram('${id}', 12, 365)">+سنة</button>
+            <button class="btn-xs btn-green" style="width:100%" onclick="activateTelegram(${jsArg(id)}, 1, 30)">+1 شهر</button>
+            <button class="btn-xs btn-sapphire" style="width:100%" onclick="activateTelegram(${jsArg(id)}, 3, 90)">+3 أشهر</button>
+            <button class="btn-xs" style="width:100%" onclick="activateTelegram(${jsArg(id)}, 6, 180)">+6 أشهر</button>
+            <button class="btn-xs" style="width:100%;background:linear-gradient(135deg,#A855F7,#F5C84C);color:#090D1A" onclick="activateTelegram(${jsArg(id)}, 12, 365)">+سنة</button>
           </div>
           <div class="row-wrap" style="margin-top:8px">
-            <button class="btn-xs btn-sec" onclick="openCustomSubModal('${id}', ${jsArg(u.name)})">🎛️ مدة/دفعة مخصصة</button>
+            <button class="btn-xs btn-sec" onclick="openCustomSubModal(${jsArg(id)}, ${jsArg(u.name)})">🎛️ مدة/دفعة مخصصة</button>
             ${u.phone ? `<button class="btn-xs btn-sec" onclick="sendSubReminder(${jsArg(u.phone || '')}, ${jsArg(u.name)}, ${jsArg(st.label)})">📩 تذكير واتساب</button>` : ''}
-            ${st.untilMs ? `<button class="btn-xs btn-rose" onclick="revokeTelegram('${id}')">⛔ إيقاف</button>` : ''}
+            ${st.untilMs ? `<button class="btn-xs btn-rose" onclick="revokeTelegram(${jsArg(id)})">⛔ إيقاف</button>` : ''}
           </div>
 
           ${(u.telegramHistory && u.telegramHistory.length) ? `
@@ -9278,7 +9303,7 @@ async function viewAdmin() {
           ['muted', `🔇 مكتوم (${memCounts.muted})`],
           ['banned', `🚫 مطرود (${memCounts.banned})`],
           ['rejected', `⛔ مرفوض (${memCounts.rejected})`]
-        ].map(([k, l]) => `<button class="${memberStatusFilter === k ? 'on' : ''}" onclick="memberStatusFilter='${k}';renderViewOnly()">${l}</button>`).join('')}
+        ].map(([k, l]) => `<button class="${memberStatusFilter === k ? 'on' : ''}" onclick="memberStatusFilter=${jsArg(k)};renderViewOnly()">${l}</button>`).join('')}
       </div>` +
       (filtered.length ? filtered.map(d => {
         const u = { ...d.data(), teacherNote: noteMap[d.id] || '' }, mp = modsMap[d.id] || {};
@@ -9300,15 +9325,15 @@ async function viewAdmin() {
             <div class="card-soft small" style="border-color:rgba(244,63,94,0.45);margin:6px 0">
               🚫 <b>حساب مطرود من التطبيق</b>${u.bannedAt ? ' · ' + fmtDate(u.bannedAt) : ''}${u.banReason ? '<br>السبب: ' + esc(u.banReason) : ''}
             </div>
-            <button class="btn-xs btn-green" style="width:100%;margin:6px 0" onclick="unbanMemberFromApp('${d.id}', ${jsArg(u.name || u.email || '')})">✅ فك الحظر وإعادة قبول المشترك</button>
+            <button class="btn-xs btn-green" style="width:100%;margin:6px 0" onclick="unbanMemberFromApp(${jsArg(d.id)}, ${jsArg(u.name || u.email || '')})">✅ فك الحظر وإعادة قبول المشترك</button>
           ` : `
             <div class="grid-2" style="margin:8px 0">
-              <button class="btn-xs btn-green" style="width:100%" onclick="setMemberStatus('${d.id}','approved')">✅ قبول الانضمام</button>
-              <button class="btn-xs btn-rose" style="width:100%" onclick="setMemberStatus('${d.id}','rejected')">⛔ رفض</button>
+              <button class="btn-xs btn-green" style="width:100%" onclick="setMemberStatus(${jsArg(d.id)},'approved')">✅ قبول الانضمام</button>
+              <button class="btn-xs btn-rose" style="width:100%" onclick="setMemberStatus(${jsArg(d.id)},'rejected')">⛔ رفض</button>
             </div>
             <div class="grid-2" style="margin:6px 0">
-              <button class="btn-xs ${isMuted ? 'btn-gold' : 'btn-sec'}" style="width:100%" onclick="toggleGlobalMuteMember('${d.id}', ${jsArg(u.name || u.email || '')}, ${!isMuted})">${isMuted ? '🔊 فك الكتم بالتطبيق' : '🔇 كتم بالتطبيق'}</button>
-              <button class="btn-xs btn-rose" style="width:100%" onclick="banMemberFromApp('${d.id}', ${jsArg(u.name || u.email || '')})">🚫 طرد من التطبيق</button>
+              <button class="btn-xs ${isMuted ? 'btn-gold' : 'btn-sec'}" style="width:100%" onclick="toggleGlobalMuteMember(${jsArg(d.id)}, ${jsArg(u.name || u.email || '')}, ${!isMuted})">${isMuted ? '🔊 فك الكتم بالتطبيق' : '🔇 كتم بالتطبيق'}</button>
+              <button class="btn-xs btn-rose" style="width:100%" onclick="banMemberFromApp(${jsArg(d.id)}, ${jsArg(u.name || u.email || '')})">🚫 طرد من التطبيق</button>
             </div>
           `}
           ${u.phone ? `<button class="btn-xs btn-sapphire" style="width:100%;margin-bottom:6px" onclick="sendWelcomeWithFbGroup(${jsArg(u.phone)}, ${jsArg(u.name || '')})">💬 إرسال ترحيب + رابط غروب فيسبوك (واتساب)</button>` : ''}
@@ -9316,18 +9341,18 @@ async function viewAdmin() {
           <div class="small" style="color:var(--gold);font-weight:800;margin-bottom:4px">⭐ صلاحيات الإشراف (للمشرف فقط ما تفعّله له):</div>
           <div class="switch-row">
             <div><b class="small">✋ قبول طلبات الانضمام</b><div class="muted" style="font-size:11px">تصله إشعارات الطلبات الجديدة مع ملف المتقدم الكامل وحساب فيسبوك للموافقة أو الرفض فقط</div></div>
-            <button class="toggle ${mp.approve ? 'on' : ''}" onclick="toggleModPerm('${d.id}','approve',${!mp.approve})"></button>
+            <button class="toggle ${mp.approve ? 'on' : ''}" onclick="toggleModPerm(${jsArg(d.id)},'approve',${!mp.approve})"></button>
           </div>
           <div class="switch-row">
             <div><b class="small">🖼️ إدارة ونشر الرسائل اليومية (بصورها)</b><div class="muted" style="font-size:11px">نشر صورة اليوم ورسالة هدهد الروح</div></div>
-            <button class="toggle ${mp.dailyPosts ? 'on' : ''}" onclick="toggleModPerm('${d.id}','dailyPosts',${!mp.dailyPosts})"></button>
+            <button class="toggle ${mp.dailyPosts ? 'on' : ''}" onclick="toggleModPerm(${jsArg(d.id)},'dailyPosts',${!mp.dailyPosts})"></button>
           </div>
           <div class="switch-row">
             <div><b class="small">💬 استلام رسائل الدعم</b><div class="muted" style="font-size:11px">صلاحية مستقلة لقراءة وإدارة صندوق الدعم فقط</div></div>
-            <button class="toggle ${mp.supportInbox ? 'on' : ''}" onclick="toggleModPerm('${d.id}','supportInbox',${!mp.supportInbox})"></button>
+            <button class="toggle ${mp.supportInbox ? 'on' : ''}" onclick="toggleModPerm(${jsArg(d.id)},'supportInbox',${!mp.supportInbox})"></button>
           </div>
-          <div class="switch-row"><div><b class="small">🌀 إنشاء وإدارة غرف حضرة السماع</b><div class="muted" style="font-size:11px">صلاحية إنشاء الغرف ومزامنتها</div></div><button class="toggle ${mp.partyHost ? 'on' : ''}" onclick="toggleModPerm('${d.id}','partyHost',${!mp.partyHost})"></button></div>
-          <div class="switch-row"><div><b class="small">📘 السماح بالنسخ اليدوي من مجموعات النسخ</b><div class="muted" style="font-size:11px">مطفأ افتراضيًا — يسمح لهذا المشرف فقط بلصق وحفظ المنشورات المنقولة يدويًا من مجموعات النسخ المخصصة له بالأسفل في الأرشيف، ويُعاد التحقق عند كل حفظ فيتوقف فورًا عند إلغائه. لا يمنحه أي صلاحية إدارية أخرى، ولا يستطيع المشرف تفعيله لنفسه.</div></div><button class="toggle ${mp.fbImport ? 'on' : ''}" onclick="toggleModPerm('${d.id}','fbImport',${!mp.fbImport})"></button></div>
+          <div class="switch-row"><div><b class="small">🌀 إنشاء وإدارة غرف حضرة السماع</b><div class="muted" style="font-size:11px">صلاحية إنشاء الغرف ومزامنتها</div></div><button class="toggle ${mp.partyHost ? 'on' : ''}" onclick="toggleModPerm(${jsArg(d.id)},'partyHost',${!mp.partyHost})"></button></div>
+          <div class="switch-row"><div><b class="small">📘 السماح بالنسخ اليدوي من مجموعات النسخ</b><div class="muted" style="font-size:11px">مطفأ افتراضيًا — يسمح لهذا المشرف فقط بلصق وحفظ المنشورات المنقولة يدويًا من مجموعات النسخ المخصصة له بالأسفل في الأرشيف، ويُعاد التحقق عند كل حفظ فيتوقف فورًا عند إلغائه. لا يمنحه أي صلاحية إدارية أخرى، ولا يستطيع المشرف تفعيله لنفسه.</div></div><button class="toggle ${mp.fbImport ? 'on' : ''}" onclick="toggleModPerm(${jsArg(d.id)},'fbImport',${!mp.fbImport})"></button></div>
           ${mp.fbImport ? renderModCopySourceAssignHtml(d.id, mp) : ''}
         </details>`;
       }).join('') : '<div class="card center muted small">لا يوجد أعضاء مطابقون للفلتر أو البحث الحالي.</div>');
@@ -9365,7 +9390,7 @@ async function viewAdmin() {
         ].map(([k, lbl]) => `
           <div class="switch-row">
             <div><div class="muted" style="font-size:11px">${lbl}</div><b>${esc(names[k])}</b></div>
-            <button class="icon-btn sm" onclick="editSectionName('${k}', '${lbl}')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 19.5h3.8L20 7.8a2.12 2.12 0 00-3-3L5.3 16.5l-.8 3z"/><path d="M13.8 6.2l3 3"/></svg></button>
+            <button class="icon-btn sm" onclick="editSectionName(${jsArg(k)}, ${jsArg(lbl)})"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 19.5h3.8L20 7.8a2.12 2.12 0 00-3-3L5.3 16.5l-.8 3z"/><path d="M13.8 6.2l3 3"/></svg></button>
           </div>`).join('')}
       </div>
       <div class="card card-sapphire">
@@ -9409,8 +9434,8 @@ async function viewAdmin() {
             <div class="row-between" style="margin-top:6px">
               <span class="small" style="color:var(--gold)">${esc(o.price || '')} ${o.oldPrice ? `<s class="muted">${esc(o.oldPrice)}</s>` : ''}</span>
               <div class="row" style="gap:6px">
-                <button class="btn-xs btn-sec" onclick="toggleOffer('${o.id}', ${o.active !== false ? 'false' : 'true'})">${o.active !== false ? '⏸️ إيقاف' : '▶️ تفعيل'}</button>
-                <button class="btn-xs btn-rose" onclick="deleteItem('offers/${o.id}')">حذف</button>
+                <button class="btn-xs btn-sec" onclick="toggleOffer(${jsArg(o.id)}, ${o.active !== false ? 'false' : 'true'})">${o.active !== false ? '⏸️ إيقاف' : '▶️ تفعيل'}</button>
+                <button class="btn-xs btn-rose" onclick="deleteItem(${jsArg("offers/" + o.id)})">حذف</button>
               </div>
             </div>
           </div>`).join('') : '<p class="muted small">لا توجد عروض حالياً.</p>'}
@@ -9436,8 +9461,8 @@ async function viewAdmin() {
               <label class="small muted" for="catalog_price_${esc(c.id)}">السعر ${esc(catalogPriceUnit(c))}</label>
               <input id="catalog_price_${esc(c.id)}" type="number" inputmode="decimal" min="0" max="1000000000" step="0.01" value="${c.price !== '' && c.price != null && Number.isFinite(Number(c.price)) ? esc(String(c.price)) : ''}" placeholder="0" aria-label="سعر ${esc(c.title)}" style="max-width:150px;margin:0">
               <button class="btn-xs" onclick="saveCatalogPrice(${jsArg(c.id)})">💾 حفظ</button>
-              <button class="btn-xs btn-sec" onclick="editCourse('${c.id}')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 19.5h3.8L20 7.8a2.12 2.12 0 00-3-3L5.3 16.5l-.8 3z"/><path d="M13.8 6.2l3 3"/></svg></button>
-              <button class="btn-xs btn-rose" onclick="hideCourse('${c.id}')">🗑️</button>
+              <button class="btn-xs btn-sec" onclick="editCourse(${jsArg(c.id)})"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 19.5h3.8L20 7.8a2.12 2.12 0 00-3-3L5.3 16.5l-.8 3z"/><path d="M13.8 6.2l3 3"/></svg></button>
+              <button class="btn-xs btn-rose" onclick="hideCourse(${jsArg(c.id)})">🗑️</button>
             </div>
           </div>`).join('') || '<p class="muted small">لا توجد كورسات أو كتب بعد.</p>'}
         </div>
@@ -9454,7 +9479,7 @@ async function viewAdmin() {
         ${renderSearchBar({ id: 'bayaderSearch', key: 'bayaderQuery', placeholder: 'ابحث في أرشيف بيادر العشق…', matched: filteredBayader.length, total: bayader.length, unit: 'منشور' })}
         ${filteredBayader.map(b => `<div class="card-soft row-between">
           <div class="small" style="flex:1">${highlightAr(b.text, bayaderQuery)}</div>
-          <button class="btn-xs btn-rose" onclick="deleteItem('bayader/${b.id}')">حذف</button>
+          <button class="btn-xs btn-rose" onclick="deleteItem(${jsArg("bayader/" + b.id)})">حذف</button>
         </div>`).join('') || `<p class="muted small">${normalizeAr(bayaderQuery) ? 'لا توجد منشورات مطابقة للبحث.' : 'لا توجد منشورات بعد.'}</p>`}
       </div>`;
   }
@@ -9477,11 +9502,11 @@ async function viewAdmin() {
         ${receipt ? `<img src="${esc(receipt)}" alt="صورة إيصال العضو" style="max-width:100%;max-height:300px;border-radius:12px">` : ''}
         <textarea id="ord_r_${d.id}" rows="4">${esc(o.reply || `أهلاً ${o.name}\nالمطلوب: ${o.item}\nمعلومات الدفع:\n${info}`)}</textarea>
         <div class="row-wrap">
-          <button class="btn-xs" onclick="replyOrder('${d.id}','${esc(o.phone).replace(/\D/g, '')}')">💬 رد عبر واتساب</button>
+          <button class="btn-xs" onclick="replyOrder(${jsArg(d.id)},${jsArg(String(o.phone || '').replace(/\D/g, ''))})">💬 رد عبر واتساب</button>
           ${o.status !== 'paid' && o.status !== 'rejected' ? (o.paymentReference&&o.receiptImage ? `<button class="btn-xs btn-green" onclick="markOrderPaid(${jsArg(d.id)})">✅ تم الاستلام — امنح الوصول</button>` : `<span class="pill pill-gold small">بلا إثبات كامل: لا منح وصول</span>`) + `<button class="btn-xs btn-rose" onclick="rejectPaymentOrder(${jsArg(d.id)})">❌ رفض</button>` : ''}
           ${o.status === 'paid' && o.itemType === 'subscription' ? `<button class="btn-xs btn-sapphire" onclick="openCustomSubModal(${jsArg(o.uid)}, ${jsArg(o.name || 'العضو')})">💎 تفعيل / تمديد الاشتراك</button>` : ''}
           <button class="btn-xs btn-sec" onclick="viewOrderHistory(${jsArg(d.id)})">🕘 سجل الحالات</button>
-          <button class="btn-xs btn-rose" onclick="deleteItem('orders/${d.id}')">حذف</button>
+          <button class="btn-xs btn-rose" onclick="deleteItem(${jsArg("orders/" + d.id)})">حذف</button>
         </div>
       </div>`;
     }).join('') : '<div class="card center muted">لا توجد طلبات شراء حالياً.</div>');
@@ -9539,7 +9564,7 @@ async function viewAdmin() {
               <div class="row" style="gap:6px">
                 <span class="pill pill-gold" style="font-size:13px">${c.count} ${c.count === 1 ? 'عضو' : (c.count === 2 ? 'عضوان' : (c.count <= 10 ? 'أعضاء' : 'عضواً'))}</span>
                 <span class="pill pill-muted">${c.pct}%</span>
-                <button class="btn-xs btn-sec" onclick="toggleTwinsCountry('${esc(c.code)}')">${open ? '▲ إخفاء' : '▼ الأعضاء'}</button>
+                <button class="btn-xs btn-sec" onclick="toggleTwinsCountry(${jsArg(c.code)})">${open ? '▲ إخفاء' : '▼ الأعضاء'}</button>
               </div>
             </div>
             <div style="height:8px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;margin-top:10px">
@@ -9557,17 +9582,19 @@ async function viewAdmin() {
   // TAB F: SETTINGS (independent subpages: menu + one section per page)
   if (adminSection === 'settings') {
     const pay = await Store.getDoc('config/pay');
+    const contact = await loadContactNumbers();
     await loadCopySources(true);
     const sp = (typeof teacherSettingsPage === 'string' && teacherSettingsPage) ? teacherSettingsPage : 'menu';
     const back = teacherSettingsBackHtml();
-    const menuRow = (page, title, sub) => `<div class="switch-row" style="cursor:pointer" onclick="openTeacherSettingsPage('${page}')"><div><b>${title}</b><div class="muted small">${sub}</div></div><span style="color:var(--gold);font-size:20px">‹</span></div>`;
+    const menuRow = (page, title, sub) => `<div class="switch-row" style="cursor:pointer" onclick="openTeacherSettingsPage(${jsArg(page)})"><div><b>${title}</b><div class="muted small">${sub}</div></div><span style="color:var(--gold);font-size:20px">‹</span></div>`;
     if (sp === 'general') {
       body = `${back}<div class="card">
       <h3>⚙️ إعدادات عامة للمعلم</h3>
-      <div class="switch-row"><div><b>رقم واتساب المعلم</b><div class="muted small">${esc(pay.whatsapp || 'غير مضاف')}</div></div><button class="btn-xs btn-sec" onclick="editPaySettings()">تعديل</button></div>
+      <div class="switch-row"><div><b>رقم الواتساب الرئيسي</b><div class="muted small">${esc(contact.main || 'غير مضاف')}</div></div><button class="btn-xs btn-sec" onclick="editPaySettings()">تعديل</button></div>
+      <div class="switch-row"><div><b>الرقم البديل (اختياري)</b><div class="muted small">${esc(contact.alt || 'غير مضاف — يختفي زرّه')}</div></div><button class="btn-xs btn-sec" onclick="editPaySettings()">تعديل</button></div>
+      <div class="switch-row"><div><b>رقم التحويل (اختياري)</b><div class="muted small">${esc(pay.whatsapp || 'فارغ — يلحق الرقم الرئيسي')}</div></div><button class="btn-xs btn-sec" onclick="editPaySettings()">تعديل</button></div>
       <div class="switch-row"><div><b>رابط ماسنجر المعلم (للتحقق من فيسبوك)</b><div class="muted small">${esc(pay.messenger || 'غير مضاف (مثال: https://m.me/username)')}</div></div><button class="btn-xs btn-sec" onclick="editPaySettings()">تعديل</button></div>
       <div class="switch-row"><div><b>سعر اشتراك تلغرام الشهري</b><div class="muted small">${esc(pay.price || '15')}$ شهرياً</div></div><button class="btn-xs btn-sec" onclick="editPaySettings()">تعديل</button></div>
-      <div class="switch-row"><div><b>وسائل الدفع والوكلاء</b><div class="muted small">في قسم «دائرة الحق والحقيقة»</div></div><button class="btn-xs btn-sec" onclick="adminSection='payments';render()">فتح</button></div>
       <div class="switch-row"><div><b>☁️ إعداد التخزين السحابي الصوتي (تلغرام)</b><div class="muted small">ربط قناة تلغرام الصوتية عبر رابط</div></div><button class="btn-xs btn-sec" onclick="openCloudAudioConfig()">إعداد</button></div>
       <div class="switch-row"><div><b>🌙 إدارة المناسبات الروحية</b><div class="muted small">تواريخ شمس التبريزي والرومي وشريط الاحتفال التلقائي</div></div><button class="btn-xs btn-sec" onclick="openSpiritualOccasionsSheet()">إدارة</button></div>
     </div>`;
@@ -9581,8 +9608,6 @@ async function viewAdmin() {
       body = `${back}${renderApkDownloadSettingCard('settings')}`;
     } else if (sp === 'notify') {
       body = `${back}${renderLiveBroadcastSettingsCard('settings')}${renderPushSettingsCard()}`;
-    } else if (sp === 'social') {
-      body = `${back}${renderSocialPublishingControlCard('settings')}`;
     } else {
       body = `<div class="card">
       <h3>⚙️ إعدادات المعلم</h3>
@@ -9592,7 +9617,6 @@ async function viewAdmin() {
       ${menuRow('copy', '📘 مجموعات النسخ', 'غروب الفيسبوك المرتبط تلقائيًا + مجموعات نسخ إضافية للمشرفين')}
       ${menuRow('links', '🔗 مشاركة التطبيق وتنزيل APK', 'رابط تنزيل تطبيق الأندرويد عند المشاركة')}
       ${menuRow('notify', '🔔 الإشعارات والبث المباشر وZoom', 'تنبيهات اللايف وإشعارات الشاشة المغلقة وإعدادات Zoom')}
-      ${menuRow('social', '🌐 منصات التواصل والنشر التلقائي', 'وجهات النشر وروابط المنصات')}
       ${menuRow('password', '🔐 كلمة مرور المعلم', 'تغيير كلمة مرور حساب المعلم')}
     </div>`;
     }
@@ -9629,7 +9653,7 @@ async function viewAdmin() {
         </div>
       </div>` : ''}
     ${adminSection !== '__menu' ? `<button type="button" class="btn-sec btn-sm" style="margin-bottom:10px" onclick="adminSection='__menu';render()">‹ رجوع إلى قائمة أقسام اللوحة</button>` : ''}
-    <div class="tabs">${tabs.map(([k, l]) => `<button class="${adminSection === k ? 'on' : ''}" onclick="adminSection='${k}';render()">${l}</button>`).join('')}</div>
+    <div class="tabs">${tabs.map(([k, l]) => `<button class="${adminSection === k ? 'on' : ''}" onclick="adminSection=${jsArg(k)};render()">${l}</button>`).join('')}</div>
     ${body}`;
 }
 
@@ -9754,7 +9778,7 @@ function renderSocialPublishingControlCard(scope = 'daily') {
             </label>
             <div class="row" style="gap:6px">
               <span class="pill ${cfg.url ? 'pill-green' : 'pill-muted'}">${cfg.url ? 'رابط محفوظ' : 'بوابة عامة'}</span>
-              <button type="button" class="btn-xs btn-sec" onclick="openSocialPlatform('${p.id}')">🔗 دخول / ربط مباشر</button>
+              <button type="button" class="btn-xs btn-sec" onclick="openSocialPlatform(${jsArg(p.id)})">🔗 دخول / ربط مباشر</button>
             </div>
           </div>
           <input id="${pfx}url_${p.id}" type="url" dir="ltr" style="margin-top:6px" placeholder="${p.placeholder}" value="${esc(cfg.url || '')}">
@@ -9770,7 +9794,7 @@ function renderSocialPublishingControlCard(scope = 'daily') {
         <p class="muted small" style="margin-top:6px">لا تغيّر إعدادات الربط هذه إلا عند حدوث خطأ في النشر.</p>
       </div>
       <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
-        <button type="button" onclick="saveSocialPublishingSettings('${pfx}')">💾 حفظ إعدادات المنصات والنشر</button>
+        <button type="button" onclick="saveSocialPublishingSettings(${jsArg(pfx)})">💾 حفظ إعدادات المنصات والنشر</button>
       </div>
     </div>`;
 }
@@ -9810,7 +9834,6 @@ function renderDailyPublisherCard() {
       </div>
       <button onclick="publishDailyPost()">${isTeacher && socialPublishing.enabled && socialPublishing.webhookUrl ? '🚀 نشر المنشور اليومي وإرساله للمنصات المحددة' : '✨ نشر صورة ومنشور اليوم'}</button>
     </div>
-    ${isTeacher ? `<details class="card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800">⚙️ إعدادات منصات التواصل والنشر التلقائي (تحكم المعلم)</summary>${renderSocialPublishingControlCard('daily')}</details>` : ''}
     <div class="card">
       <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 3.5c-6.2.3-12.2 5-13.3 11.7L4.5 20l4.8-2.7C16 16.2 20.2 10.2 20.5 3.5z"/><path d="M7.2 16.8L16.5 7.5"/></svg> نشر رسالة ${esc(names.hudhud)}</h3>
       <textarea id="h_text" rows="3" placeholder="اكتب الرسالة اليومية الروحية..."></textarea>
@@ -9962,7 +9985,7 @@ async function setModCopySource(id, sourceId, assigned) {
 }
 function renderModCopySourceAssignHtml(modId, mp) {
   const assignedIds = Array.isArray(mp && mp.fbCopySourceIds) ? mp.fbCopySourceIds : [];
-  const rows = copySourcesItems.length ? copySourcesItems.map(src => `<label class="row" style="gap:8px;margin-top:6px;cursor:pointer"><input type="checkbox" ${assignedIds.includes(src.id) ? 'checked' : ''} ${src.enabled ? '' : 'disabled'} onchange="setModCopySource('${modId}','${src.id}',this.checked)" style="width:auto;margin:0"><span class="small">${esc(src.name)} ${src.enabled ? '' : '<span class="pill pill-muted">معطّلة</span>'}</span></label>`).join('') : '<div class="muted small" style="margin-top:6px">لا توجد مجموعات نسخ بعد — أضفها من إعدادات المعلم.</div>';
+  const rows = copySourcesItems.length ? copySourcesItems.map(src => `<label class="row" style="gap:8px;margin-top:6px;cursor:pointer"><input type="checkbox" ${assignedIds.includes(src.id) ? 'checked' : ''} ${src.enabled ? '' : 'disabled'} onchange="setModCopySource(${jsArg(modId)},${jsArg(src.id)},this.checked)" style="width:auto;margin:0"><span class="small">${esc(src.name)} ${src.enabled ? '' : '<span class="pill pill-muted">معطّلة</span>'}</span></label>`).join('') : '<div class="muted small" style="margin-top:6px">لا توجد مجموعات نسخ بعد — أضفها من إعدادات المعلم.</div>';
   return `<div class="card-soft" style="margin:6px 0"><div class="small" style="font-weight:800">📘 مجموعات النسخ المسموحة لهذا المشرف</div><div class="muted" style="font-size:11px">يظهر له في الأرشيف فقط تقاطع المصادر المفعّلة التالية مع صلاحية النسخ.</div>${rows}</div>`;
 }
 function renderCopySourcesSettingCard() {
@@ -9972,16 +9995,15 @@ function renderCopySourcesSettingCard() {
       <input id="cs_name_${src.id}" maxlength="80" value="${esc(src.name)}" placeholder="اسم المجموعة" style="margin-top:6px">
       <input type="url" id="cs_url_${src.id}" dir="ltr" value="${esc(src.url)}" placeholder="https://..." style="margin-top:6px">
       <div class="row-wrap" style="gap:6px;margin-top:6px">
-        <button type="button" class="btn-xs" onclick="saveCopySourceEdit('${src.id}')">💾 حفظ التعديل</button>
-        <button type="button" class="btn-xs btn-sec" onclick="toggleCopySourceEnabled('${src.id}')">${src.enabled ? 'تعطيل' : 'تفعيل'}</button>
+        <button type="button" class="btn-xs" onclick="saveCopySourceEdit(${jsArg(src.id)})">💾 حفظ التعديل</button>
+        <button type="button" class="btn-xs btn-sec" onclick="toggleCopySourceEnabled(${jsArg(src.id)})">${src.enabled ? 'تعطيل' : 'تفعيل'}</button>
         <button type="button" class="btn-xs btn-sec" onclick="openExternal(${jsArg(src.url)})">فتح وتصفح ↗</button>
-        ${src.id === 'fb-main' ? '' : `<button type="button" class="btn-xs btn-rose" onclick="removeCopySource('${src.id}')">حذف</button>`}
+        ${src.id === 'fb-main' ? '' : `<button type="button" class="btn-xs btn-rose" onclick="removeCopySource(${jsArg(src.id)})">حذف</button>`}
       </div>
     </div>`).join('') : '<p class="muted small" style="margin-top:6px">لا توجد مجموعات نسخ بعد. ضع رابط غروب الفيسبوك الرسمي في بطاقة «رابط غروب الفيسبوك الرسمي» بهذه الصفحة وسيظهر هنا تلقائيًا كمصدر أول مربوط به — أو أضف مجموعة من النموذج بالأسفل.</p>';
   return `<div class="card">
     <h3>📘 مجموعات النسخ المسموحة</h3>
     <p class="muted small">المصدر الأول «مجموعة فيسبوك الرسمية» مربوط تلقائيًا بـ<b>رابط غروب الفيسبوك الرسمي</b> المضبوط بهذه الصفحة — غيّره من بطاقة الغروب نفسها فيتحدث هنا فورًا. وتضيف أنت وحدك مجموعات أخرى من النموذج بالأسفل. المشرف المفعّل يرى في تبويب «إدارة الأرشيف» فقط المجموعات المفعّلة والمخصصة له من صف صلاحياته بالأعضاء — ولا يرى هذه الإعدادات. الفتح من الأرشيف خارجي فقط: يتصفح المشرف بنفسه ثم يلصق النص هنا، بلا أي جلب تلقائي.</p>
-    <div class="pill pill-amber small" style="margin:4px 0;white-space:normal;line-height:1.7">⏳ حفظ المصادر وظهورها للمشرفين يتطلب نشر قواعد step7 (تشمل step6 وstep5) بعد نسخة احتياطية من Firestore.</div>
     ${rows}
     <div class="divider"></div>
     <input id="cs_new_name" maxlength="80" placeholder="اسم المجموعة الجديدة">
@@ -10567,11 +10589,6 @@ async function renderFbImportedList() {
   </div>`;
 }
 
-function openQuickDailyPublisher() {
-  if (previewBlock('نشر منشور جديد')) return;
-  sheet(renderDailyPublisherCard());
-}
-
 let socialHubAlsoDaily = true;
 
 function renderSocialPublishingTab() {
@@ -10584,24 +10601,20 @@ function renderSocialPublishingTab() {
         <span class="pill ${webhookReady ? 'pill-green' : 'pill-gold'}">${webhookReady ? 'Webhook مفعّل ✓' : 'مشاركة مباشرة'}</span>
       </div>
       <p class="muted small" style="margin:8px 0 10px">هذا التبويب للوجهات والربط فقط — لا محرر نص هنا. كتابة المنشور ونشره تتم من محرر «المحتوى اليومي» الواحد (عنوان ونص وصورة ووجهات وزر نشر واحد). الإرسال الجماعي يتطلب إعداد Webhook وسيناريو النشر وربط المنصات أدناه؛ وبدونه تبقى المشاركة اليدوية بأزرار المنصات.</p>
-      <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">
-        <button type="button" onclick="openQuickDailyPublisher()" style="flex:1">✍️ نشر منشور جديد</button>
-      </div>
       <div style="display:flex;flex-direction:column;gap:6px">
         ${SOCIAL_PLATFORMS_META.map(p => {
           const savedUrl = socialPublishing.platforms?.[p.id]?.url || '';
           return `<div class="row-between" style="gap:6px;flex-wrap:wrap;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,0.03)">
             <span class="small"><b>${p.icon} ${p.name}</b>${savedUrl ? ' <span class="muted">(رابط صفحتك محفوظ)</span>' : ''}</span>
             <div class="row" style="gap:5px">
-              <button type="button" class="btn-xs btn-sec" onclick="openSocialPlatform('${p.id}')">🔗 ${savedUrl ? 'فتح صفحتي' : 'دخول / ربط'}</button>
-              <button type="button" class="btn-xs btn-sec" onclick="shareDailyTo('${p.id}')">↗️ مشاركة المنشور اليومي</button>
+              <button type="button" class="btn-xs btn-sec" onclick="openSocialPlatform(${jsArg(p.id)})">🔗 ${savedUrl ? 'فتح صفحتي' : 'دخول / ربط'}</button>
+              <button type="button" class="btn-xs btn-sec" onclick="shareDailyTo(${jsArg(p.id)})">↗️ مشاركة المنشور اليومي</button>
             </div>
           </div>`;
         }).join('')}
       </div>
       <p class="muted small" style="margin-top:8px">زر «مشاركة المنشور اليومي» يشارك المنشور اليومي الحالي المحفوظ داخل التطبيق. عند تفعيل Webhook يُرسل زر النشر في محرر المحتوى اليومي طلبًا للسيناريو الخارجي، ولا يؤكد استلام الطلب نجاح النشر في كل منصة. مشاركة إنستغرام تنسخ النص وتفتح حسابك للصقه.</p>
     </div>
-    ${renderFacebookGroupSettingCard('social')}
     ${renderSocialPublishingControlCard('social')}`;
 }
 
@@ -10618,8 +10631,8 @@ function renderFacebookGroupSettingCard(scope = 'social') {
       <p class="muted small" style="margin-bottom:8px;line-height:1.7">يُدرَج هذا الرابط تلقائياً مع <b>رابط الدعوة الشخصي</b> لكل عضو عند دعوة أصدقائه عبر فيسبوك، ويظهر أيضاً في شاشة انتظار الموافقة ورسالة الترحيب.</p>
       <div class="field-box"><span class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="none" d="M13.6 21v-7h2.5l.4-3h-2.9V9c0-.9.3-1.5 1.6-1.5h1.3V4.8c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.4V11H9v3h2.4v7h2.2z"/></svg></span><input id="${inputId}" type="url" dir="ltr" style="text-align:right" value="${esc(cur)}" placeholder="https://www.facebook.com/groups/..."></div>
       <div class="row-wrap" style="margin-top:8px;gap:6px">
-        <button type="button" class="btn-xs" onclick="saveOfficialFacebookGroupUrl('${inputId}')">💾 حفظ رابط غروب الفيسبوك</button>
-        <button type="button" class="btn-xs btn-sec" onclick="pasteInto('${inputId}')">📋 لصق</button>
+        <button type="button" class="btn-xs" onclick="saveOfficialFacebookGroupUrl(${jsArg(inputId)})">💾 حفظ رابط غروب الفيسبوك</button>
+        <button type="button" class="btn-xs btn-sec" onclick="pasteInto(${jsArg(inputId)})">📋 لصق</button>
         ${cur ? `<button type="button" class="btn-xs btn-sapphire" onclick="openExternal(${jsArg(cur)})">↗️ فتح الغروب</button>` : ''}
       </div>
     </div>`;
@@ -10666,8 +10679,8 @@ function renderApkDownloadSettingCard(scope = 'settings') {
       <div dir="ltr" style="font-size:12.5px;color:#6ee7b7;word-break:break-all;font-weight:700;margin-bottom:8px">${esc(cur)}</div>
       <div class="field-box"><span class="ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></span><input id="${inputId}" type="url" dir="ltr" style="text-align:right" value="${esc(appSettings.apkDownloadUrl || '')}" placeholder="اختياري: https://.../app.apk — فارغ = الرابط التلقائي"></div>
       <div class="row-wrap" style="margin-top:8px;gap:6px">
-        <button type="button" class="btn-xs" onclick="saveApkDownloadUrl('${inputId}')">💾 حفظ الرابط المخصص</button>
-        <button type="button" class="btn-xs btn-sec" onclick="pasteInto('${inputId}')">📋 لصق</button>
+        <button type="button" class="btn-xs" onclick="saveApkDownloadUrl(${jsArg(inputId)})">💾 حفظ الرابط المخصص</button>
+        <button type="button" class="btn-xs btn-sec" onclick="pasteInto(${jsArg(inputId)})">📋 لصق</button>
         <button type="button" class="btn-xs btn-sapphire" onclick="shareApp()">📤 معاينة المشاركة</button>
       </div>
     </div>`;
@@ -10766,6 +10779,22 @@ async function shareDailyQuick() {
     toast('تعذرت المشاركة السريعة: ' + (e.message || 'المتصفح لا يدعمها') + ' — يمكنك استخدام روابط المنصات أو نسخ النص.');
   }
 }
+function socialWebhookBody(p) {
+  p = p && typeof p === 'object' ? p : {};
+  const httpsUrl = v => /^https:\/\//i.test(String(v || '')) ? String(v) : '';
+  const imageUrl = httpsUrl(p.imageUrl);
+  const videoUrl = httpsUrl(p.videoUrl);
+  return {
+    title: String(p.title || ''),
+    text: String(p.text || ''),
+    imageUrl,
+    attachmentType: String(p.attachmentType || (imageUrl ? 'image' : (videoUrl ? 'video' : 'none'))),
+    videoUrl,
+    videoKind: String(p.videoKind || ''),
+    platforms: Array.isArray(p.platforms) ? p.platforms : [],
+    publishedAt: String(p.publishedAt || new Date().toISOString())
+  };
+}
 async function sendSocialWebhook(payload) {
   if (!isTeacher || !socialPublishing.enabled || !socialPublishing.webhookUrl || !payload.platforms.length) return 'skipped';
   if (demoMode) {
@@ -10773,7 +10802,7 @@ async function sendSocialWebhook(payload) {
     return 'demo';
   }
   try {
-    const response = await fetch(socialPublishing.webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const response = await fetch(socialPublishing.webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(socialWebhookBody(payload)) });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     toast('تم إرسال طلب النشر التلقائي للخدمة الخارجية');
     return 'sent';
@@ -11202,16 +11231,42 @@ async function viewOrderHistory(id){
 }
 
 async function editPaySettings() {
-  const old=await Store.getDoc('config/pay');
-  const res=await askModal('واتساب وسعر الاشتراك',[
-    {id:'whatsapp',label:'رقم واتساب المعلم (مع رمز البلد)',value:old.whatsapp||''},
-    {id:'messenger',label:'رابط ماسنجر المعلم للتحقق بفيسبوك (https://m.me/...)',value:old.messenger||'',placeholder:'https://m.me/username'},
-    {id:'price',label:'سعر اشتراك تلغرام الشهري بالدولار',value:old.price||'15'}
+  const oldPay = await Store.getDoc('config/pay');
+  const oldContact = await loadContactNumbers();
+  const res = await askModal('أرقام واتساب المعلم', [
+    { id: 'mainWhatsapp', label: 'الرقم الرئيسي (مع رمز البلد) — يظهر في الدخول والتواصل والكورسات والاستشارات، وإلزامي', value: oldContact.main || '' },
+    { id: 'altWhatsapp', label: 'الرقم البديل (اختياري، مع رمز البلد) — إذا تُرك فارغاً يختفي زرّه', value: oldContact.alt || '' },
+    { id: 'whatsapp', label: 'رقم التحويل (اختياري) — اتركه فارغاً ليلحق الرقم الرئيسي في تقرير التحويل', value: oldPay.whatsapp || '' },
+    { id: 'messenger', label: 'رابط ماسنجر المعلم للتحقق بفيسبوك (https://m.me/...)', value: oldPay.messenger || '', placeholder: 'https://m.me/username' },
+    { id: 'price', label: 'سعر اشتراك تلغرام الشهري بالدولار', value: oldPay.price || '15' }
   ]);
-  if(!res)return;
-  const amount=parseCoursePriceNumber(res.price);if(amount==null||amount<=0)return toast('أدخل سعراً شهرياً موجباً وصالحاً.');
-  res.priceAmount=amount;res.priceCurrency='USD';
-  await Store.setDoc('config/pay',res,true);toast('تم الحفظ ✅');render();
+  if (!res) return;
+  const amount = parseCoursePriceNumber(res.price);
+  if (amount == null || amount <= 0) return toast('أدخل سعراً شهرياً موجباً وصالحاً.');
+  const main = cleanWaNumber(res.mainWhatsapp), alt = cleanWaNumber(res.altWhatsapp), transfer = cleanWaNumber(res.whatsapp);
+  if (!main || main.length < 8 || main.length > 15) return toast('الرقم الرئيسي إلزامي: أدخله مع رمز البلد (8–15 رقماً).');
+  if (alt && (alt.length < 8 || alt.length > 15)) return toast('الرقم البديل غير صالح: يجب أن يكون 8–15 رقماً مع رمز البلد، أو اتركه فارغاً.');
+  if (transfer && (transfer.length < 8 || transfer.length > 15)) return toast('رقم التحويل غير صالح: يجب أن يكون 8–15 رقماً مع رمز البلد، أو اتركه فارغاً ليلحق الرقم الرئيسي.');
+  let contactSaved = false, paySaved = false;
+  try {
+    await Store.setDoc('config/contact', { mainWhatsApp: main, altWhatsApp: alt, updatedAt: Date.now() });
+    contactSaved = true;
+  } catch (e) { contactSaved = false; }
+  try {
+    await Store.setDoc('config/pay', { whatsapp: transfer, messenger: res.messenger || '', price: res.price || '', priceAmount: amount, priceCurrency: 'USD' }, true);
+    paySaved = true;
+  } catch (e) { paySaved = false; }
+  if (contactSaved) {
+    contactNumbersCache = { main, alt, source: 'remote', hasRemote: true };
+    try { localStorage.setItem(CONTACT_CACHE_KEY, JSON.stringify({ main, alt })); } catch (_) {}
+  }
+  if (!contactSaved || !paySaved) {
+    toast('تعذر حفظ الأرقام: رُفض الحفظ أو تعذّر الاتصال. لم تُحفظ التغييرات كاملة — تحقق من قواعد Firestore والاتصال ثم أعد المحاولة');
+    render();
+    return;
+  }
+  toast('تم الحفظ ✅');
+  render();
 }
 
 function renderApplicantDetailsBlock(memberId, u, allowNoteEdit) {
@@ -11237,8 +11292,8 @@ function renderApplicantDetailsBlock(memberId, u, allowNoteEdit) {
         <button class="btn-xs btn-sec" onclick="copyText(${jsArg(fbUrl)}, 'تم نسخ رابط فيسبوك')">📋 نسخ الرابط</button>` :
         `<span class="pill pill-amber">⚠️ لم يضف رابط فيسبوك</span>`}
       ${ref && ref.facebookProfile ? `<button class="btn-xs btn-sec" onclick="openExternal(${jsArg(ref.facebookProfile)})">📘 فيسبوك الداعي ↗</button>` : ''}
-      ${cleanPhone ? `<button class="btn-xs btn-sec" onclick="window.open('https://wa.me/${cleanPhone}','_blank')">💚 واتساب</button>` : ''}
-      ${allowNoteEdit ? `<button class="btn-xs btn-sec" onclick="editTeacherNote('${memberId}', ${jsArg(u.name || '')}, ${jsArg(u.teacherNote || '')})">📝 ملاحظة</button>` : ''}
+      ${cleanPhone ? `<button class="btn-xs btn-sec" onclick="window.open(${jsArg("https://wa.me/" + cleanPhone)},'_blank')">💚 واتساب</button>` : ''}
+      ${allowNoteEdit ? `<button class="btn-xs btn-sec" onclick="editTeacherNote(${jsArg(memberId)}, ${jsArg(u.name || '')}, ${jsArg(u.teacherNote || '')})">📝 ملاحظة</button>` : ''}
     </div>
   </div>`;
 }
@@ -11251,8 +11306,8 @@ function renderApplicantProfileCard(memberId, u, hasAsked, allowNoteEdit) {
     </div>
     ${renderApplicantDetailsBlock(memberId, u, allowNoteEdit)}
     <div class="grid-2" style="margin-top:8px">
-      <button class="btn-green btn-sm" style="width:100%" onclick="setMemberStatus('${memberId}','approved')">✅ قبول الانضمام</button>
-      <button class="btn-rose btn-sm" style="width:100%" onclick="setMemberStatus('${memberId}','rejected')">⛔ رفض</button>
+      <button class="btn-green btn-sm" style="width:100%" onclick="setMemberStatus(${jsArg(memberId)},'approved')">✅ قبول الانضمام</button>
+      <button class="btn-rose btn-sm" style="width:100%" onclick="setMemberStatus(${jsArg(memberId)},'rejected')">⛔ رفض</button>
     </div>
     ${u.phone ? `<button class="btn-xs btn-sapphire" style="width:100%;margin-top:6px" onclick="sendWelcomeWithFbGroup(${jsArg(u.phone)}, ${jsArg(u.name || '')})">💬 إرسال ترحيب + رابط غروب فيسبوك (واتساب)</button>` : ''}
   </div>`;
@@ -11656,7 +11711,7 @@ function storyReactionsHtml() {
     if (parts.length) namesHtml = `<div class="story-counts" style="margin-top:8px">${parts.join('<br>')}</div>`;
   }
   return `<div class="story-react-bar" role="group" aria-label="تفاعل مع القصة">
-      ${STORY_EMOJIS.map(e => `<button type="button" class="story-react-btn${mine && mine.emoji === e ? ' on' : ''}" onclick="toggleStoryReaction('${e}')" aria-label="تفاعل ${e}">${e}</button>`).join('')}
+      ${STORY_EMOJIS.map(e => `<button type="button" class="story-react-btn${mine && mine.emoji === e ? ' on' : ''}" onclick="toggleStoryReaction(${jsArg(e)})" aria-label="تفاعل ${e}">${e}</button>`).join('')}
     </div>
     <div class="story-counts" style="margin-top:8px">${rs.length ? `تفاعلات: ${rs.length}${mine ? ' · تفاعلك: ' + esc(mine.emoji) : ''}` : (storyViewerState.loaded ? 'لا تفاعلات بعد — كن أول من يتفاعل' : 'جارٍ تحميل التفاعلات…')}${memberPreview ? ' · 👁️ المعاينة كعضو: التفاعل معطّل' : ''}</div>
     ${namesHtml}`;
@@ -11782,7 +11837,7 @@ async function viewAccount() {
       <p class="muted small">يمكن لأي عضو إنشاء حضرة سماع خاصة ودعوة أعضاء محددين من قافلة العشاق.</p>
       <button class="btn-sec" onclick="partyCreatePrivate()">🌀 إنشاء حضرة سماع مع أعضاء محددين</button>
       ${isTeacher ? `
-      <div class="switch-row" style="cursor:pointer;margin-top:8px" onclick="openLiveBroadcastSettingsSheet()">
+      <div class="switch-row" style="cursor:pointer;margin-top:8px" onclick="adminSection='settings';teacherSettingsPage='notify';show('admin')">
         <div><b>🎥 إعدادات البث واللايفات (Zoom والمجموعات)</b><div class="muted small">${liveSettings.zoomUrl ? 'غرفة Zoom محفوظة · وجهة الأرشفة: ' + (liveSettings.defaultArchive === 'maghazel' ? esc(names.maghazelVault) : esc(names.wisdomLive)) : 'افتح Zoom وأنشئ رابطك المباشر والصقه هنا بضغطة زر'}</div></div>
         <span style="color:var(--gold);font-size:20px">‹</span>
       </div>` : (liveSettings.zoomUrl ? `
@@ -12633,7 +12688,7 @@ async function openChat(otherId, otherName) {
 
 // ==================== حضرة السماع ====================
 function renderZoomQuickBanner() {
-  if (!liveSettings.zoomUrl) return isTeacher ? `<div class="card-soft row-between" style="margin-top:8px"><div><b class="small">🎥 غرفة Zoom الدائمة غير مضافة بعد</b><div class="muted small">افتح Zoom وأنشئ رابطك المباشر والصقه بضغطة زر ليدخل الجميع فوراً.</div></div><button class="btn-xs" onclick="openLiveBroadcastSettingsSheet()">⚙️ إعدادات Zoom</button></div>` : '';
+  if (!liveSettings.zoomUrl) return isTeacher ? `<div class="card-soft row-between" style="margin-top:8px"><div><b class="small">🎥 غرفة Zoom الدائمة غير مضافة بعد</b><div class="muted small">افتح Zoom وأنشئ رابطك المباشر والصقه بضغطة زر ليدخل الجميع فوراً.</div></div><button class="btn-xs" onclick="adminSection='settings';teacherSettingsPage='notify';show('admin')">⚙️ إعدادات Zoom</button></div>` : '';
   const shareNote = (liveSettings.zoomPasscode ? `رمز المرور: ${liveSettings.zoomPasscode}` : '') + (liveSettings.zoomNote ? `${liveSettings.zoomPasscode ? ' — ' : ''}${liveSettings.zoomNote}` : '');
   return `<div class="card card-sapphire" style="margin-top:10px">
     <div class="row-between">
@@ -12641,7 +12696,7 @@ function renderZoomQuickBanner() {
         <div class="row" style="gap:6px"><span class="pill pill-blue">🎥 غرفة Zoom الدائمة</span>${liveSettings.zoomPasscode ? `<button class="btn-xs btn-sec" onclick="copyText(${jsArg(liveSettings.zoomPasscode)}, 'تم نسخ رمز المرور')">🔑 الرمز: ${esc(liveSettings.zoomPasscode)}</button>` : ''}</div>
         ${liveSettings.zoomNote ? `<div class="muted small" style="margin-top:5px">${esc(liveSettings.zoomNote)}</div>` : ''}
       </div>
-      ${isTeacher ? `<button class="icon-btn sm" onclick="openLiveBroadcastSettingsSheet()" title="إعدادات البث واللايفات">⚙️</button>` : ''}
+      ${isTeacher ? `<button class="icon-btn sm" onclick="adminSection='settings';teacherSettingsPage='notify';show('admin')" title="إعدادات البث واللايفات">⚙️</button>` : ''}
     </div>
     <div class="row-wrap" style="margin-top:10px;gap:6px">
       <button class="btn-sm btn-sapphire" onclick="openExternal(${jsArg(liveSettings.zoomUrl)})">🚀 دخول الاجتماع الآن</button>
@@ -12670,12 +12725,12 @@ function renderLiveBroadcastSettingsCard(scope = 'settings') {
     <label class="small muted">رابط غرفة Zoom المباشر</label>
     <div class="row" style="gap:6px;margin-bottom:6px">
       <input id="${p}zoomUrl" dir="ltr" style="text-align:right;margin:0;flex:1" value="${esc(curUrl)}" placeholder="https://zoom.us/j/...">
-      <button type="button" class="btn-sm btn-sec" onclick="pasteInto('${p}zoomUrl')">📋 لصق من الحافظة</button>
+      <button type="button" class="btn-sm btn-sec" onclick="pasteInto(${jsArg(p + "zoomUrl")})">📋 لصق من الحافظة</button>
     </div>
     <div class="row-wrap" style="margin-bottom:10px;gap:6px">
-      <button type="button" class="btn-sm" onclick="saveLiveBroadcastSettings('${p}', ${scope === 'sheet' ? 'true' : 'false'})">💾 حفظ الرابط</button>
-      <button type="button" class="btn-sm btn-sec" onclick="copyZoomInputUrl('${p}')">📋 نسخ رابط الدخول</button>
-      <button type="button" class="btn-sm btn-sapphire" onclick="joinZoomInputUrl('${p}')">🚀 دخول الاجتماع الآن</button>
+      <button type="button" class="btn-sm" onclick="saveLiveBroadcastSettings(${jsArg(p)}, ${scope === 'sheet' ? 'true' : 'false'})">💾 حفظ الرابط</button>
+      <button type="button" class="btn-sm btn-sec" onclick="copyZoomInputUrl(${jsArg(p)})">📋 نسخ رابط الدخول</button>
+      <button type="button" class="btn-sm btn-sapphire" onclick="joinZoomInputUrl(${jsArg(p)})">🚀 دخول الاجتماع الآن</button>
     </div>
     <div class="grid-2" style="gap:8px">
       <div><label class="small muted">رمز المرور (اختياري)</label><input id="${p}zoomPass" dir="ltr" style="text-align:right" value="${esc(liveSettings.zoomPasscode || '')}" placeholder="مثال: 3695"></div>
@@ -12693,7 +12748,7 @@ function renderLiveBroadcastSettingsCard(scope = 'settings') {
       <button type="button" class="toggle ${liveSettings.autoNotify !== false ? 'on' : ''}" id="${p}autoNotify" onclick="this.classList.toggle('on')"></button>
     </div>
     <div class="row-wrap" style="margin-top:10px;gap:6px">
-      <button type="button" class="btn-sm" onclick="saveLiveBroadcastSettings('${p}', ${scope === 'sheet' ? 'true' : 'false'})">💾 حفظ كامل الإعدادات</button>
+      <button type="button" class="btn-sm" onclick="saveLiveBroadcastSettings(${jsArg(p)}, ${scope === 'sheet' ? 'true' : 'false'})">💾 حفظ كامل الإعدادات</button>
       ${curUrl ? `<button type="button" class="btn-sm btn-sec" onclick="publishZoomLiveNow()">🔴 نشر بث Zoom الآن</button>` : ''}
       ${curUrl ? `<button type="button" class="btn-sm btn-sec" onclick="openShareToGroupSheet('غرفة بث المعلم على Zoom', ${jsArg(curUrl)}, ${jsArg(curNote)})">📤 مشاركة إلى مجموعة</button>` : ''}
     </div>
@@ -12730,14 +12785,10 @@ async function saveLiveBroadcastSettings(p = 'lbs_', closeSheet = false) {
   render();
 }
 
-function openLiveBroadcastSettingsSheet() {
-  if (!isTeacher) return toast('إعدادات البث متاحة للمعلم فقط');
-  sheet(renderLiveBroadcastSettingsCard('sheet'));
-}
 
 async function publishZoomLiveNow() {
   if (!isTeacher) return toast('النشر متاح للمعلم فقط');
-  if (!liveSettings.zoomUrl) return openLiveBroadcastSettingsSheet();
+  if (!liveSettings.zoomUrl) { adminSection = 'settings'; teacherSettingsPage = 'notify'; show('admin'); return; }
   const res = await askModal('🔴 نشر بث Zoom الآن', [
     { id: 'title', label: 'عنوان لقاء Zoom', value: 'لقاء مباشر مع المعلم على Zoom' },
     { id: 'dest', type: 'select', label: 'وجهة النشر والأرشفة', value: liveSettings.defaultArchive || 'wisdom_live', options: [['wisdom_live', `📺 ${names.wisdomLive} (للجميع)`], ['maghazel', `✨ ${names.maghazelVault} (قافلة العشاق)`]] },
@@ -12875,7 +12926,7 @@ const audBadge=d.audience==='private'?'<span class="pill pill-gold">🔐 حضر�
 const canControl=isTeacher||partyData.hostUid===uid;
 if(partyIsKicked(d))return '<div class="card card-alert center"><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg> تم طردك من هذه الغرفة</h3><p class="muted small">لم يعد بإمكانك دخول هذه الغرفة حالياً.</p></div><button class="btn-sec" onclick="partyExitRoom()">← قائمة الغرف</button>';
 const amPartyMuted=partyIsMuted(d);
-const result=`<div class="row-between" style="margin-bottom:8px"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="17.5" cy="16" r="2.8"/></svg> ${esc(d.title)}</h2><button class="btn-xs btn-sec" onclick="partyExitRoom()">← قائمة الغرف</button></div><div class="card card-gold"><div class="row-between" style="margin-bottom:8px"><div class="row-wrap" style="gap:6px"><span id="partyConn" class="pill pill-green">متصل</span>${audBadge}<span id="partyClock" class="pill pill-muted">⏱️ ${partyFormatClock(partyCurrentPos(d))} ${d.playing?'▶':'⏸'}</span></div><span id="partyCount" class="pill pill-blue">حضور: 0</span></div>${partyEmbed(d)}<div class="row-wrap" style="margin-top:10px;gap:6px">${canControl?'<button class="btn-sm" onclick="partySync(true)">▶ تشغيل/إيقاف</button><button class="btn-xs btn-sec" onclick="partySeek(-15)">⏪ -15ث</button><button class="btn-xs btn-sec" onclick="partySeek(15)">⏩ +15ث</button><button class="btn-xs btn-rose" onclick="openPartyModerationModal()">🛡️ الكتم والطرد</button>':''}<button class="btn-sm btn-sapphire" onclick="openExternal(${jsArg(d.url)})">🚀 دخول الآن</button><button class="btn-sm btn-sec" onclick="saveLiveToNafahat(${jsArg(d.title)}, ${jsArg(d.url)}, '🌀 حضرة السماع')">✨ حفظ في ${esc(names.library)}</button><button class="btn-sm btn-sec" onclick="openArchiveRecordingSheet(${jsArg(d.title)}, ${jsArg(d.url)}, '🌀 حضرة السماع')">🏛️ أرشفة التسجيل</button><button class="btn-sm btn-sec" onclick="openShareToGroupSheet(${jsArg(d.title)}, ${jsArg(location.href)}, ${jsArg(d.audience==='private'?'تنبيه: هذه الغرفة خاصة بالمدعوين فقط':'انضم إلى حضرة السماع الآن')})">📤 مشاركة إلى مجموعة</button><button class="btn-sec btn-sm" onclick="copyText(location.href,'تم نسخ رابط الدعوة')">📋 نسخ رابط الدعوة</button><button class="btn-sec btn-sm" onclick="partyJitsi()">🎙️ غرفة صوت (Jitsi)</button></div><div class="card-soft small" style="margin-top:8px;border-color:rgba(167,139,250,0.4)">💡 <b>نصيحة للخصوصية بجانب Jitsi:</b> يمكنك كمنشئ للغرفة الخاصة وضع كلمة سر داخل غرفة Jitsi لحصر الدخول بالمدعوين فقط. <span class="muted">خدمة Jitsi خارجية وقد يُشارك رابطها خارج المدعوين إن لم تُحمَ بكلمة سر.</span></div><div class="divider"></div><h3>الحضور</h3><p class="muted small">الحضور تقريبي ويُحدّث دورياً؛ لا يُضمن الاتصال المستمر أو دقة حالة الاتصال.</p><div id="partyPeople" class="row-wrap"></div><h3>ردود الفعل</h3><div id="partyMuteNotice" class="${amPartyMuted?'':'hide'} card-soft small" style="border-color:rgba(124,41,72,0.45);margin:6px 0">🔇 أنت مكتوم في هذه الغرفة — يمكنك الاستماع والقراءة فقط حالياً.</div><div class="row-wrap">${['⭐','❤️','✨','🌀'].map(e=>`<button class="btn-sec btn-sm" onclick="partyReact('${e}')">${e}</button>`).join('')}</div><div id="partyReactions" class="row-wrap"></div><h3>الدردشة</h3><input id="partySearch" placeholder="بحث عربي في الرسائل" oninput="partyDraw()"><div id="partySearchMeta" class="muted small" style="margin:2px 0 6px"></div><div class="msgs" id="partyMsgs"></div><div class="row"><input id="partyText" maxlength="500" ${amPartyMuted?'disabled':''} placeholder="${amPartyMuted?'🔇 أنت مكتوم في هذه الغرفة':'اكتب رسالة أو رداً…'}" onkeydown="if(event.key==='Enter')partySend()"><button id="partySendBtn" class="btn-sm" ${amPartyMuted?'disabled':''} onclick="partySend()">إرسال</button></div></div>`;
+const result=`<div class="row-between" style="margin-bottom:8px"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="17.5" cy="16" r="2.8"/></svg> ${esc(d.title)}</h2><button class="btn-xs btn-sec" onclick="partyExitRoom()">← قائمة الغرف</button></div><div class="card card-gold"><div class="row-between" style="margin-bottom:8px"><div class="row-wrap" style="gap:6px"><span id="partyConn" class="pill pill-green">متصل</span>${audBadge}<span id="partyClock" class="pill pill-muted">⏱️ ${partyFormatClock(partyCurrentPos(d))} ${d.playing?'▶':'⏸'}</span></div><span id="partyCount" class="pill pill-blue">حضور: 0</span></div>${partyEmbed(d)}<div class="row-wrap" style="margin-top:10px;gap:6px">${canControl?'<button class="btn-sm" onclick="partySync(true)">▶ تشغيل/إيقاف</button><button class="btn-xs btn-sec" onclick="partySeek(-15)">⏪ -15ث</button><button class="btn-xs btn-sec" onclick="partySeek(15)">⏩ +15ث</button><button class="btn-xs btn-rose" onclick="openPartyModerationModal()">🛡️ الكتم والطرد</button>':''}<button class="btn-sm btn-sapphire" onclick="openExternal(${jsArg(d.url)})">🚀 دخول الآن</button><button class="btn-sm btn-sec" onclick="saveLiveToNafahat(${jsArg(d.title)}, ${jsArg(d.url)}, '🌀 حضرة السماع')">✨ حفظ في ${esc(names.library)}</button><button class="btn-sm btn-sec" onclick="openArchiveRecordingSheet(${jsArg(d.title)}, ${jsArg(d.url)}, '🌀 حضرة السماع')">🏛️ أرشفة التسجيل</button><button class="btn-sm btn-sec" onclick="openShareToGroupSheet(${jsArg(d.title)}, ${jsArg(location.href)}, ${jsArg(d.audience==='private'?'تنبيه: هذه الغرفة خاصة بالمدعوين فقط':'انضم إلى حضرة السماع الآن')})">📤 مشاركة إلى مجموعة</button><button class="btn-sec btn-sm" onclick="copyText(location.href,'تم نسخ رابط الدعوة')">📋 نسخ رابط الدعوة</button><button class="btn-sec btn-sm" onclick="partyJitsi()">🎙️ غرفة صوت (Jitsi)</button></div><div class="card-soft small" style="margin-top:8px;border-color:rgba(167,139,250,0.4)">💡 <b>نصيحة للخصوصية بجانب Jitsi:</b> يمكنك كمنشئ للغرفة الخاصة وضع كلمة سر داخل غرفة Jitsi لحصر الدخول بالمدعوين فقط. <span class="muted">خدمة Jitsi خارجية وقد يُشارك رابطها خارج المدعوين إن لم تُحمَ بكلمة سر.</span></div><div class="divider"></div><h3>الحضور</h3><p class="muted small">الحضور تقريبي ويُحدّث دورياً؛ لا يُضمن الاتصال المستمر أو دقة حالة الاتصال.</p><div id="partyPeople" class="row-wrap"></div><h3>ردود الفعل</h3><div id="partyMuteNotice" class="${amPartyMuted?'':'hide'} card-soft small" style="border-color:rgba(124,41,72,0.45);margin:6px 0">🔇 أنت مكتوم في هذه الغرفة — يمكنك الاستماع والقراءة فقط حالياً.</div><div class="row-wrap">${['⭐','❤️','✨','🌀'].map(e=>`<button class="btn-sec btn-sm" onclick="partyReact(${jsArg(e)})">${e}</button>`).join('')}</div><div id="partyReactions" class="row-wrap"></div><h3>الدردشة</h3><input id="partySearch" placeholder="بحث عربي في الرسائل" oninput="partyDraw()"><div id="partySearchMeta" class="muted small" style="margin:2px 0 6px"></div><div class="msgs" id="partyMsgs"></div><div class="row"><input id="partyText" maxlength="500" ${amPartyMuted?'disabled':''} placeholder="${amPartyMuted?'🔇 أنت مكتوم في هذه الغرفة':'اكتب رسالة أو رداً…'}" onkeydown="if(event.key==='Enter')partySend()"><button id="partySendBtn" class="btn-sm" ${amPartyMuted?'disabled':''} onclick="partySend()">إرسال</button></div></div>`;
 setTimeout(()=>partyJoin(),0);return result}
 function partySyncMuteUI(){const muted=partyIsMuted(partyData);const n=$('partyMuteNotice'),t=$('partyText'),b=$('partySendBtn');if(n)n.classList.toggle('hide',!muted);if(t){t.disabled=muted;t.placeholder=muted?'🔇 أنت مكتوم في هذه الغرفة':'اكتب رسالة أو رداً…'}if(b)b.disabled=muted}
 async function partyJoin(){if(!partyRoomId)return;const id=partyRoomId;clearInterval(partyClockTimer);partyClockTimer=setInterval(()=>{const cl=$('partyClock');if(cl&&partyData)cl.textContent='⏱️ '+partyFormatClock(partyCurrentPos(partyData))+' '+(partyData.playing?'▶':'⏸')},1000);if(demoMode){let x=partyDemoRead(id);x.attendees=x.attendees||[];const beat=()=>{const d=partyDemoRead(id);d.attendees=(d.attendees||[]).filter(a=>a.uid!==uid);d.attendees.push({uid,name:partyName(),at:Date.now()});partyDemoWrite(id,d)};beat();const upd=()=>{const q=partyDemoRead(id);if(q.room)partyData=q.room;if(partyIsKicked(partyData)){toast('🚫 تم طردك من هذه الغرفة');return partyExitRoom()}partySyncMuteUI();partyPaint(q.messages||[],q.reactions||[],q.attendees||[]);partyApply(q.room)};window.addEventListener('storage',upd);partyStopFns.push(()=>window.removeEventListener('storage',upd));partyTimer=setInterval(()=>{beat();upd()},60000);upd();return}const ref=partyRoomRef();try{const attendeeRef=ref.collection('attendees').doc(uid);const beat=()=>attendeeRef.set({uid,name:partyName(),at:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>partyLost());await beat();partyStopFns.push(()=>attendeeRef.delete().catch(()=>{}));partyTimer=setInterval(beat,60000);partyStopFns.push(ref.onSnapshot(s=>{if(!s.exists)return;partyData={...s.data(),url:partyPrivateUrl};if(partyIsKicked(partyData)){toast('🚫 تم طردك من هذه الغرفة');return partyExitRoom()}partySyncMuteUI();partyApply(partyData);partyDraw()},err=>{if(err&&err.code==='permission-denied'){toast('🚫 لم يعد لديك إذن الوصول لهذه الغرفة');return partyExitRoom()}partyLost()}));['messages','reactions','attendees'].forEach(c=>partyStopFns.push(ref.collection(c).orderBy('at','desc').limit(c==='attendees'?200:100).onSnapshot(q=>{const a=q.docs.map(z=>({id:z.id,...z.data()}));const old=window.partyLists||{};old[c]=a;window.partyLists=old;partyPaint(old.messages||[],old.reactions||[],old.attendees||[])},()=>partyLost())))}catch(e){partyLost()}}
@@ -13175,7 +13226,7 @@ function renderGroupLinksSettingCard16() {
     return `<div class="card-soft" style="margin-top:8px">
       <div class="row-between" style="gap:8px;flex-wrap:wrap"><b>${esc(g.icon || '🤝')} ${esc(g.name || '')}</b><span class="pill ${en && g.url ? 'pill-green' : 'pill-muted'}">${en && g.url ? 'مفعّلة' : 'بدون رابط ظاهر'}</span></div>
       <div class="field"><label>الاسم</label><input id="gl16_name_${esc(g.id)}" maxlength="80" value="${esc(g.name || '')}"></div>
-      <div class="field"><label>الرابط</label><input id="gl16_url_${esc(g.id)}" type="url" dir="ltr" style="text-align:right" value="${esc(g.url || g.draftUrl || '')}" placeholder="https://…"></div>
+      <div class="field"><label>الرابط</label><input id="gl16_url_${esc(g.id)}" type="url" dir="ltr" style="text-align:right" value="${esc(g.url || '')}" placeholder="https://…"></div>
       <div class="row-between" style="gap:8px;flex-wrap:wrap"><label class="small" style="margin:0"><input type="checkbox" id="gl16_en_${esc(g.id)}" ${en ? 'checked' : ''} style="width:auto"> تفعيل الرابط للطلاب</label><button type="button" class="btn-xs btn-sec" onclick="saveGroupLink16(${jsArg(g.id)})">💾 حفظ</button></div>
     </div>`;
   }).join('');
@@ -13191,7 +13242,7 @@ function renderGroupLinksSettingCard16() {
 async function persistGroupLink16(g) {
   if (demoMode) return Store.setDoc('config/groups', { items: groupsList });
   await Store.setDoc('links/' + g.id, { url: g.linkEnabled === false ? '' : (g.url || ''), tier: g.tier, kickedMemberIds: Array.isArray(g.kickedMemberIds) ? g.kickedMemberIds : [], mutedMemberIds: Array.isArray(g.mutedMemberIds) ? g.mutedMemberIds : [] });
-  await Store.setDoc('config/groupMetadata', { items: groupsList.map(({ url, kickedMemberIds, mutedMemberIds, _kicked, ...metadata }) => metadata) });
+  await Store.setDoc('config/groupMetadata', { items: groupsList.map(({ url, draftUrl, kickedMemberIds, mutedMemberIds, _kicked, ...metadata }) => metadata) });
 }
 async function saveGroupLink16(id) {
   if (!isTeacher) return;
@@ -13202,7 +13253,7 @@ async function saveGroupLink16(id) {
   const url = String(urlEl ? urlEl.value : g.url || '').trim();
   if (!name) return toast('اسم المجموعة مطلوب');
   if (url && !/^https:\/\//i.test(url)) return toast('الرابط يجب أن يبدأ بـ https://');
-  g.name = name; g.url = url; g.draftUrl = url; g.linkEnabled = enEl ? !!enEl.checked : true;
+  g.name = name; g.url = url; g.linkEnabled = enEl ? !!enEl.checked : true;
   try { await persistGroupLink16(g); toast('تم حفظ رابط المجموعة ✅'); render(); }
   catch (e) { console.error('تعذر حفظ رابط المجموعة', e); toast('تعذر حفظ رابط المجموعة.'); }
 }
@@ -13213,7 +13264,7 @@ async function addGroupLink16() {
   const url = String(urlEl ? urlEl.value : '').trim();
   if (!name) return toast('اسم المجموعة مطلوب');
   if (url && !/^https:\/\//i.test(url)) return toast('الرابط يجب أن يبدأ بـ https://');
-  const g = { id: 'grp_' + Date.now().toString(36), name, icon: '🤝', desc: '', tier: tierEl ? String(tierEl.value || 'approved') : 'approved', url, draftUrl: url, linkEnabled: enEl ? !!enEl.checked : true };
+  const g = { id: 'grp_' + Date.now().toString(36), name, icon: '🤝', desc: '', tier: tierEl ? String(tierEl.value || 'approved') : 'approved', url, linkEnabled: enEl ? !!enEl.checked : true };
   groupsList.push(g);
   try { await persistGroupLink16(g); toast('تمت إضافة المجموعة ✅'); render(); }
   catch (e) { console.error('تعذر إضافة المجموعة', e); toast('تعذر إضافة المجموعة.'); }
@@ -13286,8 +13337,8 @@ async function openPaymentCheckout(item){
   if(!uid||!me||typeof me!=='object')return toast('يرجى تسجيل الدخول قبل تقديم طلب التحويل.');
   let methods=[];
   try{methods=await loadEnabledManualMethods();}catch(e){console.error('تعذر تحميل وسائل التحويل',e);}
-  let gwEndpoint='';
-  try{ const _gw=await Store.getDoc('config/paymentGateway'); if(_gw&&paymentHttps(_gw.serverEndpoint||'')) gwEndpoint=paymentCleanUrl(_gw.serverEndpoint); }catch(_){}
+  let gwEndpoint='',gwEnabled=false;
+  try{ const _gw=await Store.getDoc('config/paymentGateway'); if(_gw&&_gw.enabled===true){gwEnabled=true;if(paymentHttps(_gw.serverEndpoint||''))gwEndpoint=paymentCleanUrl(_gw.serverEndpoint);} }catch(_){}
   const id='manual_'+uidGen().replace(/[^A-Za-z0-9_-]/g,'');
   const escv=v=>esc(String(v==null?'':v));
   const methodLabel=m=>String(m.title||'تحويل يدوي');
@@ -13320,7 +13371,7 @@ async function openPaymentCheckout(item){
   function renderMethod(){
     const m=selected(); if(!m){details.innerHTML='';send.disabled=true;return;}
     const fields=paymentFields(m.fields);
-    details.innerHTML=`<h3>${escv(methodLabel(m))}</h3>${m.instructions?`<p>${lines(String(m.instructions).slice(0,1600))}</p>`:''}${fields.map(f=>{const serverEndpoint=paymentServerEndpointField(f)?paymentCleanUrl(f.value):'';if(serverEndpoint&&paymentHttps(serverEndpoint))return '<div class="card-soft"><div class="muted">'+escv(f.label)+'</div><button class="btn-sec" type="button" data-pay-server="'+escv(serverEndpoint)+'" style="display:block;width:100%;text-align:center;margin-top:6px;padding:11px 14px;border-radius:12px">ادفع عبر السيرفر الآمن</button><p class="muted small">يفتح صفحة دفع المزوّد الرسمية، ويصل تأكيد الدفع إلى التطبيق تلقائياً عبر السيرفر بعد إتمامه.</p></div>';const officialLink=paymentOfficialLinkField(f)?paymentCleanUrl(f.value):'';if(officialLink&&paymentHttps(officialLink))return `<div class="card-soft"><div class="muted">${escv(f.label)}</div><a class="btn-sec" style="display:block;text-align:center;text-decoration:none;margin-top:6px;padding:11px 14px;border-radius:12px" href="${escv(officialLink)}" target="_blank" rel="noopener noreferrer">فتح رابط الدفع الرسمي</a></div>`;return `<div class="card-soft"><div class="muted">${escv(f.label)}</div><div class="row-between"><b style="overflow-wrap:anywhere">${escv(f.value)}</b><button class="btn-xs btn-sec" type="button" data-copy="${escv(f.value)}">نسخ</button></div></div>`;}).join('')}${m.agentName?`<p>الوكيل: ${escv(m.agentName)}</p>`:''}${(!fields.some(f=>paymentServerEndpointField(f))&&gwEndpoint)?'<div class="card-soft"><div class="muted">الدفع عبر السيرفر</div><button class="btn-sec" type="button" data-pay-server="'+escv(gwEndpoint)+'" style="display:block;width:100%;text-align:center;margin-top:6px;padding:11px 14px;border-radius:12px">ادفع عبر السيرفر الآمن</button><p class="muted small">يفتح صفحة دفع المزوّد الرسمية، ويصل تأكيد الدفع إلى التطبيق تلقائياً عبر السيرفر بعد إتمامه.</p></div>':''}${m.qrUrl&&paymentHttps(m.qrUrl)?`<p><a href="${escv(m.qrUrl)}" target="_blank" rel="noopener noreferrer">عرض صورة QR لتعليمات الاستلام</a></p>`:''}`;
+    details.innerHTML=`<h3>${escv(methodLabel(m))}</h3>${m.instructions?`<p>${lines(String(m.instructions).slice(0,1600))}</p>`:''}${fields.map(f=>{const serverEndpoint=paymentServerEndpointField(f)?paymentCleanUrl(f.value):'';if(gwEnabled&&serverEndpoint&&paymentHttps(serverEndpoint))return '<div class="card-soft"><div class="muted">'+escv(f.label)+'</div><button class="btn-sec" type="button" data-pay-server="'+escv(serverEndpoint)+'" style="display:block;width:100%;text-align:center;margin-top:6px;padding:11px 14px;border-radius:12px">ادفع عبر السيرفر الآمن</button><p class="muted small">يفتح صفحة دفع المزوّد الرسمية، ويصل تأكيد الدفع إلى التطبيق تلقائياً عبر السيرفر بعد إتمامه.</p></div>';const officialLink=paymentOfficialLinkField(f)?paymentCleanUrl(f.value):'';if(officialLink&&paymentHttps(officialLink))return `<div class="card-soft"><div class="muted">${escv(f.label)}</div><a class="btn-sec" style="display:block;text-align:center;text-decoration:none;margin-top:6px;padding:11px 14px;border-radius:12px" href="${escv(officialLink)}" target="_blank" rel="noopener noreferrer">فتح رابط الدفع الرسمي</a></div>`;return `<div class="card-soft"><div class="muted">${escv(f.label)}</div><div class="row-between"><b style="overflow-wrap:anywhere">${escv(f.value)}</b><button class="btn-xs btn-sec" type="button" data-copy="${escv(f.value)}">نسخ</button></div></div>`;}).join('')}${m.agentName?`<p>الوكيل: ${escv(m.agentName)}</p>`:''}${(!fields.some(f=>paymentServerEndpointField(f))&&gwEndpoint)?'<div class="card-soft"><div class="muted">الدفع عبر السيرفر</div><button class="btn-sec" type="button" data-pay-server="'+escv(gwEndpoint)+'" style="display:block;width:100%;text-align:center;margin-top:6px;padding:11px 14px;border-radius:12px">ادفع عبر السيرفر الآمن</button><p class="muted small">يفتح صفحة دفع المزوّد الرسمية، ويصل تأكيد الدفع إلى التطبيق تلقائياً عبر السيرفر بعد إتمامه.</p></div>':''}${m.qrUrl&&paymentHttps(m.qrUrl)?`<p><a href="${escv(m.qrUrl)}" target="_blank" rel="noopener noreferrer">عرض صورة QR لتعليمات الاستلام</a></p>`:''}`;
     details.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copyText(b.getAttribute('data-copy'),'تم نسخ بيانات الاستلام')));
     details.querySelectorAll('[data-pay-server]').forEach(b=>b.addEventListener('click',async()=>{
       const m2=selected(); if(!m2||busy)return;
@@ -13365,7 +13416,7 @@ async function openPaymentCheckout(item){
     if(!savedOrder)return;
     const text=`تقرير تحويل يدوي\nالاسم: ${savedOrder.name}\nالبريد: ${savedOrder.email}\nالعنصر: ${savedOrder.item}\nالمبلغ: ${savedOrder.amount.toFixed(2)} ${savedOrder.currency}\nالوسيلة: ${savedOrder.paymentMethod}\nمرجع الحوالة: ${savedOrder.paymentReference}\nالهاتف: ${savedOrder.phone||'غير محدد'}\nملاحظة: ${savedOrder.note||'لا توجد'}\n\nالإيصال إن وجد يُرفق يدويًا في واتساب.`;
     $p('_report').value=text;$p('_report_box').style.display='';
-    const pay=await Store.getDoc('config/pay'),teacherPhone=String(pay.whatsapp||(typeof TEACHER_WHATSAPP!=='undefined'?TEACHER_WHATSAPP:'')).replace(/\D/g,'').slice(0,20);
+    const pay=await Store.getDoc('config/pay'); await loadContactNumbers(); const teacherPhone=transferWhatsAppNumber(pay);
     const teacher=$p('_teacher');teacher.disabled=!teacherPhone;teacher.onclick=()=>{if(demoMode)return toast('وضع المعاينة: التقرير ظاهر هنا فقط.');window.open('https://wa.me/'+teacherPhone+'?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');};
     $p('_copy').onclick=()=>copyText(text,'تم نسخ تقرير التحويل');
     const agentPhone=String(savedMethod&&savedMethod.agentWhatsapp||'').replace(/\D/g,'').slice(0,20),agent=$p('_agent');
@@ -13987,7 +14038,7 @@ function chLearnHtml() {
     squares += `<div class="${cls}" role="img" aria-label="${esc(label)}">${coord}${p ? `<span class="ch-pc ${p.c}" aria-hidden="true">${CH_GLYPH[p.c + p.t]}</span>` : ''}</div>`;
   }
   const picker = ['p','n','b','r','q','k'].map(t =>
-    `<button type="button" class="ch-learn-pick ${a.piece === t ? 'on' : ''}" data-chess-learn-piece="${t}" aria-pressed="${a.piece === t}" onclick="chLearnSetPiece('${t}')"><span class="ch-pc ${a.color}" aria-hidden="true">${CH_GLYPH[a.color + t]}</span><small>${CH_NAMES[t]}</small></button>`).join('');
+    `<button type="button" class="ch-learn-pick ${a.piece === t ? 'on' : ''}" data-chess-learn-piece="${t}" aria-pressed="${a.piece === t}" onclick="chLearnSetPiece(${jsArg(t)})"><span class="ch-pc ${a.color}" aria-hidden="true">${CH_GLYPH[a.color + t]}</span><small>${CH_NAMES[t]}</small></button>`).join('');
   let nMove = 0, nCap = 0, nCastle = 0;
   for (const d of a.dest.values()) { if (d.type === 'move') nMove++; else if (d.type === 'capture') nCap++; else if (d.type === 'castle') nCastle++; }
   const counts = `في هذا الموضع: ${nMove} مربعات حركة خضراء${nCap ? '، و' + nCap + ' أسر ممكن' : ''}${nCastle ? '، و' + nCastle + ' تبييت ذهبي' : ''}، و${a.block.size} قطعة صديقة تحجب الطريق.`;
@@ -14035,11 +14086,11 @@ function viewChess() {
     const cls = 'ch-sq ' + (((x + y) % 2 === 0) ? 'light' : 'dark') + (isSel ? ' sel' : '') + (mv ? ' target' : '') + (isCap ? ' cap' : '') + (mv && mv.castle ? ' castle' : '') + (isLast ? ' last' : '') + (checkSq === x + ',' + y ? ' chk' : '');
     const coord = (x === xs[0] ? `<span class="ch-coord rk">${8 - y}</span>` : '') + (y === ys[7] ? `<span class="ch-coord fl">${'abcdefgh'[x]}</span>` : '');
     const label = sq + (p ? ' ' + (p.c === 'w' ? 'أبيض' : 'أسود') + ' ' + CH_NAMES[p.t] : '');
-    squares += `<button type="button" class="${cls}" data-square="${sq}" aria-label="${label}" onclick="chSquareClick('${sq}')">${coord}${p ? `<span class="ch-pc ${p.c}" aria-hidden="true">${CH_GLYPH[p.c + p.t]}</span>` : ''}</button>`;
+    squares += `<button type="button" class="${cls}" data-square="${sq}" aria-label="${label}" onclick="chSquareClick(${jsArg(sq)})">${coord}${p ? `<span class="ch-pc ${p.c}" aria-hidden="true">${CH_GLYPH[p.c + p.t]}</span>` : ''}</button>`;
   }
   const promoHtml = st.promoPending ? `<div class="card-soft center" style="margin-top:10px">
       <b>🎉 ترقية البيدق!</b><div class="muted small">اختر القطعة التي يتحول إليها:</div>
-      <div class="chess-promo">${['q','r','b','n'].map(t => `<button type="button" class="btn-sec" data-chess-promo="${t}" onclick="chPromoPick('${t}')" aria-label="ترقية إلى ${CH_NAMES[t]}"><span class="ch-pc ${st.turn}">${CH_GLYPH[st.turn + t]}</span></button>`).join('')}</div>
+      <div class="chess-promo">${['q','r','b','n'].map(t => `<button type="button" class="btn-sec" data-chess-promo="${t}" onclick="chPromoPick(${jsArg(t)})" aria-label="ترقية إلى ${CH_NAMES[t]}"><span class="ch-pc ${st.turn}">${CH_GLYPH[st.turn + t]}</span></button>`).join('')}</div>
     </div>` : '';
   const logHtml = st.log.length
     ? st.log.map((e, i) => `<div data-chess-log-entry="${i + 1}">${i + 1}. ${e.c === 'w' ? '⚪' : '⚫'} ${esc(e.text)}</div>`).join('')
@@ -14313,7 +14364,7 @@ async function chRemoteRefreshWaitingList() {
     el.innerHTML = list.length
       ? list.map(d => `<div class="row-wrap" style="justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border-soft)">
           <span><b>${esc(String(d.name || 'لاعب'))}</b> <span class="muted small">• بانتظار خصم</span></span>
-          <button type="button" class="btn-xs" data-chess-join-room="${esc(String(d.roomId))}" onclick="chRemoteJoinRoom('${String(d.roomId).replace(/'/g, '')}')">انضم ⚔️</button>
+          <button type="button" class="btn-xs" data-chess-join-room="${esc(String(d.roomId))}" onclick="chRemoteJoinRoom(${jsArg(d.roomId)})">انضم ⚔️</button>
         </div>`).join('')
       : '<span class="muted small">لا غرف عامة بانتظار لاعب الآن — أنشئ غرفة عامة وانتظر خصمًا مسجلًا من أي مكان 🌐</span>';
     return list;
@@ -14377,7 +14428,7 @@ function chRemotePanelHtml(st) {
     <div class="chess-code" dir="ltr" data-chess-room-code="${esc(rs.code)}">${esc(rs.code)}</div>
     <div class="muted small" style="margin-top:4px">أنت: ${roleName} • الخصم: ${esc(rs.opponentName || 'بانتظار الانضمام…')} • الحالة: ${statusText}</div>
     <div class="row-wrap" style="justify-content:center;margin-top:8px">
-      <button type="button" class="btn-sm btn-sec" onclick="copyText('${esc(rs.code)}', 'تم نسخ رمز الغرفة ✅')">📋 نسخ الرمز</button>
+      <button type="button" class="btn-sm btn-sec" onclick="copyText(${jsArg(rs.code)}, 'تم نسخ رمز الغرفة ✅')">📋 نسخ الرمز</button>
       <button type="button" class="btn-sm btn-sec" onclick="chRemoteSyncNow(false)">🔄 مزامنة الآن</button>
       ${rs.roomStatus === 'playing' ? '<button type="button" class="btn-sm btn-sec" onclick="chRemoteResign()">🏳️ استقالة</button>' : ''}
       <button type="button" class="btn-sm btn-sec" onclick="chRemoteLeave()">${isWaitingHost ? '🗑️ إلغاء الانتظار' : 'مغادرة الغرفة'}</button>
