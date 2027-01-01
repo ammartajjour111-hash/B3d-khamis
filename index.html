@@ -1755,7 +1755,7 @@ function makeSeedDemo() {
       member_1: { name: 'نور الهدى', email: 'nour@example.com', phone: '+962791234567', facebook: 'https://facebook.com/nour.alhuda.sy', status: 'pending', createdAt: now - 2*3600000, requestCode: 'B3D-8429', teacherNote: '', referredBy: { code: 'B3D-3690', uid: 'sub_1', name: 'عضو تجريبي من قافلة العشاق', facebookProfile: 'https://facebook.com/example.profile' } }
     },
     mods: {
-      mod_1: { approve: true, dailyPosts: true }
+      mod_1: { approve: true, dailyPosts: true, mediaList: true }
     },
     joins: {
       member_1: { uid: 'member_1', at: now - 2*3600000 }
@@ -2207,7 +2207,7 @@ const CATALOG_TERMS = `<div class="card-soft small" style="line-height:1.9">
 
 // ==================== 5. APP STATE ====================
 let uid = null, currentEmail = '', me = {}, isTeacher = false;
-let modPerms = { approve: false, dailyPosts: false, supportInbox: false, partyHost: false, fbImport: false };
+let modPerms = { approve: false, dailyPosts: false, supportInbox: false, partyHost: false, fbImport: false, mediaList: false };
 let names = { ...DEFAULT_NAMES };
 let liveSettings = { ...DEFAULT_LIVE_SETTINGS };
 let appTheme = { ...DEFAULT_APP_THEME };
@@ -3142,6 +3142,7 @@ let expiryAlertShown = false;
 
 const hasActiveTelegram = (u = me) => isTeacher || (toMs(u.telegramUntil) > Date.now());
 const isModAny = () => !isTeacher && (modPerms.approve || modPerms.dailyPosts || modPerms.supportInbox || modPerms.partyHost);
+const canOrganizeMedia = () => !memberPreview && (isTeacher || !!(modPerms && modPerms.mediaList));
 
 // ==================== 6. YOUTUBE & MEDIA URL PARSERS ====================
 function extractYouTubeId(url) {
@@ -5082,7 +5083,7 @@ async function syncCoreData(force = false) {
       return { ...g, name: legacyName || g.name, url: legacyUrl || g.url };
     });
   }
-  modPerms = { approve: !!mDoc.approve, dailyPosts: !!mDoc.dailyPosts, supportInbox: !!mDoc.supportInbox, partyHost: !!mDoc.partyHost, fbImport: !!mDoc.fbImport };
+  modPerms = { approve: !!mDoc.approve, dailyPosts: !!mDoc.dailyPosts, supportInbox: !!mDoc.supportInbox, partyHost: !!mDoc.partyHost, fbImport: !!mDoc.fbImport, mediaList: !!mDoc.mediaList };
   coreSyncedForUid = uid;
   coreSyncedAt = Date.now();
   // Write profile name once per session/name-change in the background (never blocks every tap!)
@@ -5304,7 +5305,7 @@ async function render() {
   if (!demoMode && !hasEnteredThisSession()) {
     const mDocQuick = await Store.getDoc('mods/' + uid).catch(() => ({}));
     if (mySeq !== b3dRenderSeq) return;
-    modPerms = { approve: !!mDocQuick.approve, dailyPosts: !!mDocQuick.dailyPosts, supportInbox: !!mDocQuick.supportInbox, partyHost: !!mDocQuick.partyHost, fbImport: !!mDocQuick.fbImport };
+    modPerms = { approve: !!mDocQuick.approve, dailyPosts: !!mDocQuick.dailyPosts, supportInbox: !!mDocQuick.supportInbox, partyHost: !!mDocQuick.partyHost, fbImport: !!mDocQuick.fbImport, mediaList: !!mDocQuick.mediaList };
     return renderQuickReturnGate();
   }
   if (new URLSearchParams(location.search).has('party') && tab !== 'party') { partyRoomId = new URLSearchParams(location.search).get('party') || ''; tab = 'party'; }
@@ -6077,7 +6078,7 @@ async function encBackupImport(input) {
 const SUGGESTED_MEDIA_DEFAULTS = [
   {
     id: 'yunus_emre', title: 'يونس ايمره', kind: 'مسلسل', lang: 'مدبلج عربي',
-    desc: 'المسلسل التركي التاريخي عن رحلة يونس ايمره في طلب الحقيقة والتصوّف في زمن الغزو المغولي، بموسمين وبالصوت العربي على tabii. الحلقات الجديدة المدبلجة عربيًا تظهر على صفحة tabii الرسمية تلقائيًا فور نزولها — افتح صفحة المسلسل، بلا تحديث للتطبيق. وصفحة TRT1 الرسمية مرجع الحلقات الأصلية.',
+    desc: '',
     url: 'https://www.tabii.com/ar/detail/2013/yunus-emre',
     urlLabel: 'المشاهدة على tabii — صوت عربي',
     extraLinks: [
@@ -6135,22 +6136,21 @@ episodes: [
   },
   {
     id: 'forty_rules_of_love', title: 'قواعد العشق الأربعون', kind: 'مسلسل', lang: 'معلّق',
-    desc: 'مسلسل سوري باللغة الفصحى. روابط المشاهدة تُضاف من المعلم عند توفر مصدر رسمي.',
+    desc: '',
     url: '', urlLabel: '', extraLinks: [], image: '', pending: true,
-    pendingNote: 'بانتظار رابط مشاهدة رسمي من إضافة المعلم.'
+    pendingNote: ''
   },
   {
     id: 'somuncu_baba', title: 'الأب الخباز', kind: 'فيلم', lang: 'مترجم عربي',
-    desc: 'Somuncu Baba: Aşkın Sırrı (2016)، بإنتاج مشترك لـ TRT. المتاح عربيًا مترجم بصوت تركي من مصادر غير رسمية، ولم يُعثر على مدبلج رسمي على tabii/TRT؛ بلا وسم مدبلج وبلا تضمين فيديو غير رسمي — رابط المشاهدة من إضافة المعلم أو مصدر رسمي لاحق.',
+    desc: '',
     url: '', urlLabel: '', extraLinks: [], image: '', pending: true,
-    pendingNote: 'مترجم عربي بصوت تركي — لا يوجد مدبلج رسمي؛ رابط المشاهدة من إضافة المعلم أو مصدر رسمي لاحق، من دون تضمين فيديو غير رسمي.'
+    pendingNote: ''
   },
   {
     id: 'ammar_iranian_candidate', title: 'رسالة إلى الله', kind: 'فيلم قصير', lang: 'معلّق',
-    desc: 'خدا می‌آید (God Will Come)، فيلم قصير لمجيد مجيدي (1374 / 1996) عن محسن ومعصومة يكتبان رسالة إلى الله لأجل أمهما المريضة. وهذا هو الفيلم المقصود هنا.',
+    desc: '',
     url: '', urlLabel: '', extraLinks: [], image: '', pending: true,
-    pillLabel: 'عربي العنوان — نسخ عربية متداولة، دبلجة رسمية غير مؤكدة', linkFrom: 'teacher',
-    pendingNote: 'بلا وسم مدبلج وبلا رابط غير رسمي؛ رابط المشاهدة من إضافة المعلم.'
+    pendingNote: ''
   }
 ];
 const SUGGESTED_MEDIA_KEY = 'b3d_suggested_media_v1';
@@ -6182,7 +6182,7 @@ function saveSuggestedCustom(list) {
   if (memberPreview) return;
   const clean = (Array.isArray(list) ? list : []).filter(suggestedMediaLangAllowed);
   try { localStorage.setItem(SUGGESTED_MEDIA_KEY, JSON.stringify(clean)); } catch (e) {}
-  if (!demoMode && isTeacher && typeof Store !== 'undefined' && Store.setDoc) {
+  if (!demoMode && canOrganizeMedia() && typeof Store !== 'undefined' && Store.setDoc) {
     Store.setDoc('config/suggestedMedia', { items: clean, updatedAt: Date.now() }, true).catch(() => {});
   }
 }
@@ -6190,7 +6190,7 @@ function saveSuggestedLibrary(list) {
   if (memberPreview) return;
   const clean = [{ id: SUGGESTED_MEDIA_FULL_ID, title: '', kind: '', lang: 'معلّق', url: '', pending: true }].concat((Array.isArray(list) ? list : []).filter(x => x && x.id !== SUGGESTED_MEDIA_FULL_ID && suggestedMediaLangAllowed(x)));
   try { localStorage.setItem(SUGGESTED_MEDIA_KEY, JSON.stringify(clean)); } catch (e) {}
-  if (!demoMode && isTeacher && typeof Store !== 'undefined' && Store.setDoc) {
+  if (!demoMode && canOrganizeMedia() && typeof Store !== 'undefined' && Store.setDoc) {
     Store.setDoc('config/suggestedMedia', { items: clean, updatedAt: Date.now() }, true).catch(() => toast('حُفظ على هذا الجهاز فقط — تعذّر الحفظ السحابي'));
   }
 }
@@ -6254,7 +6254,7 @@ function suggestedMediaCardHtml(item) {
   const episodesPanel = (!pending && isSeries)
     ? `<div class="sm-episodes"${seriesOpen ? '' : ' hidden'}>${episodes.length ? episodes.map(ep => `<div class="sm-episode"><span>${esc(ep.title)}</span><a class="btn-sm sm-watch" href="${esc(ep.url)}" target="_blank" rel="noopener noreferrer">المشاهدة</a></div>`).join('') : '<p class="muted small" style="margin:0">لا توجد حلقات بعد.</p>'}</div>`
     : '';
-  const delBtn = (isTeacher && !memberPreview)
+  const delBtn = canOrganizeMedia()
     ? `<button type="button" class="btn-sm btn-sec" onclick="editSuggestedMedia(${jsArg(item.id)})">✏️ تعديل</button><button type="button" class="btn-sm btn-rose" onclick="removeSuggestedMedia(${jsArg(item.id)})">حذف</button>` : '';
   return `<article class="suggested-media-card ${pending ? 'sm-pending' : ''}">
       ${thumb}
@@ -6276,24 +6276,23 @@ function suggestedMediaSectionHtml() {
       <div class="row-between" style="flex-wrap:wrap;gap:6px">
         <div>
           <h3 style="margin:0">🎬 الأفلام والمسلسلات</h3>
-          <p class="muted small" style="margin:4px 0 0">مدبلج عربي أو مترجم عربي حسب حالة كل عنوان — روابط مشاهدة فقط تفتح خارج التطبيق، من دون رفع فيديو داخله.</p>
         </div>
         
       </div>
-      ${isTeacher && !memberPreview ? `<div class="row-wrap" style="gap:6px;margin-top:8px"><button type="button" class="btn-xs" onclick="openSuggestedMediaForm()">＋ إضافة عنوان جديد</button></div>` : ''}
+      ${canOrganizeMedia() ? `<div class="row-wrap" style="gap:6px;margin-top:8px"><button type="button" class="btn-xs" onclick="openSuggestedMediaForm()">＋ إضافة عنوان جديد</button></div>` : ''}
       <div class="suggested-media-grid">${items.map(suggestedMediaCardHtml).join('')}</div>
     </div>`;
 }
 function removeSuggestedMedia(id) {
   if (previewBlock('حذف العنوان')) return;
-  if (!isTeacher) return toast('التعديل والحذف في هذه المكتبة للمعلم فقط');
+  if (!canOrganizeMedia()) return toast('تنظيم هذه القائمة للمعلم والمشرفين المخوّلين فقط');
   saveSuggestedLibrary(suggestedMediaCurrentList().filter(x => x.id !== id));
   toast('تم الحذف ✅'); render();
 }
 function editSuggestedMedia(id) { openSuggestedMediaForm(id); }
 function openSuggestedMediaForm(editId) {
   if (previewBlock(editId ? 'تعديل العنوان' : 'إضافة عنوان جديد')) return;
-  if (!isTeacher) return toast('التعديل في هذه المكتبة للمعلم فقط');
+  if (!canOrganizeMedia()) return toast('تنظيم هذه القائمة للمعلم والمشرفين المخوّلين فقط');
   const editing = editId ? suggestedMediaCurrentList().find(x => x.id === editId) : null;
   if (editId && !editing) return toast('العنوان غير موجود');
   const m = sheet(`<h3>${editing ? '✏️ تعديل العنوان' : '＋ إضافة عنوان جديد'}</h3>
@@ -9179,6 +9178,7 @@ async function viewAdmin() {
         ${modPerms.approve ? '<span class="pill pill-green">✅ قبول/رفض الانضمام</span>' : ''}
         ${modPerms.dailyPosts ? '<span class="pill pill-gold">✅ نشر المنشورات اليومية</span>' : ''}
         ${modPerms.fbImport ? '<span class="pill pill-blue">📘 استيراد يدوي من فيسبوك</span>' : ''}
+        ${modPerms.mediaList ? '<span class="pill pill-gold">🎬 تنظيم الأفلام والمسلسلات</span>' : ''}
       </div>
       <div class="tabs">${modTabs.map(([k, l]) => `<button class="${modSection === k ? 'on' : ''}" onclick="modSection=${jsArg(k)};render()">${l}</button>`).join('')}</div>
       ${body}`;
@@ -9355,7 +9355,7 @@ async function viewAdmin() {
       </div>` +
       (filtered.length ? filtered.map(d => {
         const u = { ...d.data(), teacherNote: noteMap[d.id] || '' }, mp = modsMap[d.id] || {};
-        const isM = mp.approve || mp.dailyPosts || mp.supportInbox || mp.partyHost;
+        const isM = mp.approve || mp.dailyPosts || mp.supportInbox || mp.partyHost || mp.mediaList;
         const isPending = (u.status || 'pending') === 'pending';
         const isBanned = u.status === 'banned';
         const isMuted = !!u.mutedGlobal;
@@ -9400,6 +9400,7 @@ async function viewAdmin() {
             <button class="toggle ${mp.supportInbox ? 'on' : ''}" onclick="toggleModPerm(${jsArg(d.id)},'supportInbox',${!mp.supportInbox})"></button>
           </div>
           <div class="switch-row"><div><b class="small">🌀 إنشاء وإدارة غرف حضرة السماع</b><div class="muted" style="font-size:11px">صلاحية إنشاء الغرف ومزامنتها</div></div><button class="toggle ${mp.partyHost ? 'on' : ''}" onclick="toggleModPerm(${jsArg(d.id)},'partyHost',${!mp.partyHost})"></button></div>
+          <div class="switch-row"><div><b class="small">🎬 تنظيم قائمة الأفلام والمسلسلات</b><div class="muted" style="font-size:11px">إضافة وتعديل وحذف العناوين وروابط الحلقات في المكتبة فقط</div></div><button class="toggle ${mp.mediaList ? 'on' : ''}" onclick="toggleModPerm(${jsArg(d.id)},'mediaList',${!mp.mediaList})"></button></div>
           <div class="switch-row"><div><b class="small">📘 السماح بالنسخ اليدوي من مجموعات النسخ</b><div class="muted" style="font-size:11px">مطفأ افتراضيًا — يسمح لهذا المشرف فقط بلصق وحفظ المنشورات المنقولة يدويًا من مجموعات النسخ المخصصة له بالأسفل في الأرشيف، ويُعاد التحقق عند كل حفظ فيتوقف فورًا عند إلغائه. لا يمنحه أي صلاحية إدارية أخرى، ولا يستطيع المشرف تفعيله لنفسه.</div></div><button class="toggle ${mp.fbImport ? 'on' : ''}" onclick="toggleModPerm(${jsArg(d.id)},'fbImport',${!mp.fbImport})"></button></div>
           ${mp.fbImport ? renderModCopySourceAssignHtml(d.id, mp) : ''}
         </details>`;
@@ -9929,7 +9930,7 @@ async function loadCopySources(force) {
       }
     } else if (!isTeacher && uid && !memberPreview) {
       const mod = await Store.getDoc('mods/' + uid, { fresh: !!force }).catch(() => null);
-      modPerms = { ...modPerms, fbImport: !!(mod && mod.fbImport), fbCopySourceIds: Array.isArray(mod && mod.fbCopySourceIds) ? mod.fbCopySourceIds : [] };
+      modPerms = { ...modPerms, fbImport: !!(mod && mod.fbImport), mediaList: !!(mod && mod.mediaList), fbCopySourceIds: Array.isArray(mod && mod.fbCopySourceIds) ? mod.fbCopySourceIds : [] };
       if (modPerms.fbImport) {
         const assigned = modPerms.fbCopySourceIds.slice(0, 20);
         const docs = await Promise.all(assigned.map(id => Store.getDoc('copySources/' + id, { fresh: !!force }).catch(() => null)));
@@ -11068,7 +11069,7 @@ async function toggleGlobalMuteMember(id, memberName, muteNow) {
 async function toggleModPerm(id, permKey, val_) {
   if (!isTeacher || memberPreview) return toast('تغيير صلاحيات المشرفين للمعلم فقط 🔒');
   const cur = await Store.getDoc('mods/' + id);
-  const next = { approve: !!cur.approve, dailyPosts: !!cur.dailyPosts, supportInbox: !!cur.supportInbox, partyHost: !!cur.partyHost, fbImport: !!cur.fbImport, fbCopySourceIds: Array.isArray(cur.fbCopySourceIds) ? cur.fbCopySourceIds : [], [permKey]: val_ };
+  const next = { approve: !!cur.approve, dailyPosts: !!cur.dailyPosts, supportInbox: !!cur.supportInbox, partyHost: !!cur.partyHost, fbImport: !!cur.fbImport, mediaList: !!cur.mediaList, fbCopySourceIds: Array.isArray(cur.fbCopySourceIds) ? cur.fbCopySourceIds : [], [permKey]: val_ };
   await Store.setDoc('mods/' + id, next, true);
   toast(val_ ? 'تم منح صلاحية الإشراف ⭐' : 'تم سحب الصلاحية');
   render();
