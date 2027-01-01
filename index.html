@@ -5379,7 +5379,7 @@ async function render() {
   // Route View
   const views = { party: viewParty, home: viewHome, posts: viewPosts, groups: viewGroups, live: viewWisdomLive, audio: viewAudio, library: viewLibrary, encyclopedia: viewEncyclopedia, admin: viewAdmin, account: viewAccount, sections: viewSections, chess: viewChess };
   const app = $('app');
-  const pageHeadMap = { party: 'حضرة السماع', groups: 'المجموعات', live: 'Wisdom Live', audio: 'الصوتيات', library: 'نفحات الجوهر', encyclopedia: 'المكتبة', account: 'حسابي', chess: 'الألعاب' };
+  const pageHeadMap = { party: 'حضرة السماع', groups: 'المجموعات', live: 'Wisdom Live', audio: 'الصوتيات', library: 'الكورسات والكتب والخدمات', encyclopedia: 'المكتبة', account: 'حسابي', chess: 'الألعاب' };
   const pageHead = (!pageHeadMap[tab]) ? '' : `<div class="row-between" style="margin-bottom:10px"><h2 style="margin:0">${pageHeadMap[tab]}</h2><button type="button" class="btn-sec btn-sm" onclick="appGoBack()">‹ رجوع</button></div>`;
   const _cacheKey = b3dPageCacheKey();
   const _isMainTab = ['home', 'posts', 'sections'].includes(tab);
@@ -8853,8 +8853,6 @@ async function viewLibrary() {
     isTeacher ? Promise.resolve([]) : Store.queryWhere('orders', 'uid', uid)
   ]);
   await loadPostsFeed(true);
-  const nafahatCurrent = postsFeedItems.find(p => p.id === 'daily_current') || null;
-  const nafahatOrdered = nafahatCurrent ? [nafahatCurrent, ...postsFeedItems.filter(p => p.id !== 'daily_current')] : postsFeedItems.slice();
   const filteredCourses = courses.filter(c => matchAr(`${c.title || ''} ${c.about || ''} ${catalogPriceText(c)} ${c.type === 'book' ? 'كتاب كتب' : c.type === 'service' ? 'خدمة استشارة جلسة' : 'كورس دورة'}`, catalogQuery));
   const activeOffers = offersDocs.map(d => ({ id: d.id, ...d.data() })).filter(o => o.active !== false).sort((a, b) => (b.at || 0) - (a.at || 0));
   const orders = orderDocs.map(d => ({ id: d.id, ...d.data() }));
@@ -8864,8 +8862,7 @@ async function viewLibrary() {
   return `
     <div class="row-between" style="margin-bottom:6px">
       <div class="row">
-        <h1>✨ ${esc(names.library)}</h1>
-        ${isTeacher ? `<button class="icon-btn sm" onclick="editSectionName('library','تغيير اسم نفحات الجوهر')" title="تعديل"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 19.5h3.8L20 7.8a2.12 2.12 0 00-3-3L5.3 16.5l-.8 3z"/><path d="M13.8 6.2l3 3"/></svg></button>` : ''}
+        <h1>🎓 الكورسات والكتب والخدمات</h1>
       </div>
       <button class="btn-xs btn-sec" onclick="setPersonalTelegram()">✈️ ربط تلغرامي</button>
     </div>
@@ -8878,7 +8875,6 @@ async function viewLibrary() {
           <button class="btn-sm btn-green" style="margin-top:6px" onclick="openWhatsapp(${jsArg("تأكيد دفع للطلب " + o.id.slice(0,6) + " — سأرفق صورة الإيصال هنا")})">✅ إرسال تأكيد الدفع</button>` : ''}
       </div>`).join('') : ''}
 
-    <h2 style="margin:18px 4px 6px">🎓 الكورسات والكتب والخدمات</h2>
     ${CATALOG_TERMS}
     ${contactCard()}
     ${renderSearchBar({ id: 'catSearch', key: 'catalogQuery', placeholder: 'ابحث في الكورسات والكتب والخدمات بالعنوان أو الوصف أو السعر…', matched: filteredCourses.length, total: courses.length, unit: 'مادة' })}
