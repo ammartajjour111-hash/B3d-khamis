@@ -871,7 +871,7 @@ html[data-app-theme="daylight"] .story-counts{color:#5C5142}
 html[data-app-theme="daylight"] .story-react-btn{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.15)}
 </style>
 <style id="b3d-suggested-media-css">
-/* === Suggested media (أفلام ومسلسلات مقترحة) === */
+/* === Suggested media (الأفلام والمسلسلات) === */
 .suggested-media-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:10px;margin-top:10px}
 .suggested-media-card{overflow:hidden;border-radius:16px;border:1px solid var(--border,rgba(245,200,76,.35));background:var(--surfaceSolid,#10233B);display:flex;flex-direction:column}
 .suggested-media-card.sm-pending{border-style:dashed;opacity:.92}
@@ -6062,7 +6062,7 @@ async function encBackupImport(input) {
 }
 
 
-// ==================== SUGGESTED MEDIA (أفلام ومسلسلات مقترحة) ====================
+// ==================== SUGGESTED MEDIA (الأفلام والمسلسلات) ====================
 // Official links only — no video files are uploaded or embedded in the app.
 // This shelf is for Arabic-dubbed titles only: Turkish-only / English-only
 // entries are rejected, and subtitled ("مترجم") items are labelled distinctly
@@ -6070,7 +6070,7 @@ async function encBackupImport(input) {
 const SUGGESTED_MEDIA_DEFAULTS = [
   {
     id: 'yunus_emre', title: 'يونس ايمره', kind: 'مسلسل', lang: 'مدبلج عربي',
-    desc: 'المسلسل التركي التاريخي عن رحلة يونس ايمره في طلب الحقيقة والتصوّف في زمن الغزو المغولي، بموسمين وبالصوت العربي على tabii. الحلقات الجديدة المدبلجة عربيًا تظهر على صفحة tabii الرسمية تلقائيًا فور نزولها — افتح صفحة المسلسل، بلا تحديث للتطبيق. وصفحة TRT1 الرسمية مرجع الحلقات الأصلية.',
+    desc: 'المسلسل التركي التاريخي عن رحلة يونس ايمره في طلب الحقيقة والتصوّف في زمن الغزو المغولي، بموسمين وبالصوت العربي على tabii.',
     url: 'https://www.tabii.com/ar/detail/2013/yunus-emre',
     urlLabel: 'المشاهدة على tabii — صوت عربي',
     extraLinks: [
@@ -6128,25 +6128,28 @@ episodes: [
   },
   {
     id: 'forty_rules_of_love', title: 'قواعد العشق الأربعون', kind: 'مسلسل', lang: 'معلّق',
-    desc: 'مسلسل سوري باللغة الفصحى ضمن المقترحات. روابط المشاهدة تُضاف من المعلم عند توفر مصدر رسمي.',
+    desc: 'مسلسل سوري باللغة الفصحى.',
     url: '', urlLabel: '', extraLinks: [], image: '', pending: true,
-    pendingNote: 'بانتظار رابط مشاهدة رسمي من إضافة المعلم.'
+    pendingNote: 'لا يوجد رابط مشاهدة بعد.'
   },
   {
     id: 'somuncu_baba', title: 'الأب الخباز', kind: 'فيلم', lang: 'مترجم عربي',
-    desc: 'Somuncu Baba: Aşkın Sırrı (2016)، بإنتاج مشترك لـ TRT. المتاح عربيًا مترجم بصوت تركي من مصادر غير رسمية، ولم يُعثر على مدبلج رسمي على tabii/TRT؛ وهو معتمد من المعلم كمترجم مقبول لهذا الفيلم تحديدًا بلا وسم مدبلج وبلا تضمين فيديو غير رسمي — رابط المشاهدة من إضافة المعلم أو مصدر رسمي لاحق.',
+    desc: 'Somuncu Baba: Aşkın Sırrı (2016)، بإنتاج مشترك لـ TRT. المتاح عربيًا مترجم بصوت تركي من مصادر غير رسمية، ولم يُعثر على مدبلج رسمي على tabii/TRT.',
     url: '', urlLabel: '', extraLinks: [], image: '', pending: true,
-    pendingNote: 'مترجم عربي منيح لهذا الفيلم تحديدًا — لا يُسمّى مدبلجًا؛ رابط المشاهدة من إضافة المعلم أو مصدر رسمي لاحق، من دون تضمين فيديو غير رسمي.'
+    pendingNote: 'مترجم عربي بصوت تركي — لا يوجد مدبلج رسمي.'
   },
   {
     id: 'ammar_iranian_candidate', title: 'رسالة إلى الله', kind: 'فيلم قصير', lang: 'معلّق',
     desc: 'خدا می‌آید (God Will Come)، فيلم قصير لمجيد مجيدي (1374 / 1996) عن محسن ومعصومة يكتبان رسالة إلى الله لأجل أمهما المريضة. وهذا هو الفيلم المقصود هنا.',
     url: '', urlLabel: '', extraLinks: [], image: '', pending: true,
-    pillLabel: 'عربي العنوان — نسخ عربية متداولة، دبلجة رسمية غير مؤكدة', linkFrom: 'teacher',
-    pendingNote: 'بلا وسم مدبلج وبلا رابط غير رسمي؛ رابط المشاهدة من إضافة المعلم.'
+    pillLabel: 'عربي العنوان — نسخ عربية متداولة، دبلجة رسمية غير مؤكدة',
+    pendingNote: 'لا يوجد رابط مشاهدة بعد.'
   }
 ];
 const SUGGESTED_MEDIA_KEY = 'b3d_suggested_media_v1';
+const SUGGESTED_MEDIA_FULL_ID = '__film_library_full_v1__';
+function suggestedMediaIsFull(list) { return Array.isArray(list) && list.some(x => x && (x.id === SUGGESTED_MEDIA_FULL_ID || SUGGESTED_MEDIA_DEFAULTS.some(d => d.id === x.id))); }
+function suggestedMediaCurrentList() { const raw = loadSuggestedCustom(); const items = raw.filter(x => x && x.id !== SUGGESTED_MEDIA_FULL_ID); if (suggestedMediaIsFull(raw)) return items; return [...SUGGESTED_MEDIA_DEFAULTS, ...items]; }
 let suggestedMediaCloudLoaded = false;
 let suggestedMediaOpenEpisodes = new Set();
 function suggestedMediaLangAllowed(item) {
@@ -6176,22 +6179,37 @@ function saveSuggestedCustom(list) {
     Store.setDoc('config/suggestedMedia', { items: clean, updatedAt: Date.now() }, true).catch(() => {});
   }
 }
+function saveSuggestedLibrary(list) {
+  if (memberPreview) return;
+  const clean = [{ id: SUGGESTED_MEDIA_FULL_ID, title: '', kind: '', lang: 'معلّق', url: '', pending: true }].concat((Array.isArray(list) ? list : []).filter(x => x && x.id !== SUGGESTED_MEDIA_FULL_ID && suggestedMediaLangAllowed(x)));
+  try { localStorage.setItem(SUGGESTED_MEDIA_KEY, JSON.stringify(clean)); } catch (e) {}
+  if (!demoMode && isTeacher && typeof Store !== 'undefined' && Store.setDoc) {
+    Store.setDoc('config/suggestedMedia', { items: clean, updatedAt: Date.now() }, true).catch(() => toast('حُفظ على هذا الجهاز فقط — تعذّر الحفظ السحابي'));
+  }
+}
 function suggestedMediaKickCloud() {
   if (memberPreview) return;
   if (suggestedMediaCloudLoaded || demoMode || !uid || !suggestedMediaViewerAllowed() || typeof Store === 'undefined' || !Store.getDoc) return;
   suggestedMediaCloudLoaded = true;
   Store.getDoc('config/suggestedMedia').then(doc => {
-    const items = (doc && Array.isArray(doc.items) ? doc.items : []).filter(x => x && suggestedMediaLangAllowed(x) && /^https:\/\//i.test(x.url || ''));
+    const rawItems = (doc && Array.isArray(doc.items) ? doc.items : []).filter(x => x && suggestedMediaLangAllowed(x));
+    if (!rawItems.length) return;
+    const isFull = suggestedMediaIsFull(rawItems);
+    const items = isFull ? rawItems : rawItems.filter(x => /^https:\/\//i.test(x.url || ''));
     if (!items.length) return;
     const cur = loadSuggestedCustom();
-    const merged = [...items, ...cur.filter(c => !items.some(i => i.id === c.id))];
+    if (!isFull && suggestedMediaIsFull(cur)) return;
+    const merged = isFull ? items : [...items, ...cur.filter(c => !items.some(i => i.id === c.id))];
     if (JSON.stringify(merged) === JSON.stringify(cur)) return;
     try { localStorage.setItem(SUGGESTED_MEDIA_KEY, JSON.stringify(merged)); } catch (e) {}
     render();
   }).catch(() => {});
 }
 function suggestedMediaAll() {
-  return [...SUGGESTED_MEDIA_DEFAULTS, ...loadSuggestedCustom()].filter(suggestedMediaLangAllowed);
+  const raw = loadSuggestedCustom();
+  const local = raw.filter(x => x && x.id !== SUGGESTED_MEDIA_FULL_ID);
+  if (suggestedMediaIsFull(raw)) return local.filter(suggestedMediaLangAllowed);
+  return [...SUGGESTED_MEDIA_DEFAULTS, ...local].filter(suggestedMediaLangAllowed);
 }
 function toggleSuggestedEpisodes(id) {
   if (suggestedMediaOpenEpisodes.has(id)) suggestedMediaOpenEpisodes.delete(id); else suggestedMediaOpenEpisodes.add(id);
@@ -6203,10 +6221,12 @@ function suggestedMediaCardHtml(item) {
   const langPill = item.pillLabel
     ? `<span class="pill pill-amber">${esc(item.pillLabel)}</span>`
     : pending
-    ? (isTranslated ? '<span class="pill pill-blue">مترجم عربي — مقبول</span>' : '<span class="pill pill-amber">معلّق — بلا رابط</span>')
-    : isTranslated
-      ? '<span class="pill pill-blue">مترجم — ليس مدبلجًا</span>'
-      : '<span class="pill pill-gold">مدبلج عربي</span>';
+    ? (isTranslated ? '<span class="pill pill-blue">مترجم عربي</span>' : '<span class="pill pill-amber">معلّق — بلا رابط</span>')
+    : String(item.lang || '') === 'معلّق'
+      ? '<span class="pill pill-muted">معلّق</span>'
+      : isTranslated
+        ? '<span class="pill pill-blue">مترجم — ليس مدبلجًا</span>'
+        : '<span class="pill pill-gold">مدبلج عربي</span>';
   const hasImg = item.image && /^https:\/\//i.test(item.image);
   const thumb = hasImg
     ? `<img class="sm-thumb-img" src="${esc(item.image)}" alt="${esc(item.title)}" loading="lazy">`
@@ -6219,22 +6239,23 @@ function suggestedMediaCardHtml(item) {
   const mainLink = (!pending && isSeries)
     ? `<button type="button" class="btn-sm btn-sec" onclick="toggleSuggestedEpisodes(${jsArg(item.id)})">${seriesOpen ? 'إخفاء الحلقات' : 'عرض الحلقات'} (${episodes.length})</button>`
     : (!pending && /^https:\/\//i.test(item.url || ''))
-      ? `<a class="btn-sm sm-watch" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.urlLabel || 'المشاهدة — مصدر رسمي')}</a>`
-      : ((isTranslated || item.linkFrom === 'teacher') ? `<button type="button" class="btn-sm btn-sec" disabled>رابط المشاهدة من إضافة المعلم</button>` : `<button type="button" class="btn-sm btn-sec" disabled>معلّق — بلا رابط</button>`);
+      ? `<a class="btn-sm sm-watch" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.urlLabel || 'المشاهدة')}</a>`
+      : `<button type="button" class="btn-sm btn-sec" disabled>لا يوجد رابط مشاهدة بعد</button>`;
   const extra = (!pending && !isSeries && Array.isArray(item.extraLinks))
-    ? item.extraLinks.filter(l => l && /^https:\/\//i.test(l.url || '')).map(l => `<a class="btn-sm btn-sec sm-watch" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label || 'المصدر الرسمي')}</a>`).join('')
+    ? item.extraLinks.filter(l => l && /^https:\/\//i.test(l.url || '')).map(l => `<a class="btn-sm btn-sec sm-watch" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label || 'المشاهدة')}</a>`).join('')
     : '';
   const episodesPanel = (!pending && isSeries)
-    ? `<div class="sm-episodes"${seriesOpen ? '' : ' hidden'}>${episodes.length ? episodes.map(ep => `<div class="sm-episode"><span>${esc(ep.title)}</span><a class="btn-sm sm-watch" href="${esc(ep.url)}" target="_blank" rel="noopener noreferrer">المشاهدة</a></div>`).join('') : '<p class="muted small" style="margin:0">لم يضف المعلم حلقات بعد.</p>'}</div>`
+    ? `<div class="sm-episodes"${seriesOpen ? '' : ' hidden'}>${episodes.length ? episodes.map(ep => `<div class="sm-episode"><span>${esc(ep.title)}</span><a class="btn-sm sm-watch" href="${esc(ep.url)}" target="_blank" rel="noopener noreferrer">المشاهدة</a></div>`).join('') : '<p class="muted small" style="margin:0">لا توجد حلقات بعد.</p>'}</div>`
     : '';
-  const delBtn = (isTeacher && !memberPreview && item.custom)
-    ? `<button type="button" class="btn-sm btn-rose" onclick="removeSuggestedMedia(${jsArg(item.id)})">حذف</button>` : '';
+  const delBtn = (isTeacher && !memberPreview)
+    ? `<button type="button" class="btn-sm btn-sec" onclick="editSuggestedMedia(${jsArg(item.id)})">✏️ تعديل</button><button type="button" class="btn-sm btn-rose" onclick="removeSuggestedMedia(${jsArg(item.id)})">حذف</button>` : '';
   return `<article class="suggested-media-card ${pending ? 'sm-pending' : ''}">
       ${thumb}
       <div class="sm-body">
         <div class="row-wrap" style="gap:5px"><span class="pill pill-muted">${esc(item.kind || 'مسلسل')}</span>${langPill}</div>
         <h3>${esc(item.title)}</h3>
         ${item.desc ? `<p class="muted">${esc(item.desc)}</p>` : ''}
+        ${item.teacherNote ? `<p class="small" style="color:var(--gold);font-weight:700">${esc(item.teacherNote)}</p>` : ''}
         ${pending && item.pendingNote ? `<p class="small" style="color:var(--gold);font-weight:700">${esc(item.pendingNote)}</p>` : ''}
         <div class="row-wrap" style="gap:6px;margin-top:auto">${mainLink}${extra}${delBtn}</div>
         ${episodesPanel}
@@ -6247,38 +6268,48 @@ function suggestedMediaSectionHtml() {
   return `<div class="card card-sapphire suggested-media" style="margin:0 0 12px">
       <div class="row-between" style="flex-wrap:wrap;gap:6px">
         <div>
-          <h3 style="margin:0">🎬 أفلام ومسلسلات مقترحة</h3>
-          <p class="muted small" style="margin:4px 0 0">مدبلج عربي أو مترجم عربي حسب حالة كل عنوان — روابط مشاهدة فقط تفتح خارج التطبيق، من دون رفع فيديو داخله. الطالب يتصفح ويشاهد، والإضافة للمعلم فقط.</p>
+          <h3 style="margin:0">🎬 الأفلام والمسلسلات</h3>
+          <p class="muted small" style="margin:4px 0 0">مدبلج عربي أو مترجم عربي حسب حالة كل عنوان — روابط مشاهدة فقط تفتح خارج التطبيق، من دون رفع فيديو داخله.</p>
         </div>
-        <span class="pill pill-gold">الإضافة للمعلم · المشاهدة للجميع</span>
+        
       </div>
-      ${isTeacher && !memberPreview ? `<div class="row-wrap" style="gap:6px;margin-top:8px"><button type="button" class="btn-xs" onclick="openSuggestedMediaForm()">＋ إضافة مقترح للمعلم</button></div>` : ''}
+      ${isTeacher && !memberPreview ? `<div class="row-wrap" style="gap:6px;margin-top:8px"><button type="button" class="btn-xs" onclick="openSuggestedMediaForm()">＋ إضافة عنوان جديد</button></div>` : ''}
       <div class="suggested-media-grid">${items.map(suggestedMediaCardHtml).join('')}</div>
     </div>`;
 }
 function removeSuggestedMedia(id) {
-  if (previewBlock('حذف المقترح')) return;
-  if (!isTeacher) return toast('الإضافة والحذف في هذه الخانة للمعلم فقط');
-  saveSuggestedCustom(loadSuggestedCustom().filter(x => x.id !== id));
-  toast('تم حذف المقترح ✅'); render();
+  if (previewBlock('حذف العنوان')) return;
+  if (!isTeacher) return toast('التعديل والحذف في هذه المكتبة للمعلم فقط');
+  saveSuggestedLibrary(suggestedMediaCurrentList().filter(x => x.id !== id));
+  toast('تم الحذف ✅'); render();
 }
-function openSuggestedMediaForm() {
-  if (previewBlock('إضافة مقترح')) return;
-  if (!isTeacher) return toast('الإضافة في هذه الخانة للمعلم فقط');
-  const m = sheet(`<h3>＋ إضافة مقترح للمعلم</h3>
-    <p class="muted small">روابط مشاهدة فقط — لا تُرفع ملفات فيديو. حالة اللغة تظهر على كل عنوان: مدبلج عربي أو مترجم عربي.</p>
-    <div class="field"><label>العنوان</label><input id="smTitle" maxlength="160" placeholder="عنوان الفيلم أو المسلسل"></div>
-    <div class="field"><label>النوع</label><select id="smKind"><option value="مسلسل">مسلسل</option><option value="فيلم">فيلم</option></select></div>
-    <div class="field"><label>حالة اللغة</label><select id="smLang"><option value="مدبلج عربي">مدبلج عربي</option><option value="مترجم عربي">مترجم عربي</option></select></div>
-    <div class="field"><label>الوصف</label><textarea id="smDesc" rows="3" placeholder="وصف قصير"></textarea></div>
-    <div class="field"><label>صورة (اختياري — رابط https://…)</label><input id="smImage" placeholder="https://…"></div>
-    <div class="field" id="smFilmField"><label>رابط مشاهدة الفيلم</label><input id="smUrl" placeholder="https://…"></div>
+function editSuggestedMedia(id) { openSuggestedMediaForm(id); }
+function openSuggestedMediaForm(editId) {
+  if (previewBlock(editId ? 'تعديل العنوان' : 'إضافة عنوان جديد')) return;
+  if (!isTeacher) return toast('التعديل في هذه المكتبة للمعلم فقط');
+  const editing = editId ? suggestedMediaCurrentList().find(x => x.id === editId) : null;
+  if (editId && !editing) return toast('العنوان غير موجود');
+  const m = sheet(`<h3>${editing ? '✏️ تعديل العنوان' : '＋ إضافة عنوان جديد'}</h3>
+    <p class="muted small">روابط مشاهدة فقط — لا تُرفع ملفات فيديو. حالة اللغة تظهر على كل عنوان: مدبلج عربي أو مترجم عربي أو معلّق.</p>
+    <div class="field"><label>العنوان</label><input id="smTitle" maxlength="160" value="${esc(editing?.title || '')}" placeholder="عنوان الفيلم أو المسلسل"></div>
+    <div class="field"><label>النوع</label><select id="smKind"><option value="مسلسل">مسلسل</option><option value="فيلم">فيلم</option><option value="فيلم قصير">فيلم قصير</option></select></div>
+    <div class="field"><label>حالة اللغة</label><select id="smLang"><option value="مدبلج عربي">مدبلج عربي</option><option value="مترجم عربي">مترجم عربي</option><option value="معلّق">معلّق</option></select></div>
+    <div class="field"><label>الوصف</label><textarea id="smDesc" rows="3" placeholder="وصف قصير">${esc(editing?.desc || '')}</textarea></div>
+    <div class="field"><label>ملاحظة عند هذا العنوان (اختياري)</label><textarea id="smNote" rows="2" maxlength="400" placeholder="ملاحظة تظهر عند هذا العنوان إن حببت">${esc(editing?.teacherNote || '')}</textarea></div>
+    <div class="field"><label>نص زر المشاهدة (اختياري)</label><input id="smUrlLabel" maxlength="80" value="${esc(editing?.urlLabel || '')}" placeholder="المشاهدة"></div>
+    <div class="field"><label class="row" style="gap:6px;align-items:center"><input type="checkbox" id="smPending" ${editing?.pending ? 'checked' : ''} style="width:auto"> لا يوجد رابط مشاهدة بعد</label></div>
+    <div class="field"><label>صورة (اختياري — رابط https://…)</label><input id="smImage" value="${esc(editing?.image || '')}" placeholder="https://…"></div>
+    <div class="field" id="smFilmField"><label>رابط مشاهدة الفيلم</label><input id="smUrl" value="${esc(editing?.url || '')}" placeholder="https://…"></div>
     <div id="smEpisodesBox" style="display:none">
       <div class="field"><label>حلقات المسلسل — عنوان ورابط مشاهدة لكل حلقة</label></div>
       <div id="smEpisodeRows"></div>
       <button type="button" class="btn-sm btn-sec" id="smAddEpisode">＋ إضافة حلقة</button>
     </div>
-    <div class="row" style="margin-top:12px"><button type="button" id="smSave">إضافة المقترح</button></div>`);
+    <div class="row" style="margin-top:12px"><button type="button" id="smSave">${editing ? 'حفظ التعديل' : 'إضافة العنوان'}</button></div>`);
+  if (editing) {
+    const kindSel = m.querySelector('#smKind'); if ([...kindSel.options].some(o => o.value === editing.kind)) kindSel.value = editing.kind;
+    const langSel = m.querySelector('#smLang'); if ([...langSel.options].some(o => o.value === editing.lang)) langSel.value = editing.lang;
+  }
   const rowsBox = m.querySelector('#smEpisodeRows');
   function addEpisodeRow(title, url) {
     const row = document.createElement('div');
@@ -6289,24 +6320,32 @@ function openSuggestedMediaForm() {
   }
   function syncKind() {
     const isSeries = m.querySelector('#smKind').value === 'مسلسل';
-    m.querySelector('#smFilmField').style.display = isSeries ? 'none' : '';
-    m.querySelector('#smEpisodesBox').style.display = isSeries ? '' : 'none';
-    if (isSeries && !rowsBox.children.length) addEpisodeRow('', '');
+    const noLink = m.querySelector('#smPending').checked;
+    m.querySelector('#smFilmField').style.display = (!isSeries && !noLink) ? '' : 'none';
+    m.querySelector('#smEpisodesBox').style.display = (isSeries && !noLink) ? '' : 'none';
+    if (isSeries && !noLink && !rowsBox.children.length) addEpisodeRow('', '');
   }
   m.querySelector('#smKind').addEventListener('change', syncKind);
+  m.querySelector('#smPending').addEventListener('change', syncKind);
   m.querySelector('#smAddEpisode').onclick = () => addEpisodeRow('', '');
+  if (editing && Array.isArray(editing.episodes)) editing.episodes.forEach(ep => addEpisodeRow(ep.title || '', ep.url || ''));
   syncKind();
   m.querySelector('#smSave').onclick = () => {
     const title = m.querySelector('#smTitle').value.trim();
     const kind = m.querySelector('#smKind').value;
     const lang = m.querySelector('#smLang').value;
     const desc = m.querySelector('#smDesc').value.trim().slice(0, 800);
+    const teacherNote = m.querySelector('#smNote').value.trim().slice(0, 400);
     const image = m.querySelector('#smImage').value.trim();
-    if (!title) return toast('أدخل عنوان المقترح');
-    if (!['مدبلج عربي', 'مترجم عربي'].includes(lang)) return toast('حالة اللغة يجب أن تكون مدبلج عربي أو مترجم عربي');
+    if (!title) return toast('أدخل عنوان الفيلم أو المسلسل');
+    if (!['مدبلج عربي', 'مترجم عربي', 'معلّق'].includes(lang)) return toast('حالة اللغة يجب أن تكون مدبلج عربي أو مترجم عربي أو معلّق');
     if (image && !/^https:\/\//i.test(image)) return toast('رابط الصورة اختياري، وإذا أضفته يجب أن يبدأ بـ https://');
-    let url = '', episodes = [];
-    if (kind === 'مسلسل') {
+        const pending = m.querySelector('#smPending').checked;
+    let url = '', episodes = [], urlLabel = '';
+    if (pending) {
+      episodes = editing && Array.isArray(editing.episodes) ? editing.episodes : [];
+      urlLabel = editing?.urlLabel || '';
+    } else if (kind === 'مسلسل') {
       const rows = [...rowsBox.querySelectorAll('.sm-episode-edit')];
       for (const r of rows) {
         const et = r.querySelector('.sm-ep-title').value.trim().slice(0, 160);
@@ -6318,14 +6357,19 @@ function openSuggestedMediaForm() {
       }
       if (!episodes.length) return toast('أضف حلقة واحدة على الأقل للمسلسل');
       url = episodes[0].url;
+      urlLabel = m.querySelector('#smUrlLabel').value.trim().slice(0, 80) || 'المشاهدة';
     } else {
       url = m.querySelector('#smUrl').value.trim();
       if (!/^https:\/\//i.test(url)) return toast('أدخل رابط مشاهدة الفيلم يبدأ بـ https://');
+      urlLabel = m.querySelector('#smUrlLabel').value.trim().slice(0, 80) || 'المشاهدة';
     }
-    const item = { id: 'custom_' + Date.now(), title: title.slice(0, 160), kind, lang, desc, url, urlLabel: 'المشاهدة — مصدر رسمي', extraLinks: [], episodes, image, pending: false, custom: true };
-    saveSuggestedCustom([...loadSuggestedCustom(), item]);
+    const item = { id: editing ? editing.id : 'custom_' + Date.now(), title: title.slice(0, 160), kind, lang, desc, teacherNote, url, urlLabel, extraLinks: editing && Array.isArray(editing.extraLinks) ? editing.extraLinks : [], episodes, image, pending, custom: editing ? !!editing.custom : true };
+    const list = suggestedMediaCurrentList();
+    if (editing) { const idx = list.findIndex(x => x.id === editing.id); if (idx >= 0) list[idx] = item; else list.push(item); }
+    else list.push(item);
+    saveSuggestedLibrary(list);
     m.remove();
-    toast('تمت إضافة المقترح ✅'); render();
+    toast(editing ? 'تم حفظ التعديل ✅' : 'تمت الإضافة ✅'); render();
   };
 }
 
