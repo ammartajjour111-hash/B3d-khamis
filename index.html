@@ -8947,15 +8947,43 @@ async function openVoiceRoomsConfig() {
     render();
   } catch (e) { toast('تعذّر حفظ الإعدادات: تحقق من الاتصال وصلاحيات Firestore ثم أعد المحاولة'); }
 }
+async function openVoiceRoomsActivation() {
+  if (memberPreview) return previewBlock('تفعيل الغرف الصوتية');
+  if (!isTeacher) return toast('تفعيل الغرف الصوتية للمعلم فقط.');
+  const cfg = await loadVoiceRoomsCfg(true);
+  const res = await askModal('🎙️ تفعيل الغرف الصوتية — الدفع والتأكيد', [
+    { id: 'enabled', label: 'إظهار القسم للأعضاء عند التأكيد', type: 'select', value: 'true', options: [['true', 'ظاهر للأعضاء'], ['false', 'مخفي عن الأعضاء (المعلم يراه للتجربة)']] },
+    { id: 'title', label: 'اسم القسم الظاهر (الافتراضي «الغرف الصوتية»)', value: cfg.title, placeholder: 'الغرف الصوتية' },
+    { id: 'livekitUrl', label: 'رابط LiveKit (wss://...) — اتركه فارغاً للتجربة حتى يُنشأ حساب مجاني', value: cfg.livekitUrl, placeholder: 'wss://your-project.livekit.cloud' },
+    { id: 'tokenEndpoint', label: 'رابط خادم التوكنات (https://...) — لا يوضع أي مفتاح سري أو بيانات دفع في الموقع', value: cfg.tokenEndpoint, placeholder: 'https://.../livekit-token' },
+    { id: 'plan', label: 'خطة الدفع: مجانية هلق، والترقية لاحقاً من حساب LiveKit الخاص بالمعلم متى ما بده', type: 'select', value: cfg.plan, options: [['free', 'مجانية للتجربة'], ['paid', 'مدفوعة — رقّاها المعلم من حساب LiveKit الخاص به']] },
+    { id: 'confirm', label: 'التأكيد قبل التفعيل (بدون تأكيد لا يُحفظ شيء)', type: 'select', value: 'no', options: [['no', 'لا أؤكد بعد'], ['yes', 'نعم، أؤكد التفعيل بهذه الإعدادات']] }
+  ], 'تأكيد التفعيل');
+  if (!res) return;
+  if (res.confirm !== 'yes') return toast('ما تم التفعيل: اختر «نعم، أؤكد التفعيل» أولاً.');
+  const title = String(res.title || '').replace(/[<>"']/g, '').trim().slice(0, 40) || VOICE_ROOMS_DEFAULT_TITLE;
+  const livekitUrl = String(res.livekitUrl || '').trim();
+  const tokenEndpoint = String(res.tokenEndpoint || '').trim();
+  if (livekitUrl && (!/^wss:\/\/[^\s"'<>]+$/.test(livekitUrl) || livekitUrl.length > 2048)) return toast('رابط LiveKit غير صالح: يجب أن يبدأ بـ wss:// وبدون مسافات.');
+  if (tokenEndpoint && (!/^https:\/\/[^\s"'<>]+$/.test(tokenEndpoint) || tokenEndpoint.length > 2048)) return toast('رابط خادم التوكنات غير صالح: يجب أن يبدأ بـ https:// وبدون مسافات.');
+  try {
+    const enabled = res.enabled === 'true';
+    await saveVoiceRoomsCfg({ enabled, title, livekitUrl, tokenEndpoint, plan: res.plan === 'paid' ? 'paid' : 'free' });
+    const linked = !!(livekitUrl && tokenEndpoint);
+    toast(enabled ? (linked ? 'تم التفعيل وحفظ إعدادات الربط والدفع ✅ — بانتظار تفعيل عميل الصوت' : 'تم تفعيل القسم ✅ — الصوت الفعلي يحتاج رابط LiveKit وخادم توكنات') : 'تم حفظ الإعدادات — القسم مخفي عن الأعضاء');
+    render();
+  } catch (e) { toast('تعذّر حفظ الإعدادات: تحقق من الاتصال وصلاحيات Firestore ثم أعد المحاولة'); }
+}
 function renderVoiceRoomsTeacherCard(cfg) {
   const linked = !!(cfg.livekitUrl && cfg.tokenEndpoint);
   return `<div class="card">
     <h3>🎙️ ${esc(cfg.title)}</h3>
+    <button type="button" class="btn-sm btn-gold" style="width:100%;margin:6px 0 12px" onclick="openVoiceRoomsActivation()">${cfg.enabled ? '⚙️ إعدادات الدفع والتأكيد' : '🚀 تفعيل الغرف الصوتية — افتح إعدادات الدفع والتأكيد'}</button>
     <div class="switch-row"><div><b>الحالة</b><div class="muted small">${esc(voiceRoomsStatusLabel(cfg))} — المعلم يرى القسم دائماً للتجربة</div></div><span class="pill ${cfg.enabled ? 'pill-gold' : 'pill-muted'}">${cfg.enabled ? 'ظاهر' : 'مخفي'}</span></div>
     <div class="switch-row"><div><b>ربط LiveKit</b><div class="muted small" dir="ltr">${esc(cfg.livekitUrl || 'غير مربوط بعد')}</div></div></div>
     <div class="switch-row"><div><b>خادم التوكنات</b><div class="muted small" dir="ltr">${esc(cfg.tokenEndpoint || 'غير مضاف — لا يوضع أي مفتاح سري في الموقع')}</div></div></div>
     <div class="switch-row"><div><b>الخطة والدفع</b><div class="muted small">${esc(voiceRoomsPlanLabel(cfg))} — الترقية والدفع لاحقاً من حساب LiveKit الخاص بالمعلم بدون تغيير الكود</div></div></div>
-    <p class="muted small voice-room-note" style="margin-top:8px">${linked ? 'بيانات الربط مُدخلة. تبقى خطوة تفعيل عميل الصوت وخادم التوكنات لتشغيل الغرف فعلياً.' : 'القسم مجهّز ومخفي افتراضياً. الصوت المباشر يحتاج حساب LiveKit مجاني أولاً ثم خادم توكنات.'}</p>
+    <p class="muted small voice-room-note" style="margin-top:8px">${linked ? 'بيانات الربط مُدخلة. تبقى خطوة تفعيل عميل الصوت وخادم التوكنات لتشغيل الغرف فعلياً.' : 'القسم مجهّز ومخفي افتراضياً. الصوت المباشر يحتاج حساب LiveKit مجاني أولاً ثم خادم توكنات. زر التفعيل أعلاه يفتح إعدادات الدفع والتأكيد قبل أي حفظ.'}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn-sm" onclick="openVoiceRoomsConfig()">⚙️ تعديل الإعدادات</button>
       <button class="btn-sm btn-sec" onclick="toggleVoiceRoomsEnabled()">${cfg.enabled ? '🙈 إخفاء عن الأعضاء' : '👁️ إظهار للأعضاء'}</button>
@@ -8979,6 +9007,7 @@ async function viewVoiceRooms() {
       <div class="card-soft"><b>🎤 تحدث بصلاحية</b><div class="muted small">المايك يُفتح بصلاحية من المعلم أو المشرفين المخولين</div></div>
       <div class="card-soft"><b>🎵 مشاركة أغنية</b><div class="muted small">تشغيل مقطع من الصوتيات للجميع داخل الغرفة بعد الربط</div></div>
     </div>
+    ${isTeacher && !memberPreview ? `<button type="button" class="btn-sm btn-gold" style="width:100%;margin-top:12px" onclick="openVoiceRoomsActivation()">${cfg.enabled ? '⚙️ إعدادات الدفع والتأكيد' : '🚀 تفعيل الغرف الصوتية — افتح إعدادات الدفع والتأكيد'}</button>` : ''}
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
       <button class="btn-sm" onclick="voiceRoomsComingSoon()">🎙️ إنشاء غرفة صوتية</button>
       ${isTeacher && !memberPreview ? `<button class="btn-sm btn-sec" onclick="adminSection='settings';teacherSettingsPage='voice';show('admin')">⚙️ إعدادات المعلم</button>` : ''}
@@ -9813,7 +9842,7 @@ async function viewAdmin() {
       ${menuRow('copy', '📘 مجموعات النسخ', 'غروب الفيسبوك المرتبط تلقائيًا + مجموعات نسخ إضافية للمشرفين')}
       ${menuRow('links', '🔗 مشاركة التطبيق وتنزيل APK', 'رابط تنزيل تطبيق الأندرويد عند المشاركة')}
       ${menuRow('notify', '🔔 الإشعارات والبث المباشر وZoom', 'تنبيهات اللايف وإشعارات الشاشة المغلقة وإعدادات Zoom')}
-      ${menuRow('voice', '🎙️ ' + VOICE_ROOMS_DEFAULT_TITLE, 'مخفي افتراضياً — إظهار/إخفاء، رابط LiveKit، وخطة مجانية جاهزة للترقية والدفع لاحقاً')}
+      ${menuRow('voice', '🎙️ ' + VOICE_ROOMS_DEFAULT_TITLE, 'مخفي افتراضياً — زر تفعيل واضح يفتح الدفع والتأكيد، رابط LiveKit، وخطة مجانية جاهزة للترقية لاحقاً')}
       ${menuRow('password', '🔐 كلمة مرور المعلم', 'تغيير كلمة مرور حساب المعلم')}
     </div>`;
     }
