@@ -3987,9 +3987,39 @@ async function handleJoinGoogleUser(u) {
   toast('✅ تم ربط حساب Gmail بنجاح: ' + (u.email || ''));
 }
 
+function b3dNativeGoogleReady() {
+  return !!(window.B3DNative && typeof window.B3DNative.googleSignIn === 'function');
+}
+async function signInWithNativeGoogle() {
+  await applyAuthPersistence();
+  const t = await new Promise((resolve, reject) => {
+    let done = false;
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      window.__b3dGoogleNativeCb = null;
+      reject({ code: 'auth/native-timeout', message: 'x' });
+    }, 180000);
+    const finish = (fn, v) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      window.__b3dGoogleNativeCb = null;
+      fn(v);
+    };
+    window.__b3dGoogleNativeCb = (err, idToken, email, name) => {
+      if (err) finish(reject, { code: String(err), message: String(err) });
+      else if (idToken) finish(resolve, { idToken: String(idToken), email: email || '', name: name || '' });
+      else finish(reject, { code: 'auth/no-id-token', message: 'x' });
+    };
+    try { window.B3DNative.googleSignIn(); } catch (e) { finish(reject, e); }
+  });
+  const cred = firebase.auth.GoogleAuthProvider.credential(t.idToken);
+  return await auth.signInWithCredential(cred);
+}
 async function connectJoinGmail() {
   saveJoinDraft();
-  if (isB3dAndroidWebView()) { renderB3dWebViewGoogleBanner(); return toast('ربط Gmail لا يعمل داخل متصفح التطبيق — أكمل التسجيل بالبريد وكلمة المرور هنا بالأسفل'); }
+  if (isB3dAndroidWebView() && !b3dNativeGoogleReady()) { renderB3dWebViewGoogleBanner(); return toast('ربط Gmail لا يعمل داخل متصفح التطبيق — أكمل التسجيل بالبريد وكلمة المرور هنا بالأسفل'); }
   if (detectInAppBrowser()) {
     renderInAppBrowserBanner();
     return toast('🌐 تمنع Google الدخول من متصفح فيسبوك الداخلي — اضغط «فتح في Google Chrome» بالأعلى');
@@ -4016,7 +4046,7 @@ async function connectJoinGmail() {
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     try {
-      const cred = await auth.signInWithPopup(provider);
+      const cred = isB3dAndroidWebView() ? await signInWithNativeGoogle() : await auth.signInWithPopup(provider);
       await handleJoinGoogleUser(cred.user);
     } catch (popErr) {
       const code = (popErr && popErr.code) || '';
@@ -4377,7 +4407,7 @@ function renderLogin() {
       </button>
       </form>
 
-      ${(!isReg && !window.Capacitor) ? `<button type="button" class="btn-sec" onclick="doGoogle()" style="background:#fff;color:#111;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px">${GMAIL_SVG} <span>جيميل</span></button>` : ''}
+      ${(!isReg && (!window.Capacitor || b3dNativeGoogleReady())) ? `<button type="button" class="btn-sec" onclick="doGoogle()" style="background:#fff;color:#111;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px">${GMAIL_SVG} <span>جيميل</span></button>` : ''}
       ${hasSavedSession ? `<button type="button" class="btn-rose" style="margin-top:8px" onclick="openLogoutManager()">🚪 إدارة تسجيل الخروج</button>` : ''}
 
       <div class="card-soft small" style="margin-top:12px;line-height:1.75;border-color:rgba(245,200,76,0.32)">
@@ -4412,6 +4442,7 @@ function formatAuthError(e, emailHint = '') {
   if (code === 'auth/invalid-email') return 'صيغة البريد الإلكتروني غير صحيحة';
   if (code === 'auth/missing-email') return 'يرجى كتابة بريدك الإلكتروني أولاً';
   if (code === 'auth/popup-closed-by-user') return 'تم إغلاق نافذة Google قبل إتمام الدخول';
+  if (code === 'auth/native-google-error' || code === 'auth/native-not-configured' || code === 'auth/no-id-token' || code === 'auth/native-timeout') return 'تعذر إتمام الدخول عبر Google داخل التطبيق — حاول مجدداً أو ادخل بالبريد وكلمة المرور';
   if (code === 'auth/too-many-requests') return 'محاولات كثيرة متتالية — انتظر دقيقة ثم أعد المحاولة';
   if (code === 'auth/network-request-failed') return 'تعذر الاتصال بالإنترنت — تحقق من الشبكة وحاول مجدداً';
   if (code === 'auth/operation-not-allowed') return 'خدمة البريد وكلمة المرور غير مفعّلة حالياً — استخدم الدخول عبر Google';
@@ -4709,7 +4740,7 @@ function renderB3dWebViewGoogleBanner() {
     </div>`;
 }
 function doGoogle() {
-  if (isB3dAndroidWebView()) { renderB3dWebViewGoogleBanner(); return toast('دخول Google لا يعمل داخل متصفح التطبيق — ادخل بالبريد وكلمة المرور هنا، أو افتح نسخة الويب في كروم'); }
+  if (isB3dAndroidWebView() && !b3dNativeGoogleReady()) { renderB3dWebViewGoogleBanner(); return toast('دخول Google لا يعمل داخل متصفح التطبيق — ادخل بالبريد وكلمة المرور هنا، أو افتح نسخة الويب في كروم'); }
   if (!fbReady) return toast(DEMO_ALLOWED ? 'حاول مجدداً بعد قليل' : 'تعذر الاتصال بخدمة Google حالياً');
   if (detectInAppBrowser()) {
     renderInAppBrowserBanner();
@@ -4719,7 +4750,7 @@ function doGoogle() {
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
   authTransition = true;
-  authBusy(applyAuthPersistence().then(() => auth.signInWithPopup(provider)).then(async c => {
+  authBusy(applyAuthPersistence().then(() => isB3dAndroidWebView() ? signInWithNativeGoogle() : auth.signInWithPopup(provider)).then(async c => {
     const ref = db.doc('users/' + c.user.uid), snap = await ref.get();
     const teacherNow = isTeacherEmail(c.user.email) && !!c.user.emailVerified;
     if (!snap.exists) {
@@ -4827,7 +4858,7 @@ function renderTeacherVerifyGate() {
       <p class="small" style="line-height:1.8">تم تسجيل الدخول ببريد المعلم (<span dir="ltr" style="color:var(--gold)">${esc(currentEmail)}</span>)، ولحماية صلاحيات المعلم من الانتحال يرجى فتح رسالة التفعيل في بريدك Gmail والضغط على الرابط، ثم الضغط على زر الدخول أدناه.</p>
       <button onclick="recheckTeacherVerification()" style="margin-top:10px">✅ أكّدت البريد — افتح لوحة المعلم الآن</button>
       <button class="btn-sapphire" onclick="resendTeacherVerification()" style="margin-top:8px">📨 إعادة إرسال رابط التفعيل إلى Gmail</button>
-      ${window.Capacitor ? '' : `<button class="btn-sec" onclick="doGoogle()" style="background:#fff;color:#111;margin-top:8px"><b style="color:#4285F4;font-size:17px">G</b> أو الدخول الفوري بحساب Google (تفعيل تلقائي)</button>`}
+      ${(!window.Capacitor || b3dNativeGoogleReady()) ? `<button class="btn-sec" onclick="doGoogle()" style="background:#fff;color:#111;margin-top:8px"><b style="color:#4285F4;font-size:17px">G</b> أو الدخول الفوري بحساب Google (تفعيل تلقائي)</button>` : ''}
       <button class="btn-ghost" onclick="doLogout()" style="width:100%;margin-top:10px">🚪 تسجيل الخروج والعودة لشاشة الدخول</button>
     </div>
   </div>`;
