@@ -5494,7 +5494,7 @@ const ENC_FIGURES = [
   { id: 'abu_yazid_al_bistami', name: 'أبو يزيد البسطامي', icon: '🔥', sub: 'سلطان العارفين — صفة الصفوة' },
   { id: 'ibn_ata_allah', name: 'ابن عطاء الله السكندري', icon: '🕯️', sub: 'الحكم العطائية' },
   { id: 'osho', name: 'أوشو (Osho)', icon: '🌸', sub: 'أحاديث الوعي والوحدة' },
-  { id: 'kahlil_gibran', name: 'جبران خليل جبران', icon: '🌿', sub: 'النبي — رمل وزبد' },
+  { id: 'kahlil_gibran', name: 'جبران خليل جبران', icon: '🌿', sub: 'دمعة وابتسامة' },
   { id: 'ibn_arabi', name: 'محيي الدين بن عربي', icon: '✨', sub: 'الشيخ الأكبر — الفتوحات المكية' }
 ];
 const ENC_FIG_MAP = Object.fromEntries(ENC_FIGURES.map(f => [f.id, f]));
@@ -5524,36 +5524,54 @@ const ENC_VERIFIED_SEEDS = {
     ]
   },
   jalal_al_din_rumi: {
-    folder: 'مختارات موثّقة من المثنوي',
+    folder: 'مختارات موثّقة من المثنوي المعنوي',
     items: [
       {
-        title: 'حكاية الناي',
-        content: 'استمع إلى الناي كيف يحكي، ومن ألم الفراق يشكو.',
-        source: 'المثنوي المعنوي — ترجمة عربية معنوية عن الإنجليزية في ترجمة E.H. Whinfield، الكتاب الأول (رقم البيت غير مثبت)',
-        sourceUrl: 'https://en.wikisource.org/wiki/Masnavi_I_Ma%27navi/Book_I'
+        title: 'شكوى الناي',
+        content: 'استمع إلى هذا الناي يأخذ في الشكاية، ومن الفرقات يمضي في الحكاية.',
+        source: 'المثنوي المعنوي — الكتاب الأول (حكاية الناي)، ترجمة إبراهيم الدسوقي شتا',
+        sourceUrl: 'https://archive.org/details/almathnaouii'
       },
       {
-        title: 'الحنين إلى الأصل',
-        content: 'كل من ابتعد عن أصله، يطلب من جديد زمان وصاله.',
-        source: 'المثنوي المعنوي — ترجمة عربية معنوية عن الإنجليزية في ترجمة E.H. Whinfield، الكتاب الأول (رقم البيت غير مثبت)',
-        sourceUrl: 'https://en.wikisource.org/wiki/Masnavi_I_Ma%27navi/Book_I'
+        title: 'صديق المفارق',
+        content: 'والناي صديق لكل من افترق عن أليفه، ولقد مزقت أنغامه الحجب عزًا.',
+        source: 'المثنوي المعنوي — الكتاب الأول (حكاية الناي)، ترجمة إبراهيم الدسوقي شتا',
+        sourceUrl: 'https://archive.org/details/almathnaouii'
+      },
+      {
+        title: 'حديث الطريق المملوء بالدماء',
+        content: 'إن الناي يتحدث عن الطريق المملوء بالدماء، والناي هو الذي يروي قصص عشق المجنون.',
+        source: 'المثنوي المعنوي — الكتاب الأول (حكاية الناي)، ترجمة إبراهيم الدسوقي شتا',
+        sourceUrl: 'https://archive.org/details/almathnaouii'
+      },
+      {
+        title: 'مقدمة الكتاب الأول',
+        content: 'هذا كتاب المثنوي، وهو أصل أصول الدين في كشف أسرار الوصول واليقين، وهو فقه الله الأكبر وشرع الله الأزهر وبرهان الله الأظهر.',
+        source: 'المثنوي المعنوي — مقدمة الكتاب الأول، ترجمة إبراهيم الدسوقي شتا',
+        sourceUrl: 'https://archive.org/details/almathnaouii'
+      },
+      {
+        title: 'اذهبي ولا خوف',
+        content: 'فإن مضت الأيام فقل لها اذهبي ولا خوف.',
+        source: 'المثنوي المعنوي — الكتاب الأول (حكاية الناي)، ترجمة إبراهيم الدسوقي شتا',
+        sourceUrl: 'https://archive.org/details/almathnaouii'
       },
       {
         title: 'جناح العشق',
-        content: 'من لا يرعاه العشق يبقى كطائر بلا جناح.\n(تقريب معنوي عن الإنجليزية: “When the lover feels no longer LOVE\'s quickening, He becomes like a bird who has lost its wings.”)',
-        source: 'المثنوي المعنوي — ترجمة عربية معنوية عن الإنجليزية في ترجمة E.H. Whinfield، الكتاب الأول (رقم البيت غير مثبت)',
+        content: 'من لا يرعاه العشق يبقى كطائر بلا جناح.',
+        source: 'المثنوي المعنوي — الكتاب الأول، ترجمة عربية معنوية عن ترجمة E.H. Whinfield على ويكي مصدر (رقم البيت غير مثبت)',
         sourceUrl: 'https://en.wikisource.org/wiki/Masnavi_I_Ma%27navi/Book_I'
       },
       {
         title: 'المحبوب هو الكل في الكل',
-        content: 'المحبوب هو الكل في الكل، والعاشق ليس إلا حجاباً له.\n(ترجمة عربية معنوية عن الإنجليزية في ترجمة E.H. Whinfield: The BELOVED is all in all, the lover only veils Him.)',
-        source: 'المثنوي المعنوي — الكتاب الأول، المقدمة (ترجمة E.H. Whinfield على ويكي مصدر)',
+        content: 'المحبوب هو الكل في الكل، والعاشق ليس إلا حجابًا له.',
+        source: 'المثنوي المعنوي — الكتاب الأول، المقدمة، ترجمة E.H. Whinfield على ويكي مصدر',
         sourceUrl: 'https://en.wikisource.org/wiki/Masnavi_I_Ma%27navi/Book_I'
       },
       {
         title: 'صقل مرآة القلب',
-        content: 'إذا صُقِلت من كل صدأٍ ودَنَس، عكست لمعان شمس الله.\n(ترجمة عربية معنوية عن الإنجليزية في ترجمة E.H. Whinfield: If it were purified from all rust and defilement, / It would reflect the shining of the SUN Of GOD.)',
-        source: 'المثنوي المعنوي — الكتاب الأول، المقدمة (ترجمة E.H. Whinfield على ويكي مصدر)',
+        content: 'إذا صُقِلت من كل صدأٍ ودَنَس، عكست لمعان شمس الله.',
+        source: 'المثنوي المعنوي — الكتاب الأول، المقدمة، ترجمة E.H. Whinfield على ويكي مصدر',
         sourceUrl: 'https://en.wikisource.org/wiki/Masnavi_I_Ma%27navi/Book_I'
       }
     ]
@@ -5590,6 +5608,48 @@ const ENC_VERIFIED_SEEDS = {
         content: 'إذا بدوت لم تر من هذا كله شيئاً.',
         source: 'المواقف والمخاطبات — موقف الوحدانية',
         sourceUrl: 'https://www.islamicbook.ws/amma/almwaqf-walmkhatbat.pdf'
+      },
+      {
+        title: 'لا يستقل به شيء دونه',
+        content: 'لا يستقل به من دوني شيء، ولا يصلح من دوني لشيء، وأنا العزيز الذي لا يستطاع مجاورته، ولا ترام مداومته.',
+        source: 'المواقف والمخاطبات — موقف العز',
+        sourceUrl: 'https://www.islamicbook.ws/amma/almwaqf-walmkhatbat.pdf'
+      },
+      {
+        title: 'أقرب من معرفته بنفسه',
+        content: 'أنا أقرب إلى كل شيء من معرفته بنفسه فما تجاوزه إلى معرفته، ولا يعرفني أين تعرفت إليه نفسه.',
+        source: 'المواقف والمخاطبات — موقف العز',
+        sourceUrl: 'https://www.islamicbook.ws/amma/almwaqf-walmkhatbat.pdf'
+      },
+      {
+        title: 'لولاي ما أبصرت العيون',
+        content: 'لولاي ما أبصرت العيون مناظرها، ولا رجعت الأسماع بمسامعها.',
+        source: 'المواقف والمخاطبات — موقف العز',
+        sourceUrl: 'https://www.islamicbook.ws/amma/almwaqf-walmkhatbat.pdf'
+      },
+      {
+        title: 'القرب والبعد بلا مسافة',
+        content: 'القرب الذي تعرفه مسافة، والبعد الذي تعرفه مسافة، وأنا القريب البعيد بلا مسافة.',
+        source: 'المواقف والمخاطبات — موقف القرب',
+        sourceUrl: 'https://www.islamicbook.ws/amma/almwaqf-walmkhatbat.pdf'
+      },
+      {
+        title: 'طلبك مني وأنت تراني',
+        content: 'طلبك مني وأنت لا تراني عبادة، وطلبك مني وأنت تراني استهزاء.',
+        source: 'المواقف والمخاطبات — موقف الأدب',
+        sourceUrl: 'https://www.islamicbook.ws/amma/almwaqf-walmkhatbat.pdf'
+      },
+      {
+        title: 'رأس المعرفة',
+        content: 'رأس المعرفة حفظ حالك التي لا تقسمك.',
+        source: 'المواقف والمخاطبات — موقف الأدب',
+        sourceUrl: 'https://www.islamicbook.ws/amma/almwaqf-walmkhatbat.pdf'
+      },
+      {
+        title: 'الوقفة ينبوع العلم',
+        content: 'الوقفة ينبوع العلم فمن وقف كان علمه تلقاء نفسه، ومن لم يقف كان علمه عند غيره.',
+        source: 'المواقف والمخاطبات — موقف الوقفة',
+        sourceUrl: 'https://www.islamicbook.ws/amma/almwaqf-walmkhatbat.pdf'
       }
     ]
   },
@@ -5612,6 +5672,30 @@ const ENC_VERIFIED_SEEDS = {
         title: 'علامة العارف',
         content: 'أن لا يفتر من ذكره، ولا يمل من حقه، ولا يستأنس بغيره.',
         source: 'ابن الجوزي، صفة الصفوة — ترجمة أبي يزيد البسطامي (٦٧٩) على المكتبة الشاملة (في جواب سؤال عن علامة العارف)',
+        sourceUrl: 'https://shamela.ws/book/12031/1325'
+      },
+      {
+        title: 'المجاهدة ومتابعة العلم',
+        content: 'عملت في المجاهدة ثلاثين سنة فما وجدت شيئًا أشد عليّ من العلم ومتابعته، ولولا اختلاف العلماء لتعبت، واختلاف العلماء رحمة إلا في تجريد التوحيد.',
+        source: 'ابن الجوزي، صفة الصفوة — ترجمة أبي يزيد البسطامي (٦٧٩) على المكتبة الشاملة',
+        sourceUrl: 'https://shamela.ws/book/12031/1325'
+      },
+      {
+        title: 'لا أريد من الله إلا الله',
+        content: 'إني لا أريد من الله إلا الله.',
+        source: 'ابن الجوزي، صفة الصفوة — ترجمة أبي يزيد البسطامي (٦٧٩) على المكتبة الشاملة',
+        sourceUrl: 'https://shamela.ws/book/12031/1325'
+      },
+      {
+        title: 'فلاحي بك وخوفك',
+        content: 'هذا فلاحي بك وأنا أخافك فكيف فرحي بك إذ أمنتك؟',
+        source: 'ابن الجوزي، صفة الصفوة — ترجمة أبي يزيد البسطامي (٦٧٩) على المكتبة الشاملة',
+        sourceUrl: 'https://shamela.ws/book/12031/1325'
+      },
+      {
+        title: 'ضياع المال والوقوف مع ما له',
+        content: 'بتضييع مالهم والوقوف مع ما له.',
+        source: 'ابن الجوزي، صفة الصفوة — ترجمة أبي يزيد البسطامي (٦٧٩) على المكتبة الشاملة (في جواب سؤال: بما نالوا المعرفة؟)',
         sourceUrl: 'https://shamela.ws/book/12031/1325'
       }
     ]
@@ -5648,6 +5732,90 @@ const ENC_VERIFIED_SEEDS = {
         content: 'كيف يتصور أن يحجبه شيء، وهو الواحد الذي ليس معه شيء؟',
         source: 'الحكم العطائية — الحكمة ١٦',
         sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
+      },
+      {
+        title: 'الاعتماد على العمل ينقص الرجاء',
+        content: 'من علامة الاعتماد على العمل نقصان الرجاء عند وجود الزلل.',
+        source: 'الحكم العطائية — الحكمة ١',
+        sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
+      },
+      {
+        title: 'سوابق الهمم لا تخرق الأقدار',
+        content: 'سوابق الهمم لا تخرق أسوار الأقدار.',
+        source: 'الحكم العطائية — الحكمة ٣',
+        sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
+      },
+      {
+        title: 'أرح نفسك من التدبير',
+        content: 'أرح نفسك من التدبير، فما قام به غيرك عنك لا تقم به لنفسك.',
+        source: 'الحكم العطائية — الحكمة ٤',
+        sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
+      },
+      {
+        title: 'اجتهادك فيما ضُمن لك',
+        content: 'اجتهادك فيما ضمن لك، وتقصيرك فيما طلب منك دليل على انطماس البصيرة منك.',
+        source: 'الحكم العطائية — الحكمة ٥',
+        sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
+      },
+      {
+        title: 'تأخر العطاء مع الإلحاح في الدعاء',
+        content: 'لا يكن تأخر أمد العطاء مع الإلحاح في الدعاء موجبًا ليأسك؛ فهو ضمن لك الإجابة فيما يختاره لك لا فيما تختاره لنفسك، وفي الوقت الذي يريد لا في الوقت الذي تريد.',
+        source: 'الحكم العطائية — الحكمة ٦',
+        sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
+      },
+      {
+        title: 'تنوعت أجناس الأعمال',
+        content: 'تنوعت أجناس الأعمال لتنوع واردات الأحوال.',
+        source: 'الحكم العطائية — الحكمة ٩',
+        sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
+      },
+      {
+        title: 'ادفن وجودك في أرض الخمول',
+        content: 'ادفن وجودك في أرض الخمول، فما نبت مما لم يدفن لا يتم نتاجه.',
+        source: 'الحكم العطائية — الحكمة ١١',
+        sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
+      },
+      {
+        title: 'حجبك عنه بما ليس بموجود معه',
+        content: 'مما يدلك على وجود قهره سبحانه أن حجبك عنه بما ليس بموجود معه.',
+        source: 'الحكم العطائية — الحكمة ١٥',
+        sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
+      },
+      {
+        title: 'إحالتك الأعمال على الفراغ',
+        content: 'إحالتك الأعمال على وجود الفراغ من رعونات النفس.',
+        source: 'الحكم العطائية — الحكمة ١٨',
+        sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
+      },
+      {
+        title: 'طلبك منه وطلبك له',
+        content: 'طلبك منه اتهام له، وطلبك له غيبة عنك عنه، وطلبك لغيره لقلة حيائك منه، وطلبك من غيره لوجود بعدك عنه.',
+        source: 'الحكم العطائية — الحكمة ٢١',
+        sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
+      },
+      {
+        title: 'متى أطلق لسانك بالطلب',
+        content: 'متى أطلق لسانك بالطلب، فاعلم أنه يريد أن يعطيك.',
+        source: 'الحكم العطائية — الحكمة ١٠٢',
+        sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
+      },
+      {
+        title: 'بأوصاف الربوبية والعبودية',
+        content: 'كن بأوصاف ربوبيته متعلقًا، وبأوصاف عبوديتك متحققًا.',
+        source: 'الحكم العطائية — الحكمة ١٢٥',
+        sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
+      },
+      {
+        title: 'المزيد من الفاقات',
+        content: 'ربما وجدت من المزيد من الفاقات ما لا تجده في الصوم والصلاة.',
+        source: 'الحكم العطائية — الحكمة ١٧٥',
+        sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
+      },
+      {
+        title: 'عبد ما أحببت',
+        content: 'ما أحببت شيئًا إلا كنت له عبدًا، وهو لا يحب أن تكون لغيره عبدًا.',
+        source: 'الحكم العطائية — الحكمة ٢١٠',
+        sourceUrl: 'https://dibustom.wordpress.com/wp-content/uploads/2011/05/hukum-athoiyah_ibn-athoillah-assakandariyah.pdf'
       }
     ]
   },
@@ -5656,56 +5824,56 @@ const ENC_VERIFIED_SEEDS = {
     items: [
       {
         title: 'الوعي بلا تشتّت',
-        content: 'Awareness means a mind that is conscious but not focused.\nالترجمة العربية للمعنى: الوعي يعني عقلاً واعياً لكن غير مركّز في نقطة ضيقة.',
+        content: 'الوعي يعني عقلًا واعيًا لكن غير مركّز في نقطة ضيقة.',
         source: 'مكتبة أوشو الرسمية — حديث: The Mind – Awareness – Consciousness?',
         sourceUrl: 'https://www.osho.com/osho-online-library/osho-talks/the-mind-awareness-consciousness-366e4e43-d3d?p=fc6af45be9f98564d579fc08f42ec083'
       },
       {
         title: 'أنت واحد بلا انقسام',
-        content: 'You are one, there is no division.\nالترجمة العربية للمعنى: أنت واحد، لا انقسام.',
+        content: 'أنت واحد، لا انقسام.',
         source: 'مكتبة أوشو الرسمية — حديث: Awareness – Consciousness – The Self?',
         sourceUrl: 'https://www.osho.com/osho-online-library/osho-talks/awareness-consciousness-the-self-b93c1cb7-b28?p=d0d1b8fb20af5379896aea022d8ffe70'
       },
       {
         title: 'الوعي الخالص بلا ثنوية',
-        content: 'there will be only awareness, no division.\nالترجمة العربية للمعنى: لن يبقى إلا الوعي، بلا انقسام.',
+        content: 'لن يبقى إلا الوعي، بلا انقسام.',
         source: 'مكتبة أوشو الرسمية — حديث: Awareness – Consciousness – The Self?',
         sourceUrl: 'https://www.osho.com/osho-online-library/osho-talks/awareness-consciousness-the-self-b93c1cb7-b28?p=d0d1b8fb20af5379896aea022d8ffe70'
       }
     ]
   },
   kahlil_gibran: {
-    folder: 'مختارات موثّقة من «النبي» و«رمل وزبد»',
+    folder: 'مختارات موثّقة من «دمعة وابتسامة»',
     items: [
       {
-        title: 'بحر الذات اللامحدود',
-        content: 'For self is a sea boundless and measureless.\nالترجمة العربية للمعنى: لأن الذات بحرٌ لا حدود له ولا مقياس.',
-        source: 'كتاب «النبي» (The Prophet) — فصل On Self-Knowledge (مشروع غوتنبرغ)',
-        sourceUrl: 'https://www.gutenberg.org/files/58585/58585-h/58585-h.htm'
+        title: 'الجمال نصيب المتأملين',
+        content: 'إن الجمال نصيب المتأملين.',
+        source: 'جبران خليل جبران، «دمعة وابتسامة» (١٩١٤) — مقالة «الجمال» على ويكي مصدر',
+        sourceUrl: 'https://ar.wikisource.org/wiki/%D8%AF%D9%85%D8%B9%D8%A9_%D9%88%D8%A7%D8%A8%D8%AA%D8%B3%D8%A7%D9%85%D8%A9_(1914)/%D8%A7%D9%84%D8%AC%D9%85%D8%A7%D9%84'
       },
       {
-        title: 'وجدتُ حقيقةً لا كل الحقيقة',
-        content: 'Say not, “I have found the truth,” but rather, “I have found a truth.”\nالترجمة العربية للمعنى: لا تقل «وجدتُ الحقيقة»، بل قل «وجدتُ حقيقةً».',
-        source: 'كتاب «النبي» (The Prophet) — فصل On Self-Knowledge (مشروع غوتنبرغ)',
-        sourceUrl: 'https://www.gutenberg.org/files/58585/58585-h/58585-h.htm'
+        title: 'فتنة الناظرين',
+        content: 'انظروا وداعة الطفل، وظرف الشاب، وقوة الكهل، وحكمة الشيخ — إن الجمال فتنة الناظرين.',
+        source: 'جبران خليل جبران، «دمعة وابتسامة» (١٩١٤) — مقالة «الجمال» على ويكي مصدر',
+        sourceUrl: 'https://ar.wikisource.org/wiki/%D8%AF%D9%85%D8%B9%D8%A9_%D9%88%D8%A7%D8%A8%D8%AA%D8%B3%D8%A7%D9%85%D8%A9_(1914)/%D8%A7%D9%84%D8%AC%D9%85%D8%A7%D9%84'
       },
       {
-        title: 'الفلك الذي تتحرك فيه الحياة',
-        content: 'Now I know that I am the sphere, and all life in rhythmic fragments moves within me.\nالترجمة العربية للمعنى: الآن أعلم أنني الفلك، وأن الحياة كلها بشظاياها المتناغمة تتحرك في داخلي.',
-        source: 'كتاب «رمل وزبد» (Sand and Foam) — مشروع غوتنبرغ أستراليا',
-        sourceUrl: 'https://gutenberg.net.au/ebooks05/0500611h.html'
+        title: 'السعادة شوق يعانقه الوصال',
+        content: 'السعادة لا تبتغي قناعة، إنما السعادة شوق يعانقه الوصال، والقناعة سلوٌّ يساوره النسيان.',
+        source: 'جبران خليل جبران، «دمعة وابتسامة» (١٩١٤) — مقالة «بيت السعادة» على ويكي مصدر',
+        sourceUrl: 'https://ar.wikisource.org/wiki/%D8%AF%D9%85%D8%B9%D8%A9_%D9%88%D8%A7%D8%A8%D8%AA%D8%B3%D8%A7%D9%85%D8%A9_(1914)/%D8%A8%D9%8A%D8%AA_%D8%A7%D9%84%D8%B3%D8%B9%D8%A7%D8%AF%D8%A9'
       },
       {
-        title: 'البحر اللامتناهي والعوالم',
-        content: 'I am the infinite sea, and all worlds are but grains of sand upon my shore.\nالترجمة العربية للمعنى: أنا البحر اللامتناهي، وما العوالم كلها إلا حبات رملٍ على شاطئي.',
-        source: 'كتاب «رمل وزبد» (Sand and Foam) — مشروع غوتنبرغ أستراليا',
-        sourceUrl: 'https://gutenberg.net.au/ebooks05/0500611h.html'
+        title: 'السعادة من داخل النفس',
+        content: 'السعادة تبتدئ في قدس أقداس النفس ولا تأتي من الخارج.',
+        source: 'جبران خليل جبران، «دمعة وابتسامة» (١٩١٤) — مقالة «بيت السعادة» على ويكي مصدر',
+        sourceUrl: 'https://ar.wikisource.org/wiki/%D8%AF%D9%85%D8%B9%D8%A9_%D9%88%D8%A7%D8%A8%D8%AA%D8%B3%D8%A7%D9%85%D8%A9_(1914)/%D8%A8%D9%8A%D8%AA_%D8%A7%D9%84%D8%B3%D8%B9%D8%A7%D8%AF%D8%A9'
       },
       {
-        title: 'معرفة الذات في جميع الناس',
-        content: 'Only when I seek all men shall I know myself.\nالترجمة العربية للمعنى: فقط حين أبحث في جميع الناس سأعرف نفسي.',
-        source: 'كتاب «رمل وزبد» (Sand and Foam) — مشروع غوتنبرغ أستراليا',
-        sourceUrl: 'https://gutenberg.net.au/ebooks05/0500611h.html'
+        title: 'نسيان الماضي وإهمال الآتي',
+        content: 'لن تشربي منها إلا إذا نسيت الماضي، وأهملت الآتي.',
+        source: 'جبران خليل جبران، «دمعة وابتسامة» (١٩١٤) — مقالة «النفس» على ويكي مصدر',
+        sourceUrl: 'https://ar.wikisource.org/wiki/%D8%AF%D9%85%D8%B9%D8%A9_%D9%88%D8%A7%D8%A8%D8%AA%D8%B3%D8%A7%D9%85%D8%A9_(1914)/%D8%A7%D9%84%D9%86%D9%81%D8%B3'
       }
     ]
   },
@@ -5735,9 +5903,34 @@ const ENC_VERIFIED_SEEDS = {
         content: 'لو علمته لم يكن هو، ولو جهلك لم تكن أنت؛ فبعلمه أوجدك وبعجزك عبدته، فهو هو لهو لا لك وأنت أنت لأنت وله.',
         source: 'الفتوحات المكية — الجزء الأول، مسألة «علمنا بالله»',
         sourceUrl: 'https://www.ibnalarabi.com/futuhat/chapter.php'
+      },
+      {
+        title: 'الله في النار يعدل',
+        content: 'ألم تر أن الله في النار يعدل\nوفي جنة الفردوس يسدي ويفضل',
+        source: 'الفتوحات المكية — الباب ٥٥٨ (في معرفة الأسماء الحسنى)، الطبعة الميمنية',
+        sourceUrl: 'https://futmak.com/arabic/maymaniya/chapter.php?chpn=558&p=36'
+      },
+      {
+        title: 'كافر عادل ومؤمن مفضل',
+        content: 'فإن قلت هذا كافر قلت عادل\nوإن قلت هذا مؤمن قلت مفضل',
+        source: 'الفتوحات المكية — الباب ٥٥٨ (في معرفة الأسماء الحسنى)، الطبعة الميمنية',
+        sourceUrl: 'https://futmak.com/arabic/maymaniya/chapter.php?chpn=558&p=36'
+      },
+      {
+        title: 'أحكام الممكنات وصور الوجود الحق',
+        content: 'ليست أحكام الممكنات سوى الصور الظاهرة في الوجود الحق.',
+        source: 'الفتوحات المكية — الباب ٥٥٨ (في معرفة الأسماء الحسنى)، الطبعة الميمنية',
+        sourceUrl: 'https://futmak.com/arabic/maymaniya/chapter.php?chpn=558&p=36'
+      },
+      {
+        title: 'الحضرة الإلهية',
+        content: 'فالحضرة الإلهية اسم لذات وصفات وأفعال.',
+        source: 'الفتوحات المكية — الباب ٥٥٨ (في معرفة الأسماء الحسنى)، الطبعة الميمنية',
+        sourceUrl: 'https://futmak.com/arabic/maymaniya/chapter.php?chpn=558&p=36'
       }
     ]
   }
+
 };
 
 const ENC_PART_BYTES = 400 * 1024; // conservative serialized payload ceiling; Firestore hard doc limit is 1 MiB
@@ -5774,7 +5967,7 @@ const encLocalKey = (scopeOverride) => {
   const sc = scopeOverride || encScope;
   return 'b3d_enc_v2_' + (sc === 'shared' ? 'preview_shared' : (demoMode ? ('preview_personal_' + demoRole) : ('personal_' + uid)));
 };
-const encDemoSeedFlag = 'b3d_enc_v2_shared_seeded';
+const encDemoSeedFlag = 'b3d_enc_v3_shared_seeded';
 function encBytes(s) { return new TextEncoder().encode(s).length; }
 function encSplit(text) {
   const out=[]; let part='', size=0;
@@ -5806,7 +5999,10 @@ async function encLoadAllScope() {
     const q = await col.get();
     const liveRows = q.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.scope === encScope);
     if (encScope === 'shared') {
-      return liveRows;
+      const liveIds = new Set(liveRows.map(x => x.fileId));
+      const syncedPersons = new Set(liveRows.filter(x => String(x.fileId || '').startsWith('seed_')).map(x => x.person));
+      const extraSeeds = encBuildSeedRows('all').filter(r => !syncedPersons.has(r.person) && !liveIds.has(r.fileId));
+      return [...liveRows, ...extraSeeds];
     }
     return liveRows;
   } catch (e) {
@@ -6257,8 +6453,20 @@ function suggestedMediaViewerAllowed() {
   if (demoMode && (demoRole === 'mod_1' || demoRole === 'sub_1')) return true;
   return false;
 }
+function suggestedMediaWithDefaultFallback(item) {
+  if (!item || !item.id) return item;
+  const d = SUGGESTED_MEDIA_DEFAULTS.find(x => x.id === item.id);
+  if (!d) return item;
+  const out = { ...item };
+  const emptyVal = (v) => v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
+  ['url', 'urlLabel', 'extraLinks', 'episodes', 'image'].forEach(k => {
+    if (emptyVal(out[k]) && !emptyVal(d[k])) out[k] = JSON.parse(JSON.stringify(d[k]));
+  });
+  if (!d.pending && /^https:\/\//i.test(out.url || '') && out.pending) out.pending = false;
+  return out;
+}
 function loadSuggestedCustom() {
-  try { const v = JSON.parse(localStorage.getItem(SUGGESTED_MEDIA_KEY) || '[]'); return Array.isArray(v) ? v.filter(suggestedMediaLangAllowed) : []; }
+  try { const v = JSON.parse(localStorage.getItem(SUGGESTED_MEDIA_KEY) || '[]'); return Array.isArray(v) ? v.map(suggestedMediaWithDefaultFallback).filter(suggestedMediaLangAllowed) : []; }
   catch (e) { return []; }
 }
 function saveSuggestedCustom(list) {
