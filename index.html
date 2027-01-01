@@ -1093,6 +1093,44 @@ function normalizeFacebookUrl(raw) {
   const clean = s.replace(/^@+/, '').replace(/\s+/g, '');
   return clean ? 'https://facebook.com/' + encodeURIComponent(clean) : '';
 }
+function facebookJoinRequired() {
+  return !!(appSettings && appSettings.facebookRequiredForJoin === true);
+}
+async function toggleFacebookRequiredForJoin(next) {
+  if (!isTeacher) return toast('هذا الإعداد متاح للمعلم فقط');
+  const on = next === true || next === 'true';
+  try {
+    await Store.setDoc('config/appSettings', { facebookRequiredForJoin: on }, true);
+    appSettings.facebookRequiredForJoin = on;
+    toast('تم الحفظ ✅');
+    render();
+  } catch (e) { toast('تعذر الحفظ: ' + (e.message || e)); }
+}
+async function connectFacebookForJoin(prefix) {
+  if (!fbReady || !auth || typeof firebase === 'undefined' || !firebase.auth) return toast('تعذر الاتصال بخدمة المصادقة حالياً');
+  const applyLinked = (url) => {
+    if (!url) return false;
+    if ($(prefix)) $(prefix).value = url;
+    if (prefix === 'a_fb') saveJoinDraft();
+    syncFbConnectUI(prefix, url);
+    if (prefix === 'a_fb') updateJoinSubmitReadiness();
+    if (prefix === 'complete_fb') updateCompleteJoinReadiness();
+    return true;
+  };
+  try {
+    const providerData = (auth.currentUser && auth.currentUser.providerData) || [];
+    const existing = providerData.find(p => p && p.providerId === 'facebook.com');
+    if (existing && existing.uid && applyLinked('https://www.facebook.com/' + existing.uid)) return toast('✅ تم ربط حساب فيسبوك بنجاح');
+    const provider = new firebase.auth.FacebookAuthProvider();
+    let user = null;
+    if (auth.currentUser) { const r = await auth.currentUser.linkWithPopup(provider); user = r.user; }
+    else { const r = await auth.signInWithPopup(provider); user = r.user; }
+    const pd = ((user && user.providerData) || []).find(p => p && p.providerId === 'facebook.com');
+    const url = pd && pd.uid ? 'https://www.facebook.com/' + pd.uid : '';
+    if (url && applyLinked(url)) return toast('✅ تم ربط حساب فيسبوك بنجاح');
+    toast('تعذر ربط حساب فيسبوك');
+  } catch (e) { toast('تعذر ربط حساب فيسبوك: ' + ((e && e.message) || e)); }
+}
 const fmtDate = ms => {
   if (!ms) return '—';
   const d = ms.toDate ? ms.toDate() : new Date(ms);
@@ -1811,7 +1849,8 @@ function makeSeedDemo() {
       cloudAudio: { channelUrl: '' },
       appSettings: {
         facebookGroupUrl: 'https://www.facebook.com/groups/fifthdimension369',
-        apkDownloadUrl: ''
+        apkDownloadUrl: '',
+        facebookRequiredForJoin: false
       },
       copySources: {},
       liveSettings: {
@@ -1973,6 +2012,10 @@ function loadDemoDB() {
       }
       if (demoDB.config && !demoDB.config.appSettings) {
         demoDB.config.appSettings = makeSeedDemo().config.appSettings;
+        saveDemoDB();
+      }
+      if (demoDB.config && demoDB.config.appSettings && demoDB.config.appSettings.facebookRequiredForJoin === undefined) {
+        demoDB.config.appSettings.facebookRequiredForJoin = false;
         saveDemoDB();
       }
       if (!Array.isArray(demoDB.whatsapp_groups)) {
@@ -2250,7 +2293,7 @@ let displayPrefs = { font: 'tajawal', themePreset: 'inherit', primary: '', accen
 let appThemeDraft = null;
 let teacherCustomizeMode = false;
 let teacherGroupDraft = null;
-let appSettings = { facebookGroupUrl: '', apkDownloadUrl: '' };
+let appSettings = { facebookGroupUrl: '', apkDownloadUrl: '', facebookRequiredForJoin: false };
 let copySourcesItems = [];
 let copySourcesLoaded = false;
 let activeCopySourceId = '';
@@ -3532,17 +3575,18 @@ async function loadPublicAppSettings() {
   try {
     if (demoMode) {
       const s = await Store.getDoc('config/appSettings');
-      appSettings = { facebookGroupUrl: String((s && s.facebookGroupUrl) || ''), apkDownloadUrl: String((s && s.apkDownloadUrl) || '') };
+      appSettings = { facebookGroupUrl: String((s && s.facebookGroupUrl) || ''), apkDownloadUrl: String((s && s.apkDownloadUrl) || ''), facebookRequiredForJoin: !!(s && s.facebookRequiredForJoin === true) };
       return;
     }
     const boot = readFastBoot();
-    if (boot.appSettings && (!appSettings.facebookGroupUrl || !appSettings.apkDownloadUrl)) {
+    if (boot.appSettings && (!appSettings.facebookGroupUrl || !appSettings.apkDownloadUrl || appSettings.facebookRequiredForJoin !== true)) {
       appSettings.facebookGroupUrl = appSettings.facebookGroupUrl || String(boot.appSettings.facebookGroupUrl || '');
       appSettings.apkDownloadUrl = appSettings.apkDownloadUrl || String(boot.appSettings.apkDownloadUrl || '');
+      appSettings.facebookRequiredForJoin = appSettings.facebookRequiredForJoin || boot.appSettings.facebookRequiredForJoin === true;
     }
     if (fbReady && db) {
       const data = await Store.getDoc('config/appSettings');
-      appSettings = { facebookGroupUrl: String(data.facebookGroupUrl || ''), apkDownloadUrl: String(data.apkDownloadUrl || '') };
+      appSettings = { facebookGroupUrl: String(data.facebookGroupUrl || ''), apkDownloadUrl: String(data.apkDownloadUrl || ''), facebookRequiredForJoin: !!(data && data.facebookRequiredForJoin === true) };
       writeFastBoot({ appSettings });
     }
   } catch (_) {}
@@ -4039,6 +4083,7 @@ function updateJoinSubmitReadiness() {
     const phone = normalizedPhone(val('a_cc') + rawMobile);
     if (!phone || val('a_mobile').replace(/\D/g, '').length < 7) missing.push('رقم الواتساب');
     if (!val('a_country').trim()) missing.push('البلد');
+    if (facebookJoinRequired() && !normalizeFacebookUrl(val('a_fb'))) missing.push('حساب فيسبوك');
     if (!hasLinkedGmail && joinManualEmailMode && (!pass || pass.length < 6)) missing.push('كلمة المرور (٦+ أحرف)');
     if (!$('a_agree') || !$('a_agree').checked) missing.push('الموافقة على الميثاق');
   }
@@ -4070,6 +4115,7 @@ function updateCompleteJoinReadiness() {
   const phone = normalizedPhone(val('complete_cc') + rawMobile);
   if (!phone || val('complete_mobile').replace(/\D/g, '').length < 7) missing.push('رقم الواتساب');
   if (!val('complete_country').trim()) missing.push('البلد');
+  if (facebookJoinRequired() && !normalizeFacebookUrl(val('complete_fb')) && !normalizeFacebookUrl(me.facebook || me.facebookProfile || '')) missing.push('حساب فيسبوك');
   if (missing.length === 0) {
     btn.disabled = false;
     btn.classList.remove('btn-join-idle');
@@ -4298,6 +4344,7 @@ function renderLogin() {
         <div class="field"><label>البلد (إلزامي)</label>
           ${renderJoinCountryField('a_country', '', 'saveJoinDraft();updateJoinSubmitReadiness()')}
         </div>
+        ${facebookJoinRequired() ? `<div class="field"><label>حساب فيسبوك (إلزامي)</label>${renderFbStepperBox('a_fb', '')}<button type="button" class="btn-xs btn-sapphire" style="width:100%;margin-top:6px" onclick="connectFacebookForJoin('a_fb')">📘 تسجيل بحساب فيسبوك</button></div>` : ''}
         
         </div>` : ''}
 
@@ -4582,6 +4629,7 @@ function doSignUp() {
     if (name.length < 2) return toast('اكتب اسمك الكامل');
     if (!phone || val('a_mobile').replace(/\D/g, '').length < 7) return toast('اكتب رقم واتساب صحيحاً مع رمز البلد');
     if (!country) return toast('يرجى اختيار البلد');
+    if (facebookJoinRequired() && !facebook) return toast('اربط حساب فيسبوك أولاً');
     if (!$('a_agree') || !$('a_agree').checked) return toast('يرجى الموافقة على شروط وميثاق المجتمع');
   }
   if ($('a_remember')) setRememberMe(!!$('a_remember').checked);
@@ -4602,6 +4650,8 @@ function doSignUp() {
         name,
         email: u.email || email,
         facebook,
+        facebookProfile: facebook,
+        country: country || '',
         phone: phone || '',
         status: 'pending',
         createdAt: Date.now(),
@@ -4625,6 +4675,8 @@ function doSignUp() {
       name,
       email: c.user.email || email,
       facebook,
+      facebookProfile: facebook,
+      country: country || '',
       phone: phone || '',
       status: 'pending',
       createdAt: Date.now(),
@@ -4742,9 +4794,10 @@ async function submitCompleteJoinProfile() {
   if (name.length < 2) return toast('اكتب اسمك الكامل أولاً');
   if (!phone || val('complete_mobile').replace(/\D/g, '').length < 7) return toast('أدخل رقم واتساب صحيحاً مع رمز البلد');
   if (!country) return toast('يرجى اختيار البلد لإكمال طلب الانضمام');
+  if (facebookJoinRequired() && !facebook) return toast('اربط حساب فيسبوك أولاً');
   try {
     try { localStorage.setItem('b3d_join_country_draft', country); } catch (_) {}
-    const patch = { name, phone, facebook, requestCode: me.requestCode || makeReqCode() };
+    const patch = { name, phone, facebook, facebookProfile: facebook, requestCode: me.requestCode || makeReqCode() };
     if (pendingReferral && !me.referredBy) patch.referredBy = pendingReferral;
     await Store.updateDoc('users/' + uid, patch);
     await Store.setDoc('joins/' + uid, { uid, at: Date.now() }, true).catch(() => {});
@@ -4791,7 +4844,7 @@ function renderCompleteJoinProfile() {
   $('topbar').classList.add('hide'); $('nav').classList.add('hide'); $('miniPlayer').classList.add('hide');
   $('demoBar').classList.add('hide');
   const initName = me.name || (auth && auth.currentUser && auth.currentUser.displayName) || '';
-  const initFb = me.facebook || '';
+  const initFb = me.facebook || me.facebookProfile || '';
   const initCountry = me.country || '';
   $('app').innerHTML = `<div class="auth-wrap">
     <div class="auth-hero" style="--img:url('${PHOENIX}')">
@@ -4820,6 +4873,7 @@ function renderCompleteJoinProfile() {
         <div class="field"><label>🌍 البلد (إلزامي)</label>
         ${renderJoinCountryField('complete_country', initCountry, 'updateCompleteJoinReadiness()')}
       </div>
+      ${facebookJoinRequired() ? `<div class="field"><label>حساب فيسبوك (إلزامي)</label>${renderFbStepperBox('complete_fb', initFb)}<button type="button" class="btn-xs btn-sapphire" style="width:100%;margin-top:6px" onclick="connectFacebookForJoin('complete_fb')">📘 تسجيل بحساب فيسبوك</button></div>` : ''}
       
       <div id="completeReadyHint" class="join-hint"></div>
       <button id="completeGo" class="btn-join-idle" disabled style="margin-top:8px" onclick="submitCompleteJoinProfile()">📨 حفظ ورفع طلب الانضمام للمعلم</button>
@@ -5326,7 +5380,7 @@ async function render() {
   // Gate 2: Non-teacher MUST be approved before accessing ANY app content, nav, or Firestore collections
   if (!isTeacher && me.status !== 'approved') {
     if (me.status === 'banned') return renderBannedGate();
-    if (!demoMode && (!String(me.name || '').trim() || !normalizedPhone(me.phone))) {
+    if (!demoMode && (!String(me.name || '').trim() || !normalizedPhone(me.phone) || (facebookJoinRequired() && !normalizeFacebookUrl(me.facebook || me.facebookProfile || '')))) {
       return renderCompleteJoinProfile();
     }
     return renderApprovalGate();
@@ -8187,8 +8241,9 @@ async function publishTopicSuggestion(callId,suggestionId){
 async function requestJoin() {
   const fbRaw = val('join_fb');
   const fbUrl = normalizeFacebookUrl(fbRaw);
+  if (facebookJoinRequired() && !fbUrl && !normalizeFacebookUrl(me.facebook || me.facebookProfile || '')) return toast('اربط حساب فيسبوك أولاً');
   const reqCode = me.requestCode || makeReqCode();
-  await Store.updateDoc('users/' + uid, { facebook: fbUrl || me.facebook || '', requestCode: reqCode }).catch(() => {});
+  await Store.updateDoc('users/' + uid, { facebook: fbUrl || me.facebook || '', facebookProfile: fbUrl || me.facebook || me.facebookProfile || '', requestCode: reqCode }).catch(() => {});
   await Store.setDoc('joins/' + uid, { uid, at: Date.now() });
   triggerCategoryAlert('groups', 'تم إرسال طلب الانضمام وملفك الكامل للمعلم والمشرفين ⏳');
   render();
@@ -11196,6 +11251,7 @@ function renderFacebookGroupSettingCard(scope = 'social') {
         <button type="button" class="btn-xs btn-sec" onclick="pasteInto(${jsArg(inputId)})">📋 لصق</button>
         ${cur ? `<button type="button" class="btn-xs btn-sapphire" onclick="openExternal(${jsArg(cur)})">↗️ فتح الغروب</button>` : ''}
       </div>
+      <div class="switch-row" style="margin-top:8px"><div><b>ربط حساب فيسبوك قبل طلب الانضمام</b></div><button type="button" class="toggle ${appSettings.facebookRequiredForJoin === true ? 'on' : ''}" onclick="toggleFacebookRequiredForJoin(${appSettings.facebookRequiredForJoin === true ? 'false' : 'true'})" aria-label="ربط حساب فيسبوك قبل طلب الانضمام"></button></div>
     </div>`;
 }
 async function saveOfficialFacebookGroupUrl(inputId) {
@@ -11831,9 +11887,10 @@ async function editPaySettings() {
 }
 
 function renderApplicantDetailsBlock(memberId, u, allowNoteEdit) {
-  const fbUrl = normalizeFacebookUrl(u.facebook || '');
+  const fbUrl = normalizeFacebookUrl(u.facebook || u.facebookProfile || '');
   const cleanPhone = String(u.phone || '').replace(/\D/g, '');
   const ref = u.referredBy && (u.referredBy.name || u.referredBy.code) ? u.referredBy : null;
+  const stText = u.status === 'approved' ? '✅ مقبول' : (u.status === 'banned' ? '🚫 مطرود من التطبيق' : (u.status === 'rejected' ? '⛔ مرفوض' : '⏳ بانتظار الموافقة'));
   return `<div class="card-soft" style="margin:8px 0;background:rgba(10,16,34,0.72)">
     <div class="row-between" style="margin-bottom:6px">
       <span class="pill pill-gold">🪪 ملف المتقدم الكامل</span>
@@ -11844,12 +11901,14 @@ function renderApplicantDetailsBlock(memberId, u, allowNoteEdit) {
       <div>✉️ <b>البريد:</b> <span dir="ltr">${esc(u.email || '—')}</span></div>
       <div>📱 <b>الهاتف / واتساب:</b> <span dir="ltr">${esc(u.phone || 'غير مضاف')}</span></div>
       <div>🌍 <b>البلد:</b> ${esc(u.country || '—')}</div>
+      <div>📘 <b>حساب فيسبوك:</b> <span dir="ltr">${fbUrl ? esc(fbUrl) : 'لم يضف رابط فيسبوك'}</span></div>
+      <div><b>الحالة:</b> ${stText}</div>
       ${ref ? `<div>💌 <b>بدعوة من:</b> <span style="color:var(--gold)">${esc(ref.name || ref.code)}</span> ${ref.code ? `<span class="muted">(${esc(ref.code)})</span>` : ''}</div>` : ''}
       <div>📅 <b>تاريخ التسجيل:</b> ${fmtDate(u.createdAt)}</div>
       ${u.teacherNote ? `<div>📝 <b>ملاحظة المعلم:</b> <span style="color:#FDE68A">${esc(u.teacherNote)}</span></div>` : ''}
     </div>
     <div class="row-wrap" style="margin-top:8px">
-      ${fbUrl ? `<button class="btn-xs btn-sapphire" onclick="openExternal(${jsArg(fbUrl)})">📘 فتح حساب فيسبوك ↗</button>
+      ${fbUrl ? `<button class="btn-xs btn-sapphire" onclick="openExternal(${jsArg(fbUrl)})">📘 زيارة الملف الشخصي ↗</button>
         <button class="btn-xs btn-sec" onclick="copyText(${jsArg(fbUrl)}, 'تم نسخ رابط فيسبوك')">📋 نسخ الرابط</button>` :
         `<span class="pill pill-amber">⚠️ لم يضف رابط فيسبوك</span>`}
       ${ref && ref.facebookProfile ? `<button class="btn-xs btn-sec" onclick="openExternal(${jsArg(ref.facebookProfile)})">📘 فيسبوك الداعي ↗</button>` : ''}
@@ -14003,7 +14062,7 @@ async function openPaymentCheckout(item){
 (function instantBootstrap() {
   try {
     const boot = readFastBoot();
-    if (boot.appSettings) appSettings = { facebookGroupUrl: String(boot.appSettings.facebookGroupUrl || '') };
+    if (boot.appSettings) appSettings = { facebookGroupUrl: String(boot.appSettings.facebookGroupUrl || ''), apkDownloadUrl: String(boot.appSettings.apkDownloadUrl || ''), facebookRequiredForJoin: boot.appSettings.facebookRequiredForJoin === true };
     if (boot.names) names = { ...DEFAULT_NAMES, ...boot.names };
     if (boot.liveSettings) liveSettings = { ...DEFAULT_LIVE_SETTINGS, ...boot.liveSettings };
     const urlRef = (new URLSearchParams(location.search).get('ref') || '').trim();
