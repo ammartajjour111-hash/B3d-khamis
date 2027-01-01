@@ -752,6 +752,7 @@ nav#nav button .ni .ic{width:25px;height:25px}
 .archive-tabs button.on{background:linear-gradient(135deg,var(--gold),var(--ember));color:#090D1A;border-color:transparent}
 .posts-current-label{font-weight:800;color:var(--gold);font-size:13px;padding:2px 4px 0}
 .sections-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.sections-grid>.section-tile:last-child:nth-child(odd){grid-column:1/-1}
 .section-tile{background:var(--surface);border:1px solid var(--border-soft);border-radius:18px;padding:16px 10px;text-align:center;color:var(--ivory);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:5px;margin:0;min-height:104px;justify-content:center}
 .section-tile:hover{border-color:var(--gold)}
 .section-tile .sti{font-size:27px;line-height:1}
@@ -6076,7 +6077,7 @@ async function encBackupImport(input) {
 const SUGGESTED_MEDIA_DEFAULTS = [
   {
     id: 'yunus_emre', title: 'يونس ايمره', kind: 'مسلسل', lang: 'مدبلج عربي',
-    desc: 'المسلسل التركي التاريخي عن رحلة يونس ايمره في طلب الحقيقة والتصوّف في زمن الغزو المغولي، بموسمين وبالصوت العربي على tabii.',
+    desc: 'المسلسل التركي التاريخي عن رحلة يونس ايمره في طلب الحقيقة والتصوّف في زمن الغزو المغولي، بموسمين وبالصوت العربي على tabii. الحلقات الجديدة المدبلجة عربيًا تظهر على صفحة tabii الرسمية تلقائيًا فور نزولها — افتح صفحة المسلسل، بلا تحديث للتطبيق. وصفحة TRT1 الرسمية مرجع الحلقات الأصلية.',
     url: 'https://www.tabii.com/ar/detail/2013/yunus-emre',
     urlLabel: 'المشاهدة على tabii — صوت عربي',
     extraLinks: [
@@ -6134,22 +6135,22 @@ episodes: [
   },
   {
     id: 'forty_rules_of_love', title: 'قواعد العشق الأربعون', kind: 'مسلسل', lang: 'معلّق',
-    desc: 'مسلسل سوري باللغة الفصحى.',
+    desc: 'مسلسل سوري باللغة الفصحى. روابط المشاهدة تُضاف من المعلم عند توفر مصدر رسمي.',
     url: '', urlLabel: '', extraLinks: [], image: '', pending: true,
-    pendingNote: 'لا يوجد رابط مشاهدة بعد.'
+    pendingNote: 'بانتظار رابط مشاهدة رسمي من إضافة المعلم.'
   },
   {
     id: 'somuncu_baba', title: 'الأب الخباز', kind: 'فيلم', lang: 'مترجم عربي',
-    desc: 'Somuncu Baba: Aşkın Sırrı (2016)، بإنتاج مشترك لـ TRT. المتاح عربيًا مترجم بصوت تركي من مصادر غير رسمية، ولم يُعثر على مدبلج رسمي على tabii/TRT.',
+    desc: 'Somuncu Baba: Aşkın Sırrı (2016)، بإنتاج مشترك لـ TRT. المتاح عربيًا مترجم بصوت تركي من مصادر غير رسمية، ولم يُعثر على مدبلج رسمي على tabii/TRT؛ بلا وسم مدبلج وبلا تضمين فيديو غير رسمي — رابط المشاهدة من إضافة المعلم أو مصدر رسمي لاحق.',
     url: '', urlLabel: '', extraLinks: [], image: '', pending: true,
-    pendingNote: 'مترجم عربي بصوت تركي — لا يوجد مدبلج رسمي.'
+    pendingNote: 'مترجم عربي بصوت تركي — لا يوجد مدبلج رسمي؛ رابط المشاهدة من إضافة المعلم أو مصدر رسمي لاحق، من دون تضمين فيديو غير رسمي.'
   },
   {
     id: 'ammar_iranian_candidate', title: 'رسالة إلى الله', kind: 'فيلم قصير', lang: 'معلّق',
     desc: 'خدا می‌آید (God Will Come)، فيلم قصير لمجيد مجيدي (1374 / 1996) عن محسن ومعصومة يكتبان رسالة إلى الله لأجل أمهما المريضة. وهذا هو الفيلم المقصود هنا.',
     url: '', urlLabel: '', extraLinks: [], image: '', pending: true,
-    pillLabel: 'عربي العنوان — نسخ عربية متداولة، دبلجة رسمية غير مؤكدة',
-    pendingNote: 'لا يوجد رابط مشاهدة بعد.'
+    pillLabel: 'عربي العنوان — نسخ عربية متداولة، دبلجة رسمية غير مؤكدة', linkFrom: 'teacher',
+    pendingNote: 'بلا وسم مدبلج وبلا رابط غير رسمي؛ رابط المشاهدة من إضافة المعلم.'
   }
 ];
 const SUGGESTED_MEDIA_KEY = 'b3d_suggested_media_v1';
