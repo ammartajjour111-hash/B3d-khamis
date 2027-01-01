@@ -778,6 +778,10 @@ body.posts-lightbox-open{overflow:hidden}
 .post-source-badge{font-size:11.5px}
 .fb-import-note{line-height:1.7}
 </style>
+<style id="b3d-voice-rooms-css">
+.voice-room-note{line-height:1.8}
+.voice-room-feats{display:grid;gap:8px;margin-top:10px}
+</style>
 <style id="b3d-chess-css">
 /* Chess board + guide + arrows lesson (code15, chess only) */
 .chess-board{direction:ltr;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:0;margin-top:12px;border:2px solid var(--border-soft);border-radius:14px;overflow:hidden;aspect-ratio:1/1;width:min(100%,560px);margin-inline:auto;background:#8A6844;box-shadow:0 10px 26px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.10)}
@@ -5279,7 +5283,7 @@ async function renderViewOnly() {
   if (memberPreview && tab === 'admin') tab = 'home';
   captureTeacherGroupDraft();
   const mySeq = ++b3dRenderSeq;
-  const views = { party: viewParty, home: viewHome, posts: viewPosts, groups: viewGroups, live: viewWisdomLive, audio: viewAudio, library: viewLibrary, encyclopedia: viewEncyclopedia, admin: viewAdmin, account: viewAccount, sections: viewSections, chess: viewChess };
+  const views = { party: viewParty, home: viewHome, posts: viewPosts, groups: viewGroups, live: viewWisdomLive, audio: viewAudio, library: viewLibrary, encyclopedia: viewEncyclopedia, admin: viewAdmin, account: viewAccount, sections: viewSections, voiceRooms: viewVoiceRooms, chess: viewChess };
   const html = await (views[tab] || viewHome)();
   if (mySeq !== b3dRenderSeq) return;
   $('app').innerHTML = memberPreviewBarHtml() + html;
@@ -5411,9 +5415,9 @@ async function render() {
 
   if (memberPreview && tab === 'admin') tab = 'home';
   // Route View
-  const views = { party: viewParty, home: viewHome, posts: viewPosts, groups: viewGroups, live: viewWisdomLive, audio: viewAudio, library: viewLibrary, encyclopedia: viewEncyclopedia, admin: viewAdmin, account: viewAccount, sections: viewSections, chess: viewChess };
+  const views = { party: viewParty, home: viewHome, posts: viewPosts, groups: viewGroups, live: viewWisdomLive, audio: viewAudio, library: viewLibrary, encyclopedia: viewEncyclopedia, admin: viewAdmin, account: viewAccount, sections: viewSections, voiceRooms: viewVoiceRooms, chess: viewChess };
   const app = $('app');
-  const pageHeadMap = { party: 'حضرة السماع', groups: 'المجموعات', live: 'Wisdom Live', audio: 'الصوتيات', library: 'الكورسات والكتب والخدمات', encyclopedia: 'المكتبة', account: 'حسابي', chess: 'الألعاب' };
+  const pageHeadMap = { party: 'حضرة السماع', groups: 'المجموعات', live: 'Wisdom Live', audio: 'الصوتيات', library: 'الكورسات والكتب والخدمات', encyclopedia: 'المكتبة', account: 'حسابي', chess: 'الألعاب', voiceRooms: 'الغرف الصوتية' };
   const pageHead = (!pageHeadMap[tab]) ? '' : `<div class="row-between" style="margin-bottom:10px"><h2 style="margin:0">${pageHeadMap[tab]}</h2><button type="button" class="btn-sec btn-sm" onclick="appGoBack()">‹ رجوع</button></div>`;
   const _cacheKey = b3dPageCacheKey();
   const _isMainTab = ['home', 'posts', 'sections'].includes(tab);
@@ -7063,7 +7067,8 @@ async function viewPosts() {
   return shell(inner);
 }
 
-function viewSections() {
+async function viewSections() {
+  const voiceCfg = await loadVoiceRoomsCfg(false);
   const tile = (onclick, icon, title, sub) => `<button type="button" class="section-tile" onclick="${onclick}"><span class="sti">${icon}</span><span class="stt">${title}</span><span class="sts">${sub}</span></button>`;
   const roleTiles = [];
   if (!memberPreview && isTeacher) roleTiles.push(tile("openSectionPage('admin')", '👑', 'لوحة المعلم', 'النشر والأرشيف والأعضاء والإعدادات بصفحات مستقلة'));
@@ -7077,6 +7082,7 @@ function viewSections() {
     <h3 style="margin:14px 0 4px">🎧 استماع ومشاهدة</h3><div class="sections-grid">
     ${tile("show('audio')", '🎧', 'الصوتيات', 'مشغل الجهاز والسحابة')}
     ${tile("show('party')", '🎵', 'حضرة السماع', 'استماع جماعي ودردشة')}
+    ${voiceCfg.enabled ? tile("show('voiceRooms')", '🎙️', esc(voiceCfg.title), 'غرف صوتية — استماع وتحدث بصلاحية') : ''}
     ${tile("show('live')", '📺', 'Wisdom Live', 'البثوث وقائمة يوتيوب')}
     </div>
     <h3 style="margin:14px 0 4px">🤝 مجتمع ولعب</h3><div class="sections-grid">
@@ -8869,6 +8875,117 @@ async function openCloudAudioConfig() {
   render();
 }
 
+
+// ==================== VOICE ROOMS (hidden by default, teacher-controlled) ====================
+// Preparation only: visibility + LiveKit/token-endpoint settings + plan flag.
+// No media secret is ever stored in the web app; real audio needs a token server.
+const VOICE_ROOMS_DEFAULT_TITLE = 'الغرف الصوتية';
+let voiceRoomsCfgCache = null;
+function normalizeVoiceRoomsCfg(doc) {
+  doc = (doc && typeof doc === 'object') ? doc : {};
+  const title = String(doc.title || '').replace(/[<>"']/g, '').trim().slice(0, 40);
+  return {
+    enabled: doc.enabled === true,
+    title: title || VOICE_ROOMS_DEFAULT_TITLE,
+    livekitUrl: String(doc.livekitUrl || '').trim().slice(0, 2048),
+    tokenEndpoint: String(doc.tokenEndpoint || '').trim().slice(0, 2048),
+    plan: doc.plan === 'paid' ? 'paid' : 'free'
+  };
+}
+async function loadVoiceRoomsCfg(fresh) {
+  if (voiceRoomsCfgCache && !fresh) return voiceRoomsCfgCache;
+  try {
+    const doc = await Store.getDoc('config/voiceRooms', { fresh: !!fresh });
+    voiceRoomsCfgCache = normalizeVoiceRoomsCfg(doc);
+  } catch (e) { voiceRoomsCfgCache = normalizeVoiceRoomsCfg(null); }
+  return voiceRoomsCfgCache;
+}
+function voiceRoomsPlanLabel(cfg) {
+  return (cfg && cfg.plan === 'paid') ? 'مدفوعة — تُرقّى من حساب LiveKit' : 'مجانية للتجربة';
+}
+function voiceRoomsStatusLabel(cfg) {
+  if (!cfg || !cfg.enabled) return 'مخفي عن الأعضاء';
+  return (cfg.livekitUrl && cfg.tokenEndpoint) ? 'ظاهر للأعضاء — بانتظار تفعيل عميل الصوت' : 'ظاهر للأعضاء — الربط غير مكتمل';
+}
+async function saveVoiceRoomsCfg(patch) {
+  const prev = await loadVoiceRoomsCfg(false);
+  const next = normalizeVoiceRoomsCfg({ ...prev, ...patch });
+  await Store.setDoc('config/voiceRooms', { ...next, updatedAt: Date.now() }, true);
+  voiceRoomsCfgCache = next;
+  return next;
+}
+async function toggleVoiceRoomsEnabled() {
+  if (memberPreview) return previewBlock('إظهار الغرف الصوتية');
+  if (!isTeacher) return toast('إعدادات الغرف الصوتية للمعلم فقط.');
+  try {
+    const cfg = await loadVoiceRoomsCfg(true);
+    const next = await saveVoiceRoomsCfg({ enabled: !cfg.enabled });
+    toast(next.enabled ? 'صار القسم ظاهراً للأعضاء ✅' : 'صار القسم مخفياً عن الأعضاء');
+    render();
+  } catch (e) { toast('تعذّر حفظ الإعداد: تحقق من الاتصال وصلاحيات Firestore ثم أعد المحاولة'); }
+}
+async function openVoiceRoomsConfig() {
+  if (memberPreview) return previewBlock('تعديل إعدادات الغرف الصوتية');
+  if (!isTeacher) return toast('إعدادات الغرف الصوتية للمعلم فقط.');
+  const cfg = await loadVoiceRoomsCfg(true);
+  const res = await askModal('🎙️ إعداد الغرف الصوتية', [
+    { id: 'enabled', label: 'ظهور القسم للأعضاء', type: 'select', value: String(!!cfg.enabled), options: [['false', 'مخفي عن الأعضاء (المعلم يراه للتجربة)'], ['true', 'ظاهر للأعضاء']] },
+    { id: 'title', label: 'اسم القسم الظاهر (الافتراضي الآن «الغرف الصوتية» ويُغيّر من هنا لاحقاً)', value: cfg.title, placeholder: 'الغرف الصوتية' },
+    { id: 'livekitUrl', label: 'رابط LiveKit (wss://...) — اتركه فارغاً حتى يُنشأ حساب مجاني', value: cfg.livekitUrl, placeholder: 'wss://your-project.livekit.cloud' },
+    { id: 'tokenEndpoint', label: 'رابط خادم التوكنات (https://...) — المفتاح السري لا يوضع في الموقع أبداً', value: cfg.tokenEndpoint, placeholder: 'https://.../livekit-token' },
+    { id: 'plan', label: 'الخطة الحالية', type: 'select', value: cfg.plan, options: [['free', 'مجانية للتجربة'], ['paid', 'مدفوعة — ترقية لاحقة من حساب LiveKit']] }
+  ], 'حفظ إعدادات الغرف الصوتية');
+  if (!res) return;
+  const title = String(res.title || '').replace(/[<>"']/g, '').trim().slice(0, 40) || VOICE_ROOMS_DEFAULT_TITLE;
+  const livekitUrl = String(res.livekitUrl || '').trim();
+  const tokenEndpoint = String(res.tokenEndpoint || '').trim();
+  if (livekitUrl && (!/^wss:\/\/[^\s"'<>]+$/.test(livekitUrl) || livekitUrl.length > 2048)) return toast('رابط LiveKit غير صالح: يجب أن يبدأ بـ wss:// وبدون مسافات.');
+  if (tokenEndpoint && (!/^https:\/\/[^\s"'<>]+$/.test(tokenEndpoint) || tokenEndpoint.length > 2048)) return toast('رابط خادم التوكنات غير صالح: يجب أن يبدأ بـ https:// وبدون مسافات.');
+  try {
+    await saveVoiceRoomsCfg({ enabled: res.enabled === 'true', title, livekitUrl, tokenEndpoint, plan: res.plan === 'paid' ? 'paid' : 'free' });
+    toast('تم حفظ إعدادات الغرف الصوتية ✅');
+    render();
+  } catch (e) { toast('تعذّر حفظ الإعدادات: تحقق من الاتصال وصلاحيات Firestore ثم أعد المحاولة'); }
+}
+function renderVoiceRoomsTeacherCard(cfg) {
+  const linked = !!(cfg.livekitUrl && cfg.tokenEndpoint);
+  return `<div class="card">
+    <h3>🎙️ ${esc(cfg.title)}</h3>
+    <div class="switch-row"><div><b>الحالة</b><div class="muted small">${esc(voiceRoomsStatusLabel(cfg))} — المعلم يرى القسم دائماً للتجربة</div></div><span class="pill ${cfg.enabled ? 'pill-gold' : 'pill-muted'}">${cfg.enabled ? 'ظاهر' : 'مخفي'}</span></div>
+    <div class="switch-row"><div><b>ربط LiveKit</b><div class="muted small" dir="ltr">${esc(cfg.livekitUrl || 'غير مربوط بعد')}</div></div></div>
+    <div class="switch-row"><div><b>خادم التوكنات</b><div class="muted small" dir="ltr">${esc(cfg.tokenEndpoint || 'غير مضاف — لا يوضع أي مفتاح سري في الموقع')}</div></div></div>
+    <div class="switch-row"><div><b>الخطة والدفع</b><div class="muted small">${esc(voiceRoomsPlanLabel(cfg))} — الترقية والدفع لاحقاً من حساب LiveKit الخاص بالمعلم بدون تغيير الكود</div></div></div>
+    <p class="muted small voice-room-note" style="margin-top:8px">${linked ? 'بيانات الربط مُدخلة. تبقى خطوة تفعيل عميل الصوت وخادم التوكنات لتشغيل الغرف فعلياً.' : 'القسم مجهّز ومخفي افتراضياً. الصوت المباشر يحتاج حساب LiveKit مجاني أولاً ثم خادم توكنات.'}</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn-sm" onclick="openVoiceRoomsConfig()">⚙️ تعديل الإعدادات</button>
+      <button class="btn-sm btn-sec" onclick="toggleVoiceRoomsEnabled()">${cfg.enabled ? '🙈 إخفاء عن الأعضاء' : '👁️ إظهار للأعضاء'}</button>
+    </div>
+  </div>`;
+}
+function voiceRoomsComingSoon() {
+  toast('القسم مجهّز من لوحة المعلم، ويحتاج ربط LiveKit وخادم توكنات قبل تشغيل الغرف فعلياً.');
+}
+async function viewVoiceRooms() {
+  const cfg = await loadVoiceRoomsCfg(false);
+  if (!cfg.enabled && !isTeacher) {
+    return `<div class="card card-alert"><h3>🎙️ ${esc(cfg.title)}</h3><p class="muted">هذا القسم غير متاح حالياً.</p></div>`;
+  }
+  const linked = !!(cfg.livekitUrl && cfg.tokenEndpoint);
+  return `<div class="card card-gold">
+    <div class="row-between"><h2 style="margin:0">🎙️ ${esc(cfg.title)}</h2><span class="pill pill-gold">${esc(voiceRoomsPlanLabel(cfg))}</span></div>
+    <p class="muted small voice-room-note" style="margin-top:8px">${linked ? 'تم إدخال بيانات ربط LiveKit وخادم التوكنات. تشغيل الغرف فعلياً ينتظر تفعيل عميل الصوت.' : 'القسم مجهّز للتجربة من لوحة المعلم، لكن الصوت المباشر غير مربوط بعد بـ LiveKit وخادم توكنات، لذلك لا توجد غرف متاحة حالياً.'}</p>
+    <div class="voice-room-feats">
+      <div class="card-soft"><b>🎧 استماع فقط</b><div class="muted small">الوضع الافتراضي للمستمعين عند تفعيل الربط</div></div>
+      <div class="card-soft"><b>🎤 تحدث بصلاحية</b><div class="muted small">المايك يُفتح بصلاحية من المعلم أو المشرفين المخولين</div></div>
+      <div class="card-soft"><b>🎵 مشاركة أغنية</b><div class="muted small">تشغيل مقطع من الصوتيات للجميع داخل الغرفة بعد الربط</div></div>
+    </div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn-sm" onclick="voiceRoomsComingSoon()">🎙️ إنشاء غرفة صوتية</button>
+      ${isTeacher && !memberPreview ? `<button class="btn-sm btn-sec" onclick="adminSection='settings';teacherSettingsPage='voice';show('admin')">⚙️ إعدادات المعلم</button>` : ''}
+    </div>
+  </div>`;
+}
+
 // ==================== 15. VIEW: LIBRARY (نفحات الجوهر + COURSES + ORDERS) ====================
 async function viewLibrary() {
   if (!demoMode && !catalogStop && fbReady) {
@@ -9659,6 +9776,7 @@ async function viewAdmin() {
   if (adminSection === 'settings') {
     const pay = await Store.getDoc('config/pay');
     const contact = await loadContactNumbers();
+    const voiceCfg = await loadVoiceRoomsCfg(false);
     await loadCopySources(true);
     const sp = (typeof teacherSettingsPage === 'string' && teacherSettingsPage) ? teacherSettingsPage : 'menu';
     const back = teacherSettingsBackHtml();
@@ -9674,6 +9792,8 @@ async function viewAdmin() {
       <div class="switch-row"><div><b>☁️ إعداد التخزين السحابي الصوتي (تلغرام)</b><div class="muted small">ربط قناة تلغرام الصوتية عبر رابط</div></div><button class="btn-xs btn-sec" onclick="openCloudAudioConfig()">إعداد</button></div>
       <div class="switch-row"><div><b>🌙 إدارة المناسبات الروحية</b><div class="muted small">تواريخ شمس التبريزي والرومي وشريط الاحتفال التلقائي</div></div><button class="btn-xs btn-sec" onclick="openSpiritualOccasionsSheet()">إدارة</button></div>
     </div>`;
+    } else if (sp === 'voice') {
+      body = `${back}${renderVoiceRoomsTeacherCard(voiceCfg)}`;
     } else if (sp === 'grouplinks') {
       body = `${back}${renderGroupLinksSettingCard16()}`;
     } else if (sp === 'password') {
@@ -9693,6 +9813,7 @@ async function viewAdmin() {
       ${menuRow('copy', '📘 مجموعات النسخ', 'غروب الفيسبوك المرتبط تلقائيًا + مجموعات نسخ إضافية للمشرفين')}
       ${menuRow('links', '🔗 مشاركة التطبيق وتنزيل APK', 'رابط تنزيل تطبيق الأندرويد عند المشاركة')}
       ${menuRow('notify', '🔔 الإشعارات والبث المباشر وZoom', 'تنبيهات اللايف وإشعارات الشاشة المغلقة وإعدادات Zoom')}
+      ${menuRow('voice', '🎙️ ' + VOICE_ROOMS_DEFAULT_TITLE, 'مخفي افتراضياً — إظهار/إخفاء، رابط LiveKit، وخطة مجانية جاهزة للترقية والدفع لاحقاً')}
       ${menuRow('password', '🔐 كلمة مرور المعلم', 'تغيير كلمة مرور حساب المعلم')}
     </div>`;
     }
