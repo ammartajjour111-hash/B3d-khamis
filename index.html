@@ -3503,7 +3503,7 @@ function updateAudioUI() {
 let authMode = 'login';
 let authTransition = false;
 let showLoginSettingsOverride = false;
-const DEMO_ALLOWED = location.hostname.endsWith('.workers.dev') || location.hostname === 'localhost' || location.hostname === '127.0.0.1' || new URLSearchParams(location.search).get('demo') === '1';
+const DEMO_ALLOWED = false; // Production: no unauthenticated demo/try-roles entry on web or APK. Teacher member-preview is separate and teacher-gated.
 const isTeacherEmail = e => sha256Hex(String(e || '').trim().toLowerCase()) === TEACHER_EMAIL_HASH;
 const isTeacherUser = u => !!(u && (u.role === 'teacher' || isTeacherEmail(u.email)));
 const REF_STORAGE_KEY = 'b3d_pending_ref_code';
@@ -4382,19 +4382,7 @@ function renderLogin() {
       </div>
     </div>
 
-    ${DEMO_ALLOWED ? `<div class="card card-gold" style="border-radius:24px">
-      <div class="row-between" style="margin-bottom:8px">
-        <h3 style="font-size:16px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 14l.7 1.8 1.8.7-1.8.7L19 19l-.7-1.8-1.8-.7 1.8-.7L19 14z"/></svg> معاينة تفاعلية فورية</h3>
-        <span class="pill pill-gold">جرّب كل الأدوار</span>
-      </div>
-      <p class="muted small" style="margin-bottom:10px">استكشف التطبيق بالكامل الآن بدون الحاجة لإدخال بيانات، وجرّب الفروقات بين كل صلاحية:</p>
-      <div class="grid-2">
-        <button class="btn-sm" style="width:100%" onclick="startDemo('teacher_1')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 8l4 3.8L12 5l4.5 6.8 4-3.8-1.2 9H4.7L3.5 8z"/><path d="M5 21h14"/></svg> لوحة المعلم</button>
-        <button class="btn-sm btn-sapphire" style="width:100%" onclick="startDemo('mod_1')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1L3.2 9.4l6.1-.8L12 3z"/></svg> حساب مشرف</button>
-        <button class="btn-sm btn-green" style="width:100%" onclick="startDemo('sub_1')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h10l4 5.2L12 21 3 8.2 7 3z"/><path d="M3 8.2h18M12 21L8.8 8.2 10 3M12 21l3.2-12.8L14 3"/></svg> قافلة العشاق — تلغرام</button>
-        <button class="btn-sm btn-sec" style="width:100%" onclick="startDemo('member_1')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.8v3.7l2.6 1.6M9.8 2.8h4.4M12 2.8V6"/></svg> عضو بانتظار الموافقة</button>
-      </div>
-    </div>` : ''}
+    
     <div class="center" style="margin:14px 0 22px"><button type="button" class="btn-sec" onclick="openSupportForm()" style="max-width:340px;margin:0 auto"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3.5 20l1.1-4.3A8.5 8.5 0 1121 11.5z"/></svg> تواصل مع الدعم</button></div>
   </div>`;
   if (isReg) updateJoinSubmitReadiness();
@@ -4573,7 +4561,7 @@ function openForgotPasswordModal() {
   setTimeout(() => { try { inp.focus(); } catch (_) {} }, 60);
 }
 function doSignIn() {
-  if (!fbReady) return toast(DEMO_ALLOWED ? 'Firebase غير متصل — يمكنك تجربة المعاينة التفاعلية بالأسفل' : 'تعذر الاتصال بخدمة المصادقة حالياً');
+  if (!fbReady) return toast(DEMO_ALLOWED ? 'Firebase غير متصل — حاول مجدداً بعد قليل' : 'تعذر الاتصال بخدمة المصادقة حالياً');
   const e = val('a_email').trim(), p = val('a_pass');
   if (!e || !p) return toast('أدخل البريد الإلكتروني وكلمة المرور');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return toast('أدخل بريداً إلكترونياً صحيحاً');
@@ -4612,7 +4600,7 @@ function doSignIn() {
 }
 function doSignUp() {
   const hasLinkedGmail = !!(joinLinkedGoogle && joinLinkedGoogle.email);
-  if (!fbReady && !hasLinkedGmail) return toast(DEMO_ALLOWED ? 'Firebase غير متصل — يمكنك تجربة المعاينة التفاعلية بالأسفل' : 'تعذر الاتصال بخدمة المصادقة حالياً');
+  if (!fbReady && !hasLinkedGmail) return toast(DEMO_ALLOWED ? 'Firebase غير متصل — حاول مجدداً بعد قليل' : 'تعذر الاتصال بخدمة المصادقة حالياً');
   const email = hasLinkedGmail ? String(joinLinkedGoogle.email).trim().toLowerCase() : val('a_email').trim().toLowerCase();
   const pass = hasLinkedGmail ? '' : val('a_pass');
   const teacherSignup = !hasLinkedGmail && isTeacherEmail(email);
@@ -4638,7 +4626,7 @@ function doSignUp() {
       if (DEMO_ALLOWED) {
         clearJoinDraft();
         joinLinkedGoogle = null;
-        toast('📨 تم إرسال طلب الانضمام بنجاح (معاينة)');
+        toast('📨 تم إرسال طلب الانضمام بنجاح');
         return startDemo('member_1');
       }
       return toast('انتهت جلسة Gmail — اضغط «ربط حساب Gmail» مجدداً');
@@ -4717,7 +4705,7 @@ function renderB3dWebViewGoogleBanner() {
 }
 function doGoogle() {
   if (isB3dAndroidWebView()) { renderB3dWebViewGoogleBanner(); return toast('دخول Google لا يعمل داخل متصفح التطبيق — ادخل بالبريد وكلمة المرور هنا، أو افتح نسخة الويب في كروم'); }
-  if (!fbReady) return toast(DEMO_ALLOWED ? 'استخدم المعاينة التفاعلية بالأسفل' : 'تعذر الاتصال بخدمة Google حالياً');
+  if (!fbReady) return toast(DEMO_ALLOWED ? 'حاول مجدداً بعد قليل' : 'تعذر الاتصال بخدمة Google حالياً');
   if (detectInAppBrowser()) {
     renderInAppBrowserBanner();
     return toast('🌐 للدخول بحساب Gmail افتح الرابط في متصفح Google Chrome أولاً');
