@@ -7406,6 +7406,8 @@ async function viewEncyclopedia() {
     return matchAr(`${head.title} ${text} ${head.source || ''} ${figName} ${parentTitle}`, encQuery);
   });
   const scopeTotalFiles = files.filter(({ head }) => !encFolder || head.parent === encFolder).length;
+  const hudhudDocEnc = encScope === 'shared' ? await Store.getDoc('config/hudhud') : {};
+  const hudhudCommentsEnc = (hudhudDocEnc && hudhudDocEnc.hudhudExplanations) || {};
 
   const peopleGrid = `
     <div class="enc-people">
@@ -7464,18 +7466,22 @@ async function viewEncyclopedia() {
     const isLong = text.length > 650;
     const expanded = encExpanded.has(head.fileId);
     const displayTxt = isLong && !expanded ? text.slice(0, 650) + '…' : text;
-    const copyPayload = encFormatFull(text, head.title, fig.name, head.source || '');
+    const hudhudKey = encScope === 'shared' ? 'q_' + hudhudQuoteKey(head.person, text) : '';
+    const teacherComment = hudhudKey ? (hudhudCommentsEnc[hudhudKey] || '') : '';
+    const saveText = text + (teacherComment ? `\n\nتعليق المعلم: ${teacherComment}` : '');
+    const copyPayload = encFormatFull(text, head.title, fig.name, head.source || '') + (teacherComment ? `\n\nتعليق المعلم: ${teacherComment}` : '');
     return `
       <article class="card" style="margin-bottom:10px">
         <div class="enc-quote-body">${highlightAr(displayTxt, encQuery)}</div>
         <div class="muted small" style="margin:2px 0 6px">${fig.icon} ${esc(fig.name)}${parentName ? ' · 📁 ' + esc(parentName) : ''}${parts.length > 1 ? ' · 📦 ' + parts.length + ' أجزاء سحابية' : ''}</div>
         ${isLong ? `<button class="btn-xs btn-sec" style="margin-bottom:8px" onclick="encToggleExpand(${jsArg(head.fileId)})">${expanded ? '▲ طيّ النص' : '▼ عرض النص كاملاً (' + text.length + ' حرف)'}</button>` : ''}
         ${head.source ? `<div class="enc-source"><span>📚 المصدر: ${highlightAr(head.source, encQuery)}</span>${head.sourceUrl ? `<a href="${esc(head.sourceUrl)}" target="_blank" rel="noopener noreferrer">رابط المرجع ↗</a>` : ''}</div>` : ''}
+        ${teacherComment ? `<div class="card-soft small" style="margin:6px 0"><b>تعليق المعلم:</b> ${lines(teacherComment)}</div>` : ''}
         <div class="row-wrap" style="gap:6px">
           <button class="btn-xs btn-sec" onclick="copyText(${jsArg(copyPayload)}, 'تم نسخ القول مع المصدر ✅')">📋 نسخ</button>
-          <button class="btn-xs btn-sec" onclick="encSaveNafahat(${jsArg(text)}, ${jsArg(head.title)}, ${jsArg(fig.name)}, ${jsArg(head.source || '')})">💾 نفحات الجوهر</button>
-          <button class="btn-xs btn-sapphire" onclick="encShareTelegram(${jsArg(text)}, ${jsArg(head.title)}, ${jsArg(fig.name)}, ${jsArg(head.source || '')})">✈️ تلغرام / مشاركة</button>
-          <button class="btn-xs btn-sec" onclick="reflectWithAi(${jsArg(text)}, ${jsArg(head.title)}, ${jsArg(fig.name)})">🤖 تأمّل مع الذكاء الاصطناعي</button>
+          <button class="btn-xs btn-sec" onclick="encSaveNafahat(${jsArg(saveText)}, ${jsArg(head.title)}, ${jsArg(fig.name)}, ${jsArg(head.source || '')})">💾 نفحات الجوهر</button>
+          <button class="btn-xs btn-sapphire" onclick="encShareTelegram(${jsArg(saveText)}, ${jsArg(head.title)}, ${jsArg(fig.name)}, ${jsArg(head.source || '')})">✈️ تلغرام / مشاركة</button>
+          <span style="position:relative;display:inline-flex"><button class="btn-xs btn-sec" onclick="reflectWithAi(${jsArg(text)}, ${jsArg(head.title)}, ${jsArg(fig.name)})">🤖 تأمّل مع الذكاء الاصطناعي</button>${teacherComment ? `<button type="button" onclick="hudhudShowTeacherComment(${jsArg(hudhudKey)})" title="تعليق المعلم محفوظ على هذا المنشور" aria-label="تعليق المعلم محفوظ" style="position:absolute;inset-inline-end:-9px;top:-9px;width:23px;height:23px;border-radius:999px;background:#e11d48;color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;border:2px solid #14102e;box-shadow:0 2px 8px rgba(0,0,0,.45);padding:0;cursor:pointer">💬</button>` : ''}</span>
           ${editable ? `<button class="btn-xs btn-sec" onclick="encEdit(${jsArg(head.fileId)},${jsArg(head.person)})">✏️ تعديل</button><button class="btn-xs btn-rose" onclick="encDelete(${jsArg(head.fileId)},${jsArg(head.person)})">🗑️ حذف</button>` : ''}
         </div>
       </article>`;
@@ -8106,17 +8112,35 @@ async function hudhudSaveDecision(key, decision) {
 }
 async function hudhudEditExplanation(key) {
   if (!isTeacher || memberPreview) return toast('هذه الإجراءات للمعلم فقط');
-  if (previewBlock('حفظ شرح القول')) return;
+  if (previewBlock('حفظ تعليق المعلم')) return;
   const doc = await Store.getDoc('config/hudhud', { fresh: true });
   const current = ((doc && doc.hudhudExplanations) || {})[key] || '';
-  const res = await askModal('إضافة شرح', [{ id: 'explanation', type: 'textarea', label: 'شرح القول', value: current, placeholder: 'اكتب شرح القول…' }], 'حفظ الشرح');
+  const res = await askModal('تعليق المعلم', [{ id: 'explanation', type: 'textarea', label: 'تعليق المعلم على القول', value: current, placeholder: 'اكتب تعليق المعلم على هذا المنشور…' }], 'حفظ التعليق');
   if (!res) return;
   const explanations = { ...(((doc && doc.hudhudExplanations) || {})) };
   const text = String(res.explanation || '').trim().slice(0, 4000);
   if (text) explanations[key] = text; else delete explanations[key];
   await Store.setDoc('config/hudhud', { hudhudExplanations: explanations, hudhudUpdatedAt: Date.now() }, true);
-  toast('تم حفظ الشرح ✅');
+  toast('تم حفظ تعليق المعلم ✅ — سيظهر على المنشور كلما ظهر مجددًا');
   await render();
+}
+async function hudhudShowTeacherComment(key) {
+  try {
+    const doc = await Store.getDoc('config/hudhud', { fresh: true });
+    const comment = ((doc && doc.hudhudExplanations) || {})[key] || '';
+    if (!comment) return toast('لا يوجد تعليق معلم محفوظ على هذا المنشور بعد');
+    sheet(`<h3>💬 تعليق المعلم</h3><div class="card-soft small" style="margin-top:10px;line-height:1.9">${lines(comment)}</div>${isTeacher && !memberPreview ? `<button style="margin-top:10px" onclick="document.querySelectorAll('.sheet').forEach(s=>s.remove());hudhudEditExplanation(${jsArg(key)})">✏️ تعديل التعليق</button>` : ''}`);
+  } catch (e) { toast('تعذر عرض التعليق: ' + e.message); }
+}
+async function hudhudSaveToNafahat(key, text, title, figure, source) {
+  if (!isTeacher || memberPreview) return toast('حفظ منشورات هدهد الروح للمعلم فقط');
+  if (previewBlock('حفظ منشور هدهد الروح في نفحات الجوهر')) return;
+  try {
+    const doc = await Store.getDoc('config/hudhud', { fresh: true });
+    const comment = ((doc && doc.hudhudExplanations) || {})[key] || '';
+    const full = encFormatFull(text, title || names.hudhud, figure || '', source || '') + (comment ? `\n\nتعليق المعلم: ${comment}` : '');
+    await nafahatSaveText(full, '');
+  } catch (e) { toast('تعذر حفظ المنشور: ' + e.message); }
 }
 async function hudhudMigrateQuoteKey(person, oldContent, newContent) {
   if (!isTeacher || memberPreview || demoMode) return;
@@ -8149,12 +8173,13 @@ async function hudhudTodayReviewCardHtml() {
     <p style="font-family:'El Messiri',serif;font-size:19px;line-height:1.75;color:#FFF8EB;margin-top:6px">${esc(q.content)}</p>
     <div class="muted small" style="margin-top:6px">${esc((q.icon ? q.icon + ' ' : '') + q.figure)}</div>
     ${q.source ? `<div class="muted small" style="margin-top:2px">المصدر: ${esc(q.source)}</div>` : ''}
-    ${explanation ? `<div class="card-soft small" style="margin-top:8px"><b>شرح:</b> ${lines(explanation)}</div>` : ''}
+    ${explanation ? `<div class="card-soft small" style="margin-top:8px"><b>تعليق المعلم:</b> ${lines(explanation)}</div>` : ''}
     ${decision ? `<div class="small" style="margin-top:6px">${decision === 'accepted' ? 'الحالة: مقبول' : 'الحالة: مرفوض'}</div>` : ''}
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px">
       <button onclick="hudhudSaveDecision(${jsArg(q.key)},'accepted')">مقبول</button>
       <button class="btn-sec" onclick="hudhudSaveDecision(${jsArg(q.key)},'rejected')">مرفوض</button>
-      <button class="btn-sec" onclick="hudhudEditExplanation(${jsArg(q.key)})">إضافة شرح</button>
+      <button class="btn-sec" onclick="hudhudEditExplanation(${jsArg(q.key)})">تعليق</button>
+      <button class="btn-sec" onclick="hudhudSaveToNafahat(${jsArg(q.key)}, ${jsArg(q.content)}, ${jsArg(q.title || names.hudhud)}, ${jsArg((q.icon ? q.icon + ' ' : '') + q.figure)}, ${jsArg(q.source || '')})">حفظ</button>
     </div>
   </div>`;
 }
@@ -8179,7 +8204,8 @@ async function viewHome() {
   const hudhudManualToday = (chosen.text && chosen.date === dayKey()) ? chosen.text : '';
   let hudhudMsg = hudhudQuote ? hudhudQuote.content : (bayaderPosts.length ? bayaderPosts[n % bayaderPosts.length].data().text : AUTHENTIC_RUMI[n % AUTHENTIC_RUMI.length]);
   if (hudhudManualToday) hudhudMsg = hudhudManualToday;
-  const hudhudExplanation = (!hudhudManualToday && hudhudQuote) ? ((chosen.hudhudExplanations || {})[hudhudQuote.key] || '') : '';
+  const hudhudExplanation = (hudhudQuote && (!hudhudManualToday || normalizeAr(String(hudhudManualToday).trim()) === normalizeAr(String(hudhudQuote.content || '').trim()))) ? ((chosen.hudhudExplanations || {})[hudhudQuote.key] || '') : '';
+  const hudhudDecision = (hudhudQuote && !hudhudManualToday) ? (((chosen.hudhudDecisions || {})[hudhudQuote.key]) || '') : '';
   const currentDailyPost = normalizeDailyPost({ id: 'daily_current', ...(daily || {}) });
   const todayOccasions = occasions.filter(o => daysUntilOccasion(o) === 0);
   const previewOcc = previewOccasionId ? occasions.find(o => o.id === previewOccasionId) : null;
@@ -8307,13 +8333,15 @@ async function viewHome() {
       <div class="row-between" style="margin-bottom:6px">
         <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 3.5c-6.2.3-12.2 5-13.3 11.7L4.5 20l4.8-2.7C16 18 18.5 10.2 20.5 3.5z"/><path d="M7.2 16.8L16.5 7.5"/></svg> ${esc(names.hudhud)}</h3>
         <div class="row">
-          <button class="btn-xs btn-sec" onclick="reflectWithAi(${jsArg(hudhudMsg)}, ${jsArg(names.hudhud)}, 'البعد الخامس')">🤖 تأمّل</button>
+          <span style="position:relative;display:inline-flex"><button class="btn-xs btn-sec" onclick="reflectWithAi(${jsArg(hudhudMsg)}, ${jsArg(names.hudhud)}, 'البعد الخامس')">🤖 تأمّل</button>${(hudhudExplanation && hudhudQuote) ? `<button type="button" onclick="hudhudShowTeacherComment(${jsArg(hudhudQuote.key)})" title="تعليق المعلم محفوظ على هذا المنشور" aria-label="تعليق المعلم محفوظ" style="position:absolute;inset-inline-end:-9px;top:-9px;width:23px;height:23px;border-radius:999px;background:#e11d48;color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;border:2px solid #14102e;box-shadow:0 2px 8px rgba(0,0,0,.45);padding:0;cursor:pointer">💬</button>` : ''}</span>
           ${pencilHudhud}
         </div>
       </div>
       <p style="font-family:'El Messiri',serif;font-size:19px;line-height:1.75;color:#FFF8EB">${esc(hudhudMsg)}</p>
       ${(!hudhudManualToday && hudhudQuote) ? `<div class="muted small" style="margin-top:6px">${esc((hudhudQuote.icon ? hudhudQuote.icon + ' ' : '') + hudhudQuote.figure)}</div>${hudhudQuote.source ? `<div class="muted small" style="margin-top:2px">المصدر: ${esc(hudhudQuote.source)}</div>` : ''}` : ''}
-      ${hudhudExplanation ? `<div class="card-soft small" style="margin-top:8px"><b>شرح:</b> ${lines(hudhudExplanation)}</div>` : ''}
+      ${hudhudExplanation ? `<div class="card-soft small" style="margin-top:8px"><b>تعليق المعلم:</b> ${lines(hudhudExplanation)}</div>` : ''}
+      ${hudhudDecision ? `<div class="small muted" style="margin-top:6px">حالة المعلم: ${hudhudDecision === 'accepted' ? 'مقبول' : 'مرفوض'}</div>` : ''}
+      ${(!hudhudManualToday && hudhudQuote && isTeacher && !memberPreview) ? `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px"><button onclick="hudhudSaveDecision(${jsArg(hudhudQuote.key)},'accepted')">مقبول</button><button class="btn-sec" onclick="hudhudSaveDecision(${jsArg(hudhudQuote.key)},'rejected')">مرفوض</button><button class="btn-sec" onclick="hudhudEditExplanation(${jsArg(hudhudQuote.key)})">تعليق</button><button class="btn-sec" onclick="hudhudSaveToNafahat(${jsArg(hudhudQuote.key)}, ${jsArg(hudhudQuote.content)}, ${jsArg(hudhudQuote.title || names.hudhud)}, ${jsArg((hudhudQuote.icon ? hudhudQuote.icon + ' ' : '') + hudhudQuote.figure)}, ${jsArg(hudhudQuote.source || '')})">حفظ</button></div>` : ''}
     </div>
     ${postsFeedAllowed() ? `<div class="card"><div class="row-between" style="flex-wrap:wrap;gap:8px"><h3>🕊️ الأحدث من المنشورات</h3><button type="button" class="btn-xs btn-sec" onclick="openPostsReader()">عرض الكل ↗</button></div>${homeLatestPosts.length ? homeLatestPosts.map(p => `<div class="card-soft" style="margin-top:8px;cursor:pointer" data-home-latest-post="${esc(p.id)}" onclick="openPostsReader()"><b>${esc(p.title && p.title !== 'منشور يومي' ? p.title : 'منشور')}</b><div class="muted small">${esc(p.date || '')} · ${esc(p.author || '')}</div><p class="small" style="margin-top:4px;line-height:1.7">${esc((p.body || p.text || '').slice(0, 140))}${(p.body || p.text || '').length > 140 ? '…' : ''}</p></div>`).join('') : '<p class="muted small" style="margin-top:6px">لا توجد منشورات أرشيفية بعد — سيظهر هنا الأحدث فور نشره.</p>'}</div>` : ''}
     ${offersBanner}
