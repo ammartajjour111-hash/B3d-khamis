@@ -650,6 +650,10 @@ mark.ar-hit{background:rgba(245,200,76,0.34);color:#FFF8DC;padding:0 3px;border-
 }
 .ai-opt:hover{border-color:rgba(245,200,76,0.55);background:rgba(245,200,76,0.08)}
 .ai-opt.on{border-color:var(--gold);background:rgba(245,200,76,0.16)}
+.ai-cell{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ai-dl{font-size:11px;color:var(--gold);text-decoration:none;text-align:center;line-height:1.4}
+.ai-dl:hover{text-decoration:underline}
+.ai-group-title{font-weight:800;font-size:13px;color:var(--gold);margin:10px 0 2px}
 
 @media (max-width:480px){
   .kpi-grid{grid-template-columns:repeat(2,1fr)}
@@ -2837,13 +2841,14 @@ function renderSearchBar({ id, key, placeholder, matched, total, unit = 'نتي�
 // ==================== FREE DEVICE AI ASSISTANT (ZERO API KEYS, ONE-TIME CHOICE) ====================
 const AI_STORAGE_KEY = 'b3d_preferred_ai_v1';
 const AI_PROVIDERS = [
-  { id: 'chatgpt', name: 'ChatGPT', icon: '🟢', mode: 'query', baseUrl: 'https://chatgpt.com/?q=', desc: 'يفتح السؤال مباشرة في ChatGPT' },
-  { id: 'claude', name: 'Claude', icon: '🟠', mode: 'query', baseUrl: 'https://claude.ai/new?q=', desc: 'يفتح السؤال مباشرة في Claude' },
-  { id: 'perplexity', name: 'Perplexity', icon: '🔷', mode: 'query', baseUrl: 'https://www.perplexity.ai/search?q=', desc: 'إجابة فورية مع المصادر' },
-  { id: 'gemini', name: 'Gemini', icon: '✨', mode: 'copy', baseUrl: 'https://gemini.google.com/app', desc: 'ينسخ سؤالك تلقائياً ويفتح Gemini' },
-  { id: 'grok', name: 'Grok', icon: '𝕏', mode: 'query', baseUrl: 'https://grok.com/?q=', desc: 'يفتح السؤال مباشرة في Grok' },
-  { id: 'deepseek', name: 'DeepSeek', icon: '🐳', mode: 'copy', baseUrl: 'https://chat.deepseek.com/', desc: 'ينسخ سؤالك تلقائياً ويفتح DeepSeek' },
-  { id: 'share', name: 'مشاركة لتطبيق الجهاز', icon: '📱', mode: 'share', baseUrl: '', desc: 'يرسل لأي تطبيق ذكاء اصطناعي على هاتفك' }
+  { id: 'meta', name: 'Meta AI', icon: '🔵', mode: 'copy', region: 'blocked', baseUrl: 'https://www.meta.ai/', playUrl: 'https://play.google.com/store/apps/details?id=com.facebook.stella', desc: 'ينسخ سؤالك ويفتح Meta AI — الصقه هناك ويجيبك' },
+  { id: 'qwen', name: 'Qwen', icon: '🟣', mode: 'copy', region: 'blocked', baseUrl: 'https://chat.qwen.ai/', playUrl: 'https://play.google.com/store/apps/details?id=com.tongyi.intl', desc: 'ينسخ سؤالك ويفتح Qwen — الصقه هناك ويجيبك' },
+  { id: 'wabi', name: 'Wabi', icon: '💬', mode: 'share', region: 'blocked', baseUrl: '', playUrl: 'https://play.google.com/store/apps/details?id=ai.wabi.android.app', desc: 'يرسل سؤالك إلى Wabi على جهازك، وإن لم يوجد يُنسخ لك' },
+  { id: 'pachat', name: 'باتشات', icon: '👥', mode: 'copy', region: 'blocked', baseUrl: 'https://pachat.ai/', playUrl: 'https://play.google.com/store/apps/details?id=ai.pachat.android', desc: 'يفتح مجموعتك في باتشات مع وكلائك — الصق السؤال فيها' },
+  { id: 'gemini', name: 'Gemini', icon: '✨', mode: 'copy', region: 'open', baseUrl: 'https://gemini.google.com/app', playUrl: 'https://play.google.com/store/apps/details?id=com.google.android.apps.bard', desc: 'ينسخ سؤالك تلقائياً ويفتح Gemini' },
+  { id: 'chatgpt', name: 'ChatGPT', icon: '🟢', mode: 'query', region: 'open', baseUrl: 'https://chatgpt.com/?q=', playUrl: 'https://play.google.com/store/apps/details?id=com.openai.chatgpt', desc: 'يفتح السؤال مباشرة في ChatGPT' },
+  { id: 'copilot', name: 'Copilot', icon: '🔷', mode: 'copy', region: 'open', baseUrl: 'https://copilot.microsoft.com/', playUrl: 'https://play.google.com/store/apps/details?id=com.microsoft.office.officehubrow', desc: 'ينسخ سؤالك ويفتح Copilot — الصقه هناك ويجيبك' },
+  { id: 'claude', name: 'Claude', icon: '🟠', mode: 'query', region: 'open', baseUrl: 'https://claude.ai/new?q=', playUrl: 'https://play.google.com/store/apps/details?id=com.anthropic.claude', desc: 'يفتح السؤال مباشرة في Claude' }
 ];
 const AI_PROVIDER_MAP = Object.fromEntries(AI_PROVIDERS.map(p => [p.id, p]));
 function getPreferredAiId() {
@@ -2862,6 +2867,11 @@ function setPreferredAi(id) {
   if (!AI_PROVIDER_MAP[id]) return;
   try { localStorage.setItem(AI_STORAGE_KEY, id); } catch {}
   if (me) me.preferredAi = id;
+  try {
+    if (uid && !memberPreview && typeof Store !== 'undefined' && Store.updateDoc) {
+      Store.updateDoc('users/' + uid, { preferredAi: id }).catch(() => {});
+    }
+  } catch {}
 }
 async function copySilent(text) {
   try {
@@ -2918,12 +2928,7 @@ function buildReflectionPrompt(quoteText, title = '', author = '') {
 }
 function reflectWithAi(quoteText, title = '', author = '') {
   const prompt = buildReflectionPrompt(quoteText, title, author);
-  const pref = getPreferredAi();
-  if (pref) {
-    dispatchToAi(pref.id, prompt);
-  } else {
-    openAskAiSheet(prompt, '✨ تأمّل مع الذكاء الاصطناعي', true);
-  }
+  openAskAiSheet(prompt, '✨ تأمّل مع الذكاء الاصطناعي', true);
 }
 function openAskAiSheet(prefill = '', contextLabel = '', forcePicker = false) {
   const s = sheet('<div id="askAiBody"></div>');
@@ -2942,19 +2947,24 @@ function openAskAiSheet(prefill = '', contextLabel = '', forcePicker = false) {
       </div>
       ${pref && !showPicker ? `
         <div class="card-soft row-between" style="margin-bottom:10px;border-color:rgba(245,200,76,0.45);background:rgba(245,200,76,0.08)">
-          <div class="small"><b>ذكائي المفضّل:</b> ${pref.icon} ${esc(pref.name)} <span class="muted">· يفتح بضغطة واحدة</span></div>
+          <div class="small"><b>ذكائي المفضّل:</b> ${pref.icon} ${esc(pref.name)} <span class="muted">· اضغط «تغيير» لتبديلها</span></div>
           <span class="pill pill-gold">محفوظ ✓</span>
         </div>` : `
         <div class="card-soft" style="margin-bottom:10px;border-color:rgba(245,200,76,0.35)">
-          <div class="small" style="color:var(--gold);font-weight:700;margin-bottom:4px">✨ اختر الذكاء الاصطناعي المفضّل على جهازك مرة واحدة فقط:</div>
-          <div class="muted" style="font-size:11.5px;margin-bottom:6px">سيُحفظ اختيارك على جهازك ولن يُسأل عنك مجدداً (ويمكنك تغييره في أي وقت).</div>
-          <div class="ai-grid">
-            ${AI_PROVIDERS.map(p => `
-              <button type="button" class="ai-opt ${pref && pref.id === p.id ? 'on' : ''}" data-ai-id="${p.id}">
-                <div style="font-weight:800;font-size:14px">${p.icon} ${esc(p.name)}</div>
-                <div class="muted" style="font-size:11px;line-height:1.45">${esc(p.desc)}</div>
-              </button>`).join('')}
-          </div>
+          <div class="small" style="color:var(--gold);font-weight:700;margin-bottom:4px">✨ اختر الأداة اللي بدك تأمّل فيها هلق:</div>
+          <div class="muted" style="font-size:11.5px;margin-bottom:6px">اختيارك يُحفظ على جهازك، وتقدر تغيّره أي وقت من هون. إذا أداة ما زبطت معك، ارجع واختار غيرها.</div>
+          ${['blocked','open'].map(g => `
+            <div class="ai-group-title">${g === 'blocked' ? 'متاحة في البلدان المحظورة' : 'متاحة في البلدان غير المحظورة'}</div>
+            <div class="ai-grid">
+              ${AI_PROVIDERS.filter(p => p.region === g).map(p => `
+                <div class="ai-cell">
+                  <button type="button" class="ai-opt ${pref && pref.id === p.id ? 'on' : ''}" data-ai-id="${p.id}">
+                    <div style="font-weight:800;font-size:14px">${p.icon} ${esc(p.name)}</div>
+                    <div class="muted" style="font-size:11px;line-height:1.45">${esc(p.desc)}</div>
+                  </button>
+                  <a class="ai-dl" href="${esc(p.playUrl)}" target="_blank" rel="noopener noreferrer">⬇ تحميل التطبيق من Google Play</a>
+                </div>`).join('')}
+            </div>`).join('')}
         </div>`}
       <div class="field">
         <label>سؤالك أو الفكرة التي تريد التأمّل فيها</label>
@@ -13582,7 +13592,7 @@ async function viewAccount() {
         <span style="color:var(--gold);font-size:20px">‹</span>
       </div>
       <div class="switch-row" style="cursor:pointer" onclick="openAskAiSheet('', 'اختيار الذكاء الاصطناعي المفضّل', true)">
-        <div><b>🤖 الذكاء الاصطناعي المفضّل على جهازك</b><div class="muted small">${getPreferredAi() ? esc(getPreferredAi().icon + ' ' + getPreferredAi().name) + ' (اضغط للتغيير)' : 'اختره مرة واحدة ليجيبك بضغطة زر'}</div></div>
+        <div><b>🤖 الذكاء الاصطناعي المفضّل على جهازك</b><div class="muted small">${getPreferredAi() ? esc(getPreferredAi().icon + ' ' + getPreferredAi().name) + ' (اضغط للتغيير)' : 'اختر أداتك وغيّرها بنفسك وقت ما بدك'}</div></div>
         <span style="color:var(--gold);font-size:20px">‹</span>
       </div>
       <div class="switch-row" style="cursor:pointer" onclick="shareApp()">
