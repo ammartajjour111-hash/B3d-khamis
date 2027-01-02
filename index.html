@@ -473,6 +473,9 @@ input[type="range"]{padding:0;margin:0;accent-color:var(--gold);cursor:pointer;b
 }
 .kpi b{display:block;font-size:22px;color:var(--gold);line-height:1.2;font-family:'El Messiri',serif}
 .kpi span{font-size:11px;color:var(--muted);font-weight:700}
+button.kpi{cursor:pointer;font-family:inherit;width:100%;color:inherit}
+button.kpi:active{transform:scale(.97);border-color:var(--gold)}
+.kpi .kpi-hint{display:block;font-size:9.5px;color:var(--gold);opacity:.9;margin-top:2px;font-weight:700}
 
 /* Video & Audio Players */
 .video-frame{
@@ -2321,6 +2324,13 @@ let pendingNavTransition = false;
 let adminSection = 'subscriptions';
 let teacherSettingsPage = 'menu';
 function openTeacherSettingsPage(p) { teacherSettingsPage = p; render(); }
+function openTeacherStat(kind, hasPending) {
+  if (kind === 'members') { adminSection = 'members'; memberStatusFilter = 'all'; memberQuery = ''; }
+  else if (kind === 'active') { adminSection = 'subscriptions'; subFilter = 'active'; subQuery = ''; }
+  else if (kind === 'attention') { adminSection = 'subscriptions'; subFilter = 'attention'; subQuery = ''; }
+  else if (kind === 'pending') { if (hasPending) { adminSection = 'members'; memberStatusFilter = 'pending'; memberQuery = ''; } else { adminSection = 'orders'; } }
+  render();
+}
 function goTeacherSettingsMenu() { teacherSettingsPage = 'menu'; render(); }
 function teacherSettingsBackHtml() { return `<button type="button" class="btn-sec btn-sm" style="margin-bottom:10px" onclick="goTeacherSettingsMenu()">‹ رجوع إلى قائمة الإعدادات</button>`; }
 let memberPreview = false;
@@ -10819,7 +10829,7 @@ async function viewAdmin() {
 
   if (adminSection === 'subscriptions') {
     const list = usersDocs.map(d => ({ id: d.id, u: d.data(), st: getSubStats(d.data()) }))
-      .filter(x => (subFilter === 'all' || x.st.state === subFilter) && (!subQuery || (x.u.name + x.u.email + (x.u.phone || '')).toLowerCase().includes(subQuery.toLowerCase())))
+      .filter(x => (subFilter === 'all' || (subFilter === 'attention' ? (x.st.state === 'expired' || x.st.state === 'expiring') : x.st.state === subFilter)) && (!subQuery || (x.u.name + x.u.email + (x.u.phone || '')).toLowerCase().includes(subQuery.toLowerCase())))
       .sort((a, b) => {
         const rank = { expired: 0, expiring: 1, active: 2, none: 3 };
         return rank[a.st.state] - rank[b.st.state];
@@ -10839,19 +10849,21 @@ async function viewAdmin() {
 
       <input id="subSearchInp" placeholder="🔍 ابحث في قافلة العشاق بالاسم أو الهاتف..." value="${esc(subQuery)}" oninput="applySearch('subQuery','subSearchInp',this.value,false)">
       <div class="tabs">
-        ${[['all', `الكل (${usersDocs.length})`], ['expired', `🔴 منتهي (${subStats.expired})`], ['expiring', `🟡 قريب (${subStats.expiring})`], ['active', `🟢 نشط (${subStats.active})`], ['none', `⚪ غير مفعّل (${subStats.none})`]].map(([k, l]) =>
+        ${[['all', `الكل (${usersDocs.length})`], ['attention', `🔴🟡 منتهي/قريب (${subStats.expired + subStats.expiring})`], ['expired', `🔴 منتهي (${subStats.expired})`], ['expiring', `🟡 قريب (${subStats.expiring})`], ['active', `🟢 نشط (${subStats.active})`], ['none', `⚪ غير مفعّل (${subStats.none})`]].map(([k, l]) =>
           `<button class="${subFilter === k ? 'on' : ''}" onclick="subFilter=${jsArg(k)};render()">${l}</button>`).join('')}
       </div>
 
       ${list.length ? list.map(({ id, u, st }) => `
-        <div class="card" style="${st.state === 'expired' ? 'border-color:rgba(244,63,94,0.55)' : (st.state === 'expiring' ? 'border-color:rgba(245,200,76,0.55)' : '')}">
-          <div class="row-between">
+        <details class="card" style="${st.state === 'expired' ? 'border-color:rgba(244,63,94,0.55)' : (st.state === 'expiring' ? 'border-color:rgba(245,200,76,0.55)' : '')}">
+          <summary class="row-between" style="cursor:pointer">
             <div>
               ${userAvatarHtml({ ...u, id }, 36)} <b style="font-size:16px">${esc(u.name || '')}</b>
               <div class="muted small">${esc(u.email)} ${u.phone ? '· 📱 ' + esc(u.phone) : ''}</div>
             </div>
             <span class="pill ${st.pill}">${st.label}</span>
-          </div>
+          </summary>
+          <div class="small muted" style="margin-top:6px">👇 تفاصيل المشترك كاملة — للمعلم فقط</div>
+          ${renderApplicantDetailsBlock(id, { ...u, teacherNote: noteMap[id] || '' }, true)}
 
           <div class="grid-3" style="margin:10px 0;background:rgba(255,255,255,0.03);padding:9px;border-radius:14px;text-align:center;font-size:12px">
             <div><span class="muted" style="display:block">أول تفعيل</span><b>${fmtDate(st.firstAt)}</b></div>
@@ -10879,7 +10891,7 @@ async function viewAdmin() {
                 `<div class="card-soft" style="padding:7px 10px;margin:4px 0">${fmtDate(h.at)} — <b>${h.months > 0 ? '+' : ''}${h.months} شهر</b> (${h.days > 0 ? '+' : ''}${h.days} يوم) ${h.note ? '· ' + esc(h.note) : ''}</div>`).join('')}
               </div>
             </details>` : ''}
-        </div>`).join('') : '<div class="card center muted">لا توجد نتائج مطابقة للفلتر.</div>'}`;
+        </details>`).join('') : '<div class="card center muted">لا توجد نتائج مطابقة للفلتر.</div>'}`;
   }
 
   // TAB B: MEMBERS & MODERATOR PERMISSIONS
@@ -11250,10 +11262,10 @@ async function viewAdmin() {
       </div>
     </div>
     <div class="kpi-grid">
-      <div class="kpi"><b>${usersDocs.length}</b><span>الأعضاء</span></div>
-      <div class="kpi"><b style="color:var(--green)">${subStats.active}</b><span>تلغرام نشط</span></div>
-      <div class="kpi"><b style="color:${subStats.expired + subStats.expiring ? 'var(--rose)' : 'var(--gold)'}">${subStats.expired + subStats.expiring}</b><span>منتهي/قريب</span></div>
-      <div class="kpi"><b style="color:${pendingJoins ? 'var(--gold)' : 'inherit'}">${pendingJoins + newOrders}</b><span>طلبات معلقة</span></div>
+      <button type="button" class="kpi" title="اضغط لعرض قائمة الأعضاء" onclick="openTeacherStat(${jsArg('members')})"><b>${usersDocs.length}</b><span>الأعضاء</span><span class="kpi-hint">‹ عرض القائمة</span></button>
+      <button type="button" class="kpi" title="اضغط لعرض المشتركين النشطين" onclick="openTeacherStat(${jsArg('active')})"><b style="color:var(--green)">${subStats.active}</b><span>تلغرام نشط</span><span class="kpi-hint">‹ عرض القائمة</span></button>
+      <button type="button" class="kpi" title="اضغط لعرض المنتهي والقريب من الانتهاء" onclick="openTeacherStat(${jsArg('attention')})"><b style="color:${subStats.expired + subStats.expiring ? 'var(--rose)' : 'var(--gold)'}">${subStats.expired + subStats.expiring}</b><span>منتهي/قريب</span><span class="kpi-hint">‹ عرض القائمة</span></button>
+      <button type="button" class="kpi" title="اضغط لعرض الطلبات المعلقة" onclick="openTeacherStat(${jsArg('pending')}, ${pendingJoins ? 'true' : 'false'})"><b style="color:${pendingJoins ? 'var(--gold)' : 'inherit'}">${pendingJoins + newOrders}</b><span>طلبات معلقة</span><span class="kpi-hint">‹ عرض القائمة</span></button>
     </div>
     <div class="card card-gold" style="margin-bottom:10px;border-color:rgba(245,200,76,0.65)">
       <div class="row-between" style="flex-wrap:wrap;gap:8px">
