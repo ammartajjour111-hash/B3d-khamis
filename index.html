@@ -993,6 +993,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   input,textarea,select{font-size:16px}
 }
 </style>
+<style id="b3d-v38-lib-css">
+.lib-player-card{background:#0B1120;border:1px solid rgba(245,200,76,.4);border-radius:18px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.libp-inline{position:relative;width:100%}
+.libp-mini{position:fixed;bottom:78px;inset-inline-end:10px;z-index:80;width:min(340px,62vw)}
+.lib-player-card .video-frame{margin:6px 0}
+.lib-player-close{position:absolute;top:8px;inset-inline-end:8px;z-index:6;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;background:rgba(190,24,60,.92);color:#fff;border:1px solid rgba(255,255,255,.35);cursor:pointer}
+.lib-player-title{font-weight:800;font-size:15px;line-height:1.5;padding-inline-end:48px;overflow-wrap:anywhere}
+.libp-mini .lib-player-title{font-size:12.5px;max-height:38px;overflow:hidden}
+.libp-mini .lib-player-controls{display:none}
+.libp-mini #libPlayerStatus{display:none}
+</style>
 </head>
 <body class="regv-a">
 
@@ -1878,7 +1889,7 @@ function makeSeedDemo() {
       member_1: { name: 'نور الهدى', email: 'nour@example.com', phone: '+962791234567', facebook: 'https://facebook.com/nour.alhuda.sy', status: 'pending', createdAt: now - 2*3600000, requestCode: 'B3D-8429', teacherNote: '', referredBy: { code: 'B3D-3690', uid: 'sub_1', name: 'عضو تجريبي من قافلة العشاق', facebookProfile: 'https://facebook.com/example.profile' } }
     },
     mods: {
-      mod_1: { approve: true, dailyPosts: true, mediaList: true }
+      mod_1: { approve: true, dailyPosts: true, mediaList: true, encAdd: true }
     },
     joins: {
       member_1: { uid: 'member_1', at: now - 2*3600000 }
@@ -2335,7 +2346,7 @@ const CATALOG_TERMS = `<div class="card-soft small" style="line-height:1.9">
 
 // ==================== 5. APP STATE ====================
 let uid = null, currentEmail = '', me = {}, isTeacher = false;
-let modPerms = { approve: false, dailyPosts: false, supportInbox: false, partyHost: false, fbImport: false, mediaList: false };
+let modPerms = { approve: false, dailyPosts: false, supportInbox: false, partyHost: false, fbImport: false, mediaList: false, encAdd: false };
 let names = { ...DEFAULT_NAMES };
 let liveSettings = { ...DEFAULT_LIVE_SETTINGS };
 let appTheme = { ...DEFAULT_APP_THEME };
@@ -3295,6 +3306,7 @@ let expiryAlertShown = false;
 const hasActiveTelegram = (u = me) => isTeacher || (toMs(u.telegramUntil) > Date.now());
 const isModAny = () => !isTeacher && (modPerms.approve || modPerms.dailyPosts || modPerms.supportInbox || modPerms.partyHost);
 const canOrganizeMedia = () => !memberPreview && (isTeacher || !!(modPerms && modPerms.mediaList));
+const canAddEncSayings = () => !memberPreview && (isTeacher || !!(modPerms && modPerms.encAdd));
 
 // ==================== 6. YOUTUBE & MEDIA URL PARSERS ====================
 function extractYouTubeId(url) {
@@ -4279,6 +4291,7 @@ function exitToRealAuth() {
   memberPreview = false; memberPreviewRealTeacher = false; memberPreviewUid = '';
   teacherCustomizeMode = false; appThemeDraft = null;
   partyClean();
+  libPlayerStopAll();
   stopSelfUserWatch();
   closeMiniPlayer();
   demoMode = false;
@@ -5265,7 +5278,7 @@ async function syncCoreData(force = false) {
       return { ...g, name: legacyName || g.name, url: legacyUrl || g.url };
     });
   }
-  modPerms = { approve: !!mDoc.approve, dailyPosts: !!mDoc.dailyPosts, supportInbox: !!mDoc.supportInbox, partyHost: !!mDoc.partyHost, fbImport: !!mDoc.fbImport, mediaList: !!mDoc.mediaList };
+  modPerms = { approve: !!mDoc.approve, dailyPosts: !!mDoc.dailyPosts, supportInbox: !!mDoc.supportInbox, partyHost: !!mDoc.partyHost, fbImport: !!mDoc.fbImport, mediaList: !!mDoc.mediaList, encAdd: !!mDoc.encAdd };
   coreSyncedForUid = uid;
   coreSyncedAt = Date.now();
   // Write profile name once per session/name-change in the background (never blocks every tap!)
@@ -5432,6 +5445,7 @@ function appGoBack() {
 
 async function renderViewOnly() {
   syncPostsReaderChrome();
+  libPlayerPersist();
   if (!uid) return renderLogin();
   if (memberPreview && tab === 'admin') tab = 'home';
   captureTeacherGroupDraft();
@@ -5440,12 +5454,14 @@ async function renderViewOnly() {
   const html = await (views[tab] || viewHome)();
   if (mySeq !== b3dRenderSeq) return;
   $('app').innerHTML = memberPreviewBarHtml() + html;
+  libPlayerRestore();
   if (tab === 'voiceRooms') vrAfterRender();
   updateAudioUI();
 }
 
 async function render() {
   syncPostsReaderChrome();
+  libPlayerPersist();
   captureTeacherGroupDraft();
   loadContactNumbers().then(() => refreshContactButtons()).catch(() => {});
   if (catalogStop && (!uid || demoMode || tab !== 'library')) { catalogStop(); catalogStop = null; }
@@ -5490,7 +5506,7 @@ async function render() {
   if (!demoMode && !hasEnteredThisSession()) {
     const mDocQuick = await Store.getDoc('mods/' + uid).catch(() => ({}));
     if (mySeq !== b3dRenderSeq) return;
-    modPerms = { approve: !!mDocQuick.approve, dailyPosts: !!mDocQuick.dailyPosts, supportInbox: !!mDocQuick.supportInbox, partyHost: !!mDocQuick.partyHost, fbImport: !!mDocQuick.fbImport, mediaList: !!mDocQuick.mediaList };
+    modPerms = { approve: !!mDocQuick.approve, dailyPosts: !!mDocQuick.dailyPosts, supportInbox: !!mDocQuick.supportInbox, partyHost: !!mDocQuick.partyHost, fbImport: !!mDocQuick.fbImport, mediaList: !!mDocQuick.mediaList, encAdd: !!mDocQuick.encAdd };
     return renderQuickReturnGate();
   }
   if (new URLSearchParams(location.search).has('party') && tab !== 'party') { partyRoomId = new URLSearchParams(location.search).get('party') || ''; tab = 'party'; }
@@ -5582,6 +5598,7 @@ async function render() {
   const viewHtml = await (views[tab] || viewHome)();
   if (mySeq !== b3dRenderSeq) return;
   app.innerHTML = memberPreviewBarHtml() + pageHead + viewHtml;
+  libPlayerRestore();
   if (tab === 'voiceRooms') vrAfterRender();
   try { B3DPageCache.set(_cacheKey, viewHtml); if (B3DPageCache.size > 14) B3DPageCache.delete(B3DPageCache.keys().next().value); } catch (_) {}
   pendingNavTransition = false;
@@ -6630,7 +6647,15 @@ function encDemoWrite(rows, scopeOverride) {
   localStorage.setItem(encLocalKey(scopeOverride), JSON.stringify(rows));
 }
 
-async function encLoadAllScope() {
+let encCloudCache = { byPerson: {}, personAt: {}, metaRows: null, metaAt: 0, allRows: null, allAt: 0 };
+function encInvalidateCloudCache(personId) {
+  encCloudCache.allRows = null; encCloudCache.allAt = 0;
+  if (personId) { delete encCloudCache.byPerson[personId]; delete encCloudCache.personAt[personId]; }
+  else { encCloudCache.byPerson = {}; encCloudCache.personAt = {}; }
+  encCloudCache.metaRows = null; encCloudCache.metaAt = 0;
+}
+
+async function encLoadAllScope(loadOpts = {}) {
   if (demoMode) {
     const demoRows = encDemoRead(encScope).filter(x => x.scope === encScope && (encScope !== 'personal' || x.owner === uid));
     if (encScope === 'shared') { encIngestMetaRows(demoRows); return encDisplayRows(demoRows); }
@@ -6639,17 +6664,49 @@ async function encLoadAllScope() {
   if (!uid || !db) return [];
   try {
     const col = encScope === 'personal' ? db.collection(encPath()) : db.collection('encyclopedia');
-    const q = await col.get();
-    const liveRows = q.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.scope === encScope);
-    if (encScope === 'shared') {
-      encIngestMetaRows(liveRows);
-      const displayRows = encDisplayRows(liveRows);
-      const liveIds = new Set(displayRows.map(x => x.fileId));
-      const syncedPersons = new Set(displayRows.filter(x => String(x.fileId || '').startsWith('seed_')).map(x => x.person));
-      const extraSeeds = encBuildSeedRows('all').filter(r => !encMetaTombstones.has(r.person) && !encMetaCleared.has(r.person) && !syncedPersons.has(r.person) && !liveIds.has(r.fileId));
-      return [...displayRows, ...extraSeeds];
+    if (encScope !== 'shared') {
+      const q = await col.get();
+      return q.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.scope === encScope);
     }
-    return liveRows;
+    // Shared library (member browsing): load only the current figure's rows plus the
+    // small figure/tombstone metadata, instead of the whole collection on every tap.
+    // Full load only for cross-figure search ('all') or a full export.
+    const now = Date.now();
+    const ttl = 5 * 60 * 1000;
+    if (!encCloudCache.metaRows || now - encCloudCache.metaAt > ttl) {
+      const metaSnaps = await Promise.all(['figure', 'tombstone'].map(k => col.where('kind', '==', k).get()));
+      encCloudCache.metaRows = metaSnaps.flatMap(s => s.docs.map(d => ({ id: d.id, ...d.data() }))).filter(x => x.scope === 'shared');
+      encCloudCache.metaAt = Date.now();
+    }
+    encIngestMetaRows(encCloudCache.metaRows);
+    const wantPerson = loadOpts && loadOpts.personId ? String(loadOpts.personId) : encPersonId;
+    const wantAll = !!(loadOpts && loadOpts.full) || wantPerson === 'all';
+    let liveRows;
+    if (wantAll) {
+      if (!encCloudCache.allRows || now - encCloudCache.allAt > ttl) {
+        const q = await col.get();
+        encCloudCache.allRows = q.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.scope === 'shared');
+        encCloudCache.allAt = Date.now();
+        encCloudCache.byPerson = {}; encCloudCache.personAt = {};
+        encCloudCache.allRows.forEach(r => { if (r.person) { (encCloudCache.byPerson[r.person] = encCloudCache.byPerson[r.person] || []).push(r); } });
+        Object.keys(encCloudCache.byPerson).forEach(p => { encCloudCache.personAt[p] = encCloudCache.allAt; });
+      }
+      liveRows = encCloudCache.allRows;
+    } else {
+      const pid = wantPerson;
+      if (!encCloudCache.byPerson[pid] || now - (encCloudCache.personAt[pid] || 0) > ttl) {
+        const pq = await col.where('person', '==', pid).get();
+        encCloudCache.byPerson[pid] = pq.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.scope === 'shared');
+        encCloudCache.personAt[pid] = Date.now();
+      }
+      liveRows = [...encCloudCache.metaRows, ...encCloudCache.byPerson[pid]];
+    }
+    encIngestMetaRows(liveRows);
+    const displayRows = encDisplayRows(liveRows);
+    const liveIds = new Set(displayRows.map(x => x.fileId));
+    const syncedPersons = new Set(displayRows.filter(x => String(x.fileId || '').startsWith('seed_')).map(x => x.person));
+    const extraSeeds = encBuildSeedRows('all').filter(r => !encMetaTombstones.has(r.person) && !encMetaCleared.has(r.person) && !syncedPersons.has(r.person) && !liveIds.has(r.fileId));
+    return [...displayRows, ...extraSeeds];
   } catch (e) {
     toast(encScope === 'shared' ? 'تعذر تحميل المكتبة المشتركة؛ لم تُعرض بذور بديلة لأن ذلك قد يُظهر بيانات محذوفة.' : 'تعذر تحميل مكتبتك الخاصة؛ تحقق من صلاحية الدخول وقواعد Firestore.');
     return [];
@@ -6693,13 +6750,18 @@ async function encSyncAllSeedsToCloud() {
   if (!ok) return;
   try {
     for (const f of ENC_FIGURES) await encEnsurePersonCloudSeeded(f.id, true);
+    encInvalidateCloudCache();
     toast('تمت مزامنة البذور الموثّقة إلى سحابة Firestore ✅');
     await render();
   } catch (e) { toast('تعذر المزامنة: ' + e.message); }
 }
 
 async function encWriteFile(row) {
-  if (encScope === 'shared' && !isTeacher) return toast('التحرير في المكتبة المشتركة متاح للمعلم فقط — يمكنك التعديل بحرية في «مكتبتي الخاصة»');
+  if (encScope === 'shared' && !isTeacher) {
+    const encIsNew = !row.fileId;
+    const encKind = row.kind || 'file';
+    if (!(encIsNew && encKind === 'file' && canAddEncSayings())) return toast('إضافة الأقوال إلى المكتبة المشتركة متاحة للمعلم والمشرفين المخوّلين فقط — يمكنك التعديل بحرية في «مكتبتي الخاصة»');
+  }
   const pid = row.person || (encPersonId === 'all' ? encFirstFigureId() : encPersonId);
   if (encScope === 'shared' && encMetaTombstones.has(pid)) { toast('هذه الشخصية محذوفة'); return null; }
   const title = String(row.title || '').trim();
@@ -6713,7 +6775,7 @@ async function encWriteFile(row) {
   if (estimatedRewriteBytes > 8 * 1024 * 1024 || parts.length > 450) throw new Error('رُفض الحفظ: إعادة كتابة هذا الملف تتجاوز حد الأمان (8 MiB أو 450 جزءاً) لدفعة Firestore واحدة. قسّم الملف إلى ملفات أصغر.');
   const fileId = row.fileId || uidGen(), now = Date.now();
   if (!row.fileId) {
-    const existing = await encLoadAllScope();
+    const existing = await encLoadAllScope({ personId: pid });
     const collision = existing.some(x => x.person === pid && x.scope === encScope && x.title === title && x.kind === (row.kind || 'file'));
     if (collision && !confirm('يوجد ملف/مجلد بالاسم نفسه لهذه الشخصية. هل تريد إنشاء نسخة ثانية بالاسم نفسه؟')) return null;
   }
@@ -6726,6 +6788,7 @@ async function encWriteFile(row) {
       content: chunk, source, sourceUrl, part: i, parts: parts.length, updatedAt: now
     }));
     encDemoWrite(all, encScope);
+    encInvalidateCloudCache(pid);
     return fileId;
   }
   if (encScope === 'shared') await encEnsurePersonCloudSeeded(pid);
@@ -6749,6 +6812,7 @@ async function encWriteFile(row) {
     });
   });
   await batch.commit();
+  encInvalidateCloudCache(pid);
   return fileId;
 }
 
@@ -6783,14 +6847,16 @@ async function encDelete(fileId, personId) {
       }
     }
   }
+  encInvalidateCloudCache(pid);
   if (encFolder === fileId) encFolder = '';
   toast('تم الحذف ✅');
   await render();
 }
 
 async function encEdit(fileId, personId) {
+  if (encScope === 'shared' && !isTeacher) return toast('تعديل أقوال المكتبة المشتركة وحذفها متاحان للمعلم فقط');
   const pid = personId || encPersonId;
-  const allRows = await encLoadAllScope();
+  const allRows = await encLoadAllScope({ personId: pid });
   const matching = allRows.filter(x => x.fileId === fileId && x.person === pid).sort((a, b) => (a.part || 0) - (b.part || 0));
   if (!matching.length) return;
   const f = matching[0];
@@ -6826,8 +6892,9 @@ async function encEdit(fileId, personId) {
 }
 
 async function encCreate(kind) {
+  if (encScope === 'shared' && !isTeacher && (kind !== 'file' || !canAddEncSayings())) return toast('إضافة الأقوال متاحة للمعلم والمشرفين المخوّلين فقط؛ إنشاء المجلدات للمعلم فقط');
   const pid = encPersonId === 'all' ? encFirstFigureId() : encPersonId;
-  const allRows = await encLoadAllScope();
+  const allRows = await encLoadAllScope({ personId: pid });
   const folders = allRows.filter(x => x.person === pid && x.kind === 'folder');
   const personOpts = encAllFigures().map(f => [f.id, f.icon + ' ' + f.name]);
   const folderOpts = [['', '— بدون مجلد (الجذر) —'], ...folders.map(fl => [fl.fileId, '📁 ' + fl.title])];
@@ -6886,6 +6953,7 @@ async function encAddFigure() {
     }
   } catch (e) { return toast('تعذر حفظ المفكر: ' + e.message); }
   encMetaFigures[pid] = { id: pid, name, icon, sub: row.source };
+  encInvalidateCloudCache(pid);
   encPersonId = pid; encFolder = '';
   toast('تمت إضافة المفكر ✅');
   await render();
@@ -6921,6 +6989,7 @@ async function encDeleteFigure(pid) {
     }
   } catch (e) { return toast('تعذر حذف المفكر: ' + e.message); }
   delete encMetaFigures[pid];
+  encInvalidateCloudCache(pid);
   encMetaTombstones.add(pid);
   encMetaCleared.delete(pid);
   if (encPersonId === pid) encPersonId = 'all';
@@ -6929,6 +6998,7 @@ async function encDeleteFigure(pid) {
 }
 
 function openEncBatchPaste() {
+  if (encScope === 'shared' && !isTeacher) return toast('لصق المجلدات والنصوص الكبيرة في المكتبة المشتركة متاح للمعلم فقط؛ يمكن للمشرف المخوّل إضافة الأقوال مفردة');
   const pid = encPersonId === 'all' ? encFirstFigureId() : encPersonId;
   const personOpts = encAllFigures().map(f => `<option value="${esc(f.id)}" ${f.id === pid ? 'selected' : ''}>${esc(f.icon + ' ' + f.name)}</option>`).join('');
   const s = sheet(`
@@ -7022,7 +7092,7 @@ function encToggleExpand(fid) {
 }
 
 async function encBackupExport(allFigures = false) {
-  const allRows = await encLoadAllScope();
+  const allRows = await encLoadAllScope(allFigures || encPersonId === 'all' ? { full: true } : { personId: encPersonId });
   const items = allFigures || encPersonId === 'all' ? allRows : allRows.filter(x => x.person === encPersonId);
   const payload = {
     format: 'b3d-encyclopedia-v1',
@@ -7491,6 +7561,7 @@ async function viewEncyclopedia() {
 
   const canSeedEmptyCloud = !demoMode && isTeacher && encScope === 'shared';
   const canManageFigures = !!(isTeacher && !memberPreview && encScope === 'shared');
+  const canAddSharedSaying = encScope === 'shared' && canAddEncSayings();
   const controls = editable ? `
     <div class="row-wrap" style="margin:8px 0 10px;gap:6px">
       <button class="btn-xs" onclick="encCreate('file')">＋ قول / ملف جديد</button>
@@ -7502,10 +7573,14 @@ async function viewEncyclopedia() {
       ${canManageFigures ? `<button class="btn-xs" onclick="encAddFigure()">＋ مفكر جديد</button>` : ''}
       ${canManageFigures && encPersonId !== 'all' ? `<button class="btn-xs btn-rose" onclick="encDeleteFigure(${jsArg(encPersonId)})">🗑️ حذف المفكر</button>` : ''}
       ${canSeedEmptyCloud ? `<button class="btn-xs btn-sec" onclick="encSyncAllSeedsToCloud()">☁️ إضافة الأقوال الأولية للشخصيات الفارغة</button>` : ''}
+    </div>` : (canAddSharedSaying ? `
+    <div class="row-wrap" style="margin:8px 0 10px;gap:6px">
+      <button class="btn-xs" onclick="encCreate('file')">＋ إضافة قول</button>
+      <button class="btn-xs btn-sec" onclick="encBackupExport(false)">⬇️ حفظ نسخة من الأقوال</button>
     </div>` : `
     <div class="row-wrap" style="margin:8px 0 10px;gap:6px">
       <button class="btn-xs btn-sec" onclick="encBackupExport(false)">⬇️ حفظ نسخة من الأقوال</button>
-    </div>`;
+    </div>`);
 
   const cards = filteredFiles.map(({ head, parts, text }) => {
     const fig = encFigById(head.person) || { icon: '📖', name: head.person };
@@ -7538,7 +7613,7 @@ async function viewEncyclopedia() {
   const scopeNote = encScope === 'shared'
     ? (isTeacher
         ? '🌍 المكتبة المشتركة (Firestore — <code>encyclopedia</code>): متاحة لكل من يدخل التطبيق، وتملك كامل صلاحية الإضافة والتعديل واللصق وإعادة التسمية والحذف.'
-        : '🌍 المكتبة المشتركة: متاحة للجميع للقراءة والنسخ والحفظ إلى «نفحات الجوهر» والمشاركة لتلغرام — ولإضافة مجلداتك الخاصة انتقل لتبويب «مكتبتي الخاصة».')
+        : (canAddSharedSaying ? '🌍 المكتبة المشتركة: يمكنك تصفّح أقوال كل شخصية وقراءتها وإضافة أقوال جديدة إليها. تعديل الأقوال القائمة وحذفها وإدارة الشخصيات والمجلدات للمعلم فقط.' : '🌍 المكتبة المشتركة: متاحة للمشتركين المعتمدين للتصفّح والقراءة والنسخ والمشاركة فقط. إضافة الأقوال للمعلم والمشرفين المخوّلين، وتعديلها وحذفها للمعلم. ولإضافة مجلداتك الخاصة انتقل لتبويب «مكتبتي الخاصة».'))
     : '☁️ مكتبتك السحابية الخاصة (Firestore — <code>users/{uid}/personal_encyclopedia</code>): مساحة خاصة بك وحدك لإنشاء المجلدات ولصق النصوص الطويلة وتنظيم أرشيفك بدون الحاجة لـ Firebase Storage المدفوع.';
 
   return `
@@ -7549,7 +7624,7 @@ async function viewEncyclopedia() {
             <h2 style="margin:0">📖 ${esc(names.encyclopedia || 'المكتبة')}</h2>
             ${isTeacher ? `<button class="icon-btn sm" onclick="editSectionName('encyclopedia','تغيير اسم المكتبة')" title="تعديل الاسم"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 19.5h3.8L20 7.8a2.12 2.12 0 00-3-3L5.3 16.5l-.8 3z"/><path d="M13.8 6.2l3 3"/></svg></button>` : ''}
           </div>
-          <div class="muted small" style="margin-top:3px">مكتبة مستقلة لشخصيات صوفية وروحية — أقوال موثّقة بمصادرها ومتاحة لكل من يدخل التطبيق</div>
+          <div class="muted small" style="margin-top:3px">مكتبة مستقلة لشخصيات صوفية وروحية — أقوال موثّقة بمصادرها، متاحة للمشتركين المعتمدين للتصفّح والقراءة، والإضافة للمعلم والمشرفين المخوّلين</div>
         </div>
         <span class="pill pill-gold">${figuresAll.length} شخصية · ${totalFiles} ملف</span>
       </div>
@@ -9470,6 +9545,7 @@ async function viewWisdomLive() {
   const [livesDocs, plDocs] = await Promise.all([Store.getCol('wisdom_live'), Store.queryWhere('playlists', 'uid', uid)]);
   const lives = livesDocs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0));
   const myPlaylist = plDocs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0));
+  const playlistVideoCount = myPlaylist.filter(d => d.kind !== 'folder').length;
 
   let html = `
     <div class="row-between" style="margin-bottom:6px">
@@ -9484,7 +9560,7 @@ async function viewWisdomLive() {
 
     <div class="seg" style="margin-top:10px">
       <button class="${liveSubTab === 'live' ? 'on' : ''}" onclick="liveSubTab='live';render()">🔴 البثوث واللايفات (${lives.length})</button>
-      <button class="${liveSubTab === 'playlist' ? 'on' : ''}" onclick="liveSubTab='playlist';render()">🎬 قائمة الفيديوهات (${myPlaylist.length})</button>
+      <button class="${liveSubTab === 'playlist' ? 'on' : ''}" onclick="liveSubTab='playlist';render()">🎬 قائمة الفيديوهات (${playlistVideoCount})</button>
     </div>`;
 
   if (liveSubTab === 'live') {
@@ -9558,71 +9634,63 @@ async function viewWisdomLive() {
         </div>`).join('');
     }
   } else {
-    // VIDEO PLAYLIST SUB-TAB (YouTube Copy/Paste + Online Playback inside App)
-    const filteredPlaylist = myPlaylist.filter(v => matchAr(`${v.title || ''} ${v.platform || ''} ${v.url || ''}`, liveQuery));
-    const activeVid = filteredPlaylist.find(v => v.id === activePlaylistId) || filteredPlaylist[0] || null;
-    if (activeVid) activePlaylistId = activeVid.id;
+    const folderDocs = myPlaylist.filter(libIsFolderDoc);
+    const videoDocs = myPlaylist.filter(v => !libIsFolderDoc(v));
+    const filteredPlaylist = videoDocs.filter(v => matchAr(`${v.title || ''} ${v.platform || ''} ${v.url || ''} ${v.fileName || ''} ${libFolderOf(v)}`, liveQuery));
+    libQueueIds = filteredPlaylist.map(v => v.id);
+    libVideosCache = videoDocs;
+    const folderNames = libFolderNames(folderDocs, videoDocs);
+    libFolderNamesCache = folderNames;
+    const groups = folderNames.map(name => ({
+      name,
+      isDefault: name === LIB_DEFAULT_FOLDER,
+      items: filteredPlaylist.filter(v => libFolderOf(v) === name)
+    })).filter(g => g.items.length || (!normalizeAr(liveQuery) && !g.isDefault));
+    const addFolderOptions = folderNames.map(n => `<option value="${esc(n)}" ${libAddFolder === n ? 'selected' : ''}>${esc(n)}</option>`).join('');
+    const quickFolderOptions = folderNames.map(n => `<option value="${esc(n)}" ${libQuickFolder === n ? 'selected' : ''}>📁 ${esc(n)}</option>`).join('');
 
-    html += `
-      <div class="card card-sapphire">
-        <h3 style="margin-bottom:6px">➕ إضافة فيديو أو رابط يوتيوب للقائمة</h3>
-        <input id="pl_url" dir="ltr" style="text-align:right" placeholder="الصق رابط يوتيوب (youtube.com / youtu.be) أو أي رابط بث/فيديو">
-        <input id="pl_title" placeholder="عنوان الفيديو (اختياري)">
-        <div class="grid-2" style="margin-top:4px">
-          <button class="btn-sec" onclick="pasteInto('pl_url')">📋 لصق رابط من الحافظة</button>
-          <button onclick="addPlaylistVideo()">➕ إضافة للقائمة</button>
-        </div>
-      </div>`;
-    html += renderSearchBar({ id: 'liveSearch', key: 'liveQuery', placeholder: 'ابحث في قائمة فيديوهاتك المحفوظة…', matched: filteredPlaylist.length, total: myPlaylist.length, unit: 'فيديو' });
+    html += `<div class="row-between" style="margin:4px 2px 10px">
+      <h3 style="margin:0">🎬 فيديوهاتي المحفوظة (${videoDocs.length})</h3>
+      <button class="btn-sm" onclick="createLibraryFolder()">➕ إضافة قائمة</button>
+    </div>
+    <div id="libPlayerSlot">${libPlayerState ? '' : `<div id="libPlayerHint" class="card center muted small" style="padding:18px 12px">اختر «تشغيل» تحت أي فيديو، أو الصق رابطاً في مربع التشغيل الفوري. سيظهر المشغل هنا ويبقى يعمل أثناء تنقّلك داخل التطبيق حتى تغلقه من زر ✕ في زاويته العليا.</div>`}</div>
 
-    if (activeVid) {
-      const idx = filteredPlaylist.findIndex(v => v.id === activeVid.id);
-      const prevId = filteredPlaylist[idx - 1]?.id || '';
-      const nextId = filteredPlaylist[idx + 1]?.id || '';
-      html += `<div class="card card-gold">
-        <div class="row-between" style="margin-bottom:6px">
-          <span class="pill pill-gold">▶️ قيد التشغيل عبر الإنترنت</span>
-          <span class="pill pill-muted">${esc(activeVid.platform || detectPlatform(activeVid.url))}</span>
-        </div>
-        <h3 style="margin-bottom:6px">${highlightAr(activeVid.title, liveQuery)}</h3>
-        ${renderOnlineVideoPlayer(activeVid.url, activeVid.platform)}
-        <div class="row-between" style="margin-top:8px">
-          <div class="row">
-            <button class="btn-xs btn-sec" ${prevId ? `onclick="activePlaylistId=${jsArg(prevId)};render()"` : 'disabled'}>⏮️ السابق</button>
-            <button class="btn-xs btn-sec" ${nextId ? `onclick="activePlaylistId=${jsArg(nextId)};render()"` : 'disabled'}>⏭️ التالي</button>
-          </div>
-          <div class="row">
-            <button class="btn-xs btn-sec" onclick="copyText(${jsArg(activeVid.url)}, 'تم نسخ رابط الفيديو')">📋 نسخ الرابط</button>
-            <button class="btn-xs btn-sapphire" onclick="openExternal(${jsArg(activeVid.url)})">↗ فتح</button>
-          </div>
-        </div>
-      </div>`;
+    <div class="card card-sapphire">
+      <h3 style="margin-bottom:6px">▶️ تشغيل فوري</h3>
+      <p class="muted small" style="margin:0 0 8px">الصق رابط يوتيوب أو رابط فيديو، أو اختر ملف فيديو من جهازك، أو اختر قائمة لتشغيل أول فيديو فيها.</p>
+      <input id="qp_url" dir="ltr" style="text-align:right" placeholder="الصق رابط يوتيوب هنا للتشغيل الفوري...">
+      <div class="grid-2" style="margin-top:4px">
+        <button class="btn-sec" onclick="pasteInto('qp_url')">📋 لصق من الحافظة</button>
+        <button onclick="libQuickPlayLink()">▶️ تشغيل الرابط</button>
+      </div>
+      <div class="grid-2" style="margin-top:8px">
+        <label class="btn-sec" style="cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center">🎞️ تشغيل ملف من الجهاز<input type="file" id="qp_file" accept="video/*,.mp4,.webm,.ogg,.mov,.m4v,.mkv" onchange="libQuickPlayFile(this)" hidden></label>
+        <button class="btn-sec" onclick="libQuickPlayList()">📁 تشغيل قائمة</button>
+      </div>
+      <select id="qp_folder" style="margin-top:8px" onchange="libQuickFolder=this.value">${quickFolderOptions}</select>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:6px">➕ إضافة فيديو أو رابط يوتيوب إلى قائمة</h3>
+      <input id="pl_url" dir="ltr" style="text-align:right" placeholder="الصق رابط يوتيوب (youtube.com / youtu.be) أو أي رابط بث/فيديو">
+      <input id="pl_title" placeholder="عنوان الفيديو (اختياري)">
+      <label class="muted small" style="display:block;margin:2px 0 4px">القائمة التي سيُحفظ فيها الفيديو</label>
+      <select id="pl_folder" onchange="libAddFolder=this.value">${addFolderOptions}</select>
+      <div class="grid-2" style="margin-top:8px">
+        <label class="btn-sec" style="cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center"><span id="pl_file_name">🎞️ اختر ملف فيديو من الجهاز</span><input type="file" id="pl_file" accept="video/*,.mp4,.webm,.ogg,.mov,.m4v,.mkv" onchange="libAddFileChosen(this)" hidden></label>
+        <button class="btn-sec" onclick="pasteInto('pl_url')">📋 لصق رابط من الحافظة</button>
+      </div>
+      <button style="width:100%;margin-top:8px" onclick="addPlaylistVideo()">➕ إضافة إلى القائمة المحددة</button>
+      <p class="muted small" style="margin:8px 0 0">إذا اخترت ملفاً من الجهاز فسيُحفظ داخل التطبيق على هذا الجهاز ضمن القائمة المحددة، ويمكنك تنزيله لاحقاً باسمه الأصلي. أما روابط يوتيوب فتُحفظ كروابط تُشغَّل داخل التطبيق، وملف القائمة الذي يُنزَّل يحتوي عناوين عناصرها وروابطها بأسماء القائمة.</p>
+    </div>`;
+    html += renderSearchBar({ id: 'liveSearch', key: 'liveQuery', placeholder: 'ابحث في قائمة فيديوهاتك المحفوظة…', matched: filteredPlaylist.length, total: videoDocs.length, unit: 'فيديو' });
+
+    if (!groups.length) {
+      html += `<div class="card center muted">${normalizeAr(liveQuery) ? 'لا توجد فيديوهات مطابقة لـ «' + esc(liveQuery) + '».' : 'مكتبتك فارغة — أنشئ قائمة جديدة، ثم الصق رابط يوتيوب أو اختر ملف فيديو من جهازك وأضفه إليها.'}</div>`;
     }
-
-    html += `<h3 style="margin:12px 4px 6px">🎬 فيديوهاتي المحفوظة (${filteredPlaylist.length})</h3>`;
-    html += filteredPlaylist.length ? filteredPlaylist.map(v => {
-      const ytId = extractYouTubeId(v.url);
-      const thumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '';
-      return `<div class="card" style="padding:12px;${v.id === activePlaylistId ? 'border-color:var(--gold)' : ''}">
-        <div class="row" style="align-items:flex-start">
-          ${thumb ? `<img class="yt-thumb" src="${thumb}" alt="">` : `<div class="yt-thumb" style="display:flex;align-items:center;justify-content:center;font-size:26px">🎬</div>`}
-          <div style="min-width:0;flex:1">
-            <div style="font-weight:800;font-size:14.5px">${highlightAr(v.title, liveQuery)}</div>
-            <div class="muted small" style="margin-top:2px">${highlightAr(v.platform || detectPlatform(v.url), liveQuery)} · ${fmtDate(v.at)}</div>
-            <div class="row-wrap" style="margin-top:8px">
-              <button class="btn-xs" onclick="activePlaylistId=${jsArg(v.id)};render()">▶️ تشغيل</button>
-              <button class="btn-xs btn-sapphire" onclick="openExternal(${jsArg(v.url)})">🚀 دخول الآن</button>
-              <button class="btn-xs btn-sec" onclick="saveLiveToNafahat(${jsArg(v.title)}, ${jsArg(v.url)}, ${jsArg(v.platform || '')})">✨ نفحات</button>
-              <button class="btn-xs btn-sec" onclick="openArchiveRecordingSheet(${jsArg(v.title)}, ${jsArg(v.url)}, '')">🏛️ أرشفة</button>
-              <button class="btn-xs btn-sec" onclick="openShareToGroupSheet(${jsArg(v.title)}, ${jsArg(v.url)}, '')">📤 مشاركة</button>
-              <button class="btn-xs btn-sec" onclick="copyText(${jsArg(v.url)}, 'تم نسخ الرابط')">📋 نسخ</button>
-              <button class="btn-xs btn-rose" onclick="deleteItem(${jsArg("playlists/" + v.id)})">🗑️</button>
-            </div>
-          </div>
-        </div>
-      </div>`;
-    }).join('') : `<div class="card center muted">${normalizeAr(liveQuery) ? 'لا توجد فيديوهات مطابقة لـ «' + esc(liveQuery) + '».' : 'قائمتك فارغة — الصق أي رابط يوتيوب أو احفظ لايفاً من تبويب البثوث!'}</div>`;
+    html += groups.map(libFolderSectionHtml).join('');
   }
+
   return html;
 }
 
@@ -9678,21 +9746,497 @@ async function postLiveComment(liveId) {
   await Store.addDoc('live_comments', { liveId, uid, name: isTeacher ? 'محمد رؤوف' : (me.name || 'عضو'), role, text, at: Date.now() });
   render();
 }
-async function saveToPlaylist(title, url) {
-  await Store.addDoc('playlists', { uid, title: title || 'فيديو محفوظ', url, platform: detectPlatform(url), at: Date.now() });
-  toast('تم الحفظ في قائمة فيديوهاتك 🎬');
+// ===== مكتبة فيديوهاتي المحفوظة: قوائم مسماة + حفظ ملفات الجهاز + مشغل دائم =====
+const LIB_DEFAULT_FOLDER = 'بدون قائمة';
+let libAddFolder = '', libQuickFolder = '';
+let libVideosCache = [], libQueueIds = [], libFolderNamesCache = [];
+let libChosenAddFile = null;
+let libPlayerState = null;
+let libYTReady = false, libYTScriptLoading = false, libYTPending = null;
+let libSavedPos = null;
+function libIsFolderDoc(d) { return !!d && d.kind === 'folder'; }
+function libFolderOf(v) { const f = v && String(v.folder || '').trim(); return f || LIB_DEFAULT_FOLDER; }
+function libFolderNames(folderDocs, videoDocs) {
+  const names = [];
+  const add = n => { const t = String(n || '').trim(); if (t && !names.includes(t)) names.push(t); };
+  [...(folderDocs || [])].sort((a, b) => (a.at || 0) - (b.at || 0)).forEach(f => add(libFolderOf(f)));
+  (videoDocs || []).forEach(v => add(libFolderOf(v)));
+  add(LIB_DEFAULT_FOLDER);
+  return names;
 }
-async function addPlaylistVideo() {
-  const url = val('pl_url');
-  if (!url || !/^https?:\/\//.test(url)) return toast('الصق رابط فيديو أو يوتيوب صحيح يبدأ بـ https://');
-  const platform = detectPlatform(url);
-  const title = val('pl_title') || (platform === 'YouTube' ? 'فيديو يوتيوب (' + (extractYouTubeId(url) || 'جديد') + ')' : 'فيديو ' + platform);
-  const id = await Store.addDoc('playlists', { uid, title, url, platform, at: Date.now() });
-  activePlaylistId = id;
-  toast('تمت إضافة الفيديو وتشغيله جاهز 🎬');
+function libNormFolder(n) { return String(n || '').trim().toLowerCase(); }
+async function libFetchPlaylistDocs() {
+  const docs = await Store.queryWhere('playlists', 'uid', uid);
+  return docs.map(d => ({ id: d.id, ...d.data() }));
+}
+function libFolderItems(name) { return libVideosCache.filter(v => libFolderOf(v) === name); }
+function libSafeFileName(name, fallback) {
+  const clean = String(name || fallback || 'قائمة').trim().replace(/[\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').slice(0, 80);
+  return clean || fallback || 'قائمة';
+}
+function libDownloadTextFile(filename, text) {
+  const blob = new Blob(['\uFEFF' + text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function libCopyFolderLinks(name, links) {
+  const items = libFolderItems(name);
+  if (!items.length) return toast('القائمة فارغة');
+  const text = links ? items.map(v => (v.url || '').trim()).filter(Boolean).join('\n') : items.map(v => v.title || '').filter(Boolean).join('\n');
+  if (!text) return toast(links ? 'عناصر هذه القائمة ملفات محفوظة على الجهاز وليست روابط' : 'لا عناوين لنسخها في هذه القائمة');
+  copyText(text, links ? 'تم نسخ روابط القائمة ✅' : 'تم نسخ عناوين القائمة ✅');
+}
+function libExportFolder(name) {
+  const items = libFolderItems(name);
+  if (!items.length) return toast('القائمة فارغة');
+  const lines = ['قائمة: ' + name, 'عدد العناصر: ' + items.length, 'تاريخ التصدير: ' + new Date().toLocaleString('ar-EG'), ''];
+  items.forEach((v, i) => {
+    lines.push((i + 1) + '. ' + (v.title || 'بدون عنوان'));
+    if (v.localId || v.kind === 'file') lines.push('   نوع: ملف فيديو محفوظ على الجهاز — الاسم الأصلي: ' + (v.fileName || v.title || ''));
+    else if (v.url) lines.push('   الرابط: ' + v.url);
+    lines.push('');
+  });
+  lines.push('ملاحظة: روابط يوتيوب تُشغَّل داخل التطبيق أو تُفتح في يوتيوب، وهذا الملف قائمة بعناوين عناصر القائمة وروابطها وليس نسخة من ملفات الفيديو نفسها.');
+  libDownloadTextFile(libSafeFileName(name, 'قائمة') + '.txt', lines.join('\n'));
+  toast('تم تنزيل ملف القائمة «' + name + '» ✅');
+}
+async function createLibraryFolder() {
+  const res = await askModal('➕ إضافة قائمة جديدة', [{ id: 'name', label: 'اسم القائمة أو المجلد', placeholder: 'مثال: دروسي المفضلة' }], 'إنشاء القائمة');
+  if (!res) return;
+  const name = String(res.name || '').trim().slice(0, 60);
+  if (!name) return toast('اكتب اسماً للقائمة أولاً');
+  if (libNormFolder(name) === libNormFolder(LIB_DEFAULT_FOLDER)) return toast('هذا الاسم محجوز للقائمة الافتراضية');
+  const docs = await libFetchPlaylistDocs().catch(() => []);
+  const existing = libFolderNames(docs.filter(libIsFolderDoc), docs.filter(d => !libIsFolderDoc(d)));
+  if (existing.some(n => libNormFolder(n) === libNormFolder(name))) return toast('يوجد قائمة بهذا الاسم بالفعل');
+  await Store.addDoc('playlists', { uid, kind: 'folder', title: name, folder: name, url: '', platform: 'قائمة', at: Date.now() });
+  libAddFolder = name; libQuickFolder = name;
+  toast('تم إنشاء القائمة «' + name + '» ✅');
   render();
 }
+async function renameLibraryFolder(oldName) {
+  if (!oldName || oldName === LIB_DEFAULT_FOLDER) return;
+  const res = await askModal('✏️ إعادة تسمية القائمة', [{ id: 'name', label: 'الاسم الجديد للقائمة', value: oldName }], 'حفظ الاسم الجديد');
+  if (!res) return;
+  const name = String(res.name || '').trim().slice(0, 60);
+  if (!name || name === oldName) return;
+  if (libNormFolder(name) === libNormFolder(LIB_DEFAULT_FOLDER)) return toast('هذا الاسم محجوز للقائمة الافتراضية');
+  const docs = await libFetchPlaylistDocs();
+  const existing = libFolderNames(docs.filter(libIsFolderDoc), docs.filter(d => !libIsFolderDoc(d)));
+  if (existing.some(n => libNormFolder(n) === libNormFolder(name))) return toast('يوجد قائمة أخرى بهذا الاسم');
+  for (const d of docs) {
+    if (libFolderOf(d) === oldName) await Store.updateDoc('playlists/' + d.id, libIsFolderDoc(d) ? { title: name, folder: name } : { folder: name });
+  }
+  if (libAddFolder === oldName) libAddFolder = name;
+  if (libQuickFolder === oldName) libQuickFolder = name;
+  if (libPlayerState && libPlayerState.folder === oldName) libPlayerState.folder = name;
+  toast('تمت إعادة تسمية القائمة ✅');
+  render();
+}
+async function deleteLibraryFolder(name) {
+  if (!name || name === LIB_DEFAULT_FOLDER) return;
+  const res = await askModal('🗑️ حذف القائمة «' + name + '»؟', [{ id: 'confirm', label: 'اكتب «نعم» لتأكيد الحذف — ستُنقل فيديوهاتها إلى «بدون قائمة»' }], 'حذف القائمة');
+  if (!res || res.confirm !== 'نعم') return toast('تم إلغاء الحذف');
+  const docs = await libFetchPlaylistDocs();
+  for (const d of docs) {
+    if (libIsFolderDoc(d) && libFolderOf(d) === name) await Store.deleteDoc('playlists/' + d.id);
+    else if (!libIsFolderDoc(d) && libFolderOf(d) === name) await Store.updateDoc('playlists/' + d.id, { folder: '' });
+  }
+  if (libAddFolder === name) libAddFolder = '';
+  toast('تم حذف القائمة ونُقلت فيديوهاتها إلى «بدون قائمة» ✅');
+  render();
+}
+async function movePlaylistVideoToFolder(id, folder) {
+  const target = libNormFolder(folder) === libNormFolder(LIB_DEFAULT_FOLDER) ? '' : String(folder || '').trim();
+  await Store.updateDoc('playlists/' + id, { folder: target });
+  toast('تم نقل الفيديو إلى «' + (target || LIB_DEFAULT_FOLDER) + '» ✅');
+  render();
+}
+// حفظ ملفات الفيديو المحلية على الجهاز (IndexedDB) لتبقى بعد إغلاق التطبيق
+const LIBVID_DB_NAME = 'b3d_video_files_v1';
+const LIBVID_STORE = 'files';
+function openLibVidDB() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') return reject(new Error('no_idb'));
+    const req = indexedDB.open(LIBVID_DB_NAME, 1);
+    req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains(LIBVID_STORE)) db.createObjectStore(LIBVID_STORE, { keyPath: 'id' }); };
+    req.onsuccess = () => { req.result.onversionchange = () => req.result.close(); resolve(req.result); };
+    req.onerror = () => reject(req.error);
+  });
+}
+async function libVidPut(rec) {
+  try {
+    const db = await openLibVidDB();
+    await new Promise((res, rej) => { const tx = db.transaction(LIBVID_STORE, 'readwrite'); tx.objectStore(LIBVID_STORE).put(rec); tx.oncomplete = () => { db.close(); res(true); }; tx.onerror = () => { db.close(); rej(tx.error); }; tx.onabort = () => { db.close(); rej(tx.error); }; });
+    return true;
+  } catch (e) { return false; }
+}
+async function libVidGet(id) {
+  try {
+    const db = await openLibVidDB();
+    return await new Promise((res, rej) => { const tx = db.transaction(LIBVID_STORE, 'readonly'); const rq = tx.objectStore(LIBVID_STORE).get(id); rq.onsuccess = () => { db.close(); res(rq.result || null); }; rq.onerror = () => { db.close(); rej(rq.error); }; });
+  } catch (e) { return null; }
+}
+async function libVidDelete(id) {
+  try {
+    const db = await openLibVidDB();
+    await new Promise((res, rej) => { const tx = db.transaction(LIBVID_STORE, 'readwrite'); tx.objectStore(LIBVID_STORE).delete(id); tx.oncomplete = () => { db.close(); res(true); }; tx.onerror = () => { db.close(); rej(tx.error); }; tx.onabort = () => { db.close(); rej(tx.error); }; });
+    return true;
+  } catch (e) { return false; }
+}
+function libAddFileChosen(input) {
+  const f = input && input.files && input.files[0];
+  libChosenAddFile = f || null;
+  const label = $('pl_file_name');
+  if (label) label.textContent = f ? ('🎞️ ' + f.name) : '🎞️ اختر ملف فيديو من الجهاز';
+}
+function libItemCardHtml(v) {
+  const ytId = extractYouTubeId(v.url);
+  const thumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '';
+  const isActive = libPlayerState && libPlayerState.id === v.id;
+  const meta = `${v.localId ? '🎞️ ملف من الجهاز' : esc(v.platform || detectPlatform(v.url))} · 📁 ${esc(libFolderOf(v))} · ${fmtDate(v.at)}${v.size ? ' · ' + fmtBytes(v.size) : ''}`;
+  const folderOptions = (libFolderNamesCache.length ? libFolderNamesCache : [libFolderOf(v)]).map(n => `<option value="${esc(n)}" ${libFolderOf(v) === n ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  return `<div class="card-soft" style="padding:12px;${isActive ? 'border-color:var(--gold);background:rgba(245,200,76,0.08)' : ''}">
+    <div class="row" style="align-items:flex-start">
+      ${thumb ? `<img class="yt-thumb" src="${thumb}" alt="">` : `<div class="yt-thumb" style="display:flex;align-items:center;justify-content:center;font-size:26px">${v.localId ? '🎞️' : '🎬'}</div>`}
+      <div style="min-width:0;flex:1">
+        <div style="font-weight:800;font-size:14.5px">${highlightAr(v.title, liveQuery)}</div>
+        <div class="muted small" style="margin-top:2px">${meta}</div>
+        ${v.fileName ? `<div class="muted small" dir="ltr" style="text-align:right;word-break:break-all">الملف: ${esc(v.fileName)}</div>` : ''}
+        <div class="row-wrap" style="margin-top:8px">
+          <button class="btn-xs" onclick="libPlaySavedById(${jsArg(v.id)}, true)">▶️ تشغيل</button>
+          ${v.url ? `<button class="btn-xs btn-sec" onclick="copyText(${jsArg(v.url)}, 'تم نسخ الرابط')">📋 نسخ الرابط</button>` : ''}
+          <button class="btn-xs btn-sec" onclick="copyText(${jsArg(v.title || v.fileName || '')}, 'تم نسخ العنوان')">📋 نسخ العنوان</button>
+          <button class="btn-xs btn-sapphire" onclick="libDownloadSavedVideo(${jsArg(v.id)})">⬇️ تنزيل</button>
+          ${v.url ? `<button class="btn-xs btn-sec" onclick="openExternal(${jsArg(v.url)})">↗ فتح</button>` : ''}
+          <button class="btn-xs btn-rose" onclick="libDeleteSavedVideo(${jsArg(v.id)})">🗑️ حذف</button>
+        </div>
+        <div class="row" style="margin-top:8px;gap:6px;align-items:center">
+          <span class="muted small">نقل إلى:</span>
+          <select style="width:auto;min-width:130px;margin:0" onchange="movePlaylistVideoToFolder(${jsArg(v.id)}, this.value)">${folderOptions}</select>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function libFolderSectionHtml(g) {
+  const items = g.items;
+  const dis = items.length ? '' : 'disabled';
+  return `<div class="card" style="padding:12px;margin-top:12px">
+    <div style="font-weight:800;font-size:16px">📁 ${esc(g.name)} <span class="muted small">(${items.length})</span></div>
+    <div class="muted small" style="margin-top:2px">${items.length ? 'فيديوهات محفوظة في هذه القائمة' : 'قائمة فارغة — أضف إليها فيديو أو ملفاً من مربع الإضافة بالأعلى'}</div>
+    <div class="row-wrap" style="margin-top:8px">
+      <button class="btn-xs" onclick="libPlayFolder(${jsArg(g.name)})" ${dis}>▶️ تشغيل القائمة</button>
+      <button class="btn-xs btn-sec" onclick="libCopyFolderLinks(${jsArg(g.name)}, true)" ${dis}>📋 نسخ الروابط</button>
+      <button class="btn-xs btn-sec" onclick="libCopyFolderLinks(${jsArg(g.name)}, false)" ${dis}>📋 نسخ العناوين</button>
+      <button class="btn-xs btn-sapphire" onclick="libExportFolder(${jsArg(g.name)})" ${dis}>⬇️ تنزيل ملف القائمة</button>
+      ${g.isDefault ? '' : `<button class="btn-xs btn-sec" onclick="renameLibraryFolder(${jsArg(g.name)})">✏️ إعادة تسمية</button><button class="btn-xs btn-rose" onclick="deleteLibraryFolder(${jsArg(g.name)})">🗑️ حذف القائمة</button>`}
+    </div>
+    ${items.length ? `<div style="margin-top:10px;display:flex;flex-direction:column;gap:10px">${items.map(libItemCardHtml).join('')}</div>` : ''}
+  </div>`;
+}
+async function libDeleteSavedVideo(id) {
+  const v = libVideosCache.find(x => x.id === id);
+  const res = await askModal('🗑️ حذف «' + ((v && v.title) || 'الفيديو') + '»؟', [{ id: 'confirm', label: 'اكتب «نعم» لتأكيد الحذف من مكتبتك' }], 'حذف نهائي');
+  if (!res || res.confirm !== 'نعم') return toast('تم إلغاء الحذف');
+  if (libPlayerState && libPlayerState.id === id) libPlayerStopAll();
+  await Store.deleteDoc('playlists/' + id);
+  if (v && v.localId) await libVidDelete(v.localId);
+  toast('تم الحذف');
+  render();
+}
+async function libDownloadSavedVideo(id) {
+  const v = libVideosCache.find(x => x.id === id);
+  if (!v) return;
+  if (v.localId) {
+    const rec = await libVidGet(v.localId);
+    if (!rec || !rec.blob) return toast('تعذّر العثور على الملف المحفوظ على هذا الجهاز');
+    const url = URL.createObjectURL(rec.blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = rec.fileName || v.fileName || ((v.title || 'فيديو') + '.mp4');
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('بدأ تنزيل الملف باسمه الأصلي ✅');
+    return;
+  }
+  libDownloadTextFile(libSafeFileName(v.title || 'فيديو', 'فيديو') + '.txt', (v.title || 'فيديو') + '\n' + (v.url || '') + '\n');
+  toast('تم تنزيل ملف يحتوي عنوان الفيديو ورابطه ✅');
+}
+function libPlayerCardEl() { return $('libPlayerCard'); }
+function libEnsurePlayerCard() {
+  let card = libPlayerCardEl();
+  if (card) return card;
+  card = document.createElement('div');
+  card.id = 'libPlayerCard';
+  card.className = 'lib-player-card libp-inline';
+  card.innerHTML = `
+    <button type="button" class="lib-player-close" onclick="libPlayerClose()" title="إغلاق المشغل" aria-label="إغلاق المشغل">✕</button>
+    <div class="lib-player-title" id="libPlayerTitle"></div>
+    <div id="libPlayerScreen"></div>
+    <div class="muted small" id="libPlayerStatus" style="min-height:18px;margin-top:4px"></div>
+    <div class="row-wrap lib-player-controls" style="margin-top:6px">
+      <button type="button" class="btn-xs btn-sec" onclick="libPlayAdjacent(-1)">⏮ السابق</button>
+      <button type="button" class="btn-xs btn-sec" onclick="libPlayAdjacent(1)">⏭ التالي</button>
+      <button type="button" class="btn-xs btn-sapphire" id="libPlayerOpenBtn" onclick="libPlayerOpenExternal()">↗ فتح خارجي</button>
+      <button type="button" class="btn-xs btn-sec" onclick="libPlayerClose()">✕ إغلاق المشغل</button>
+    </div>`;
+  document.body.appendChild(card);
+  return card;
+}
+function libPlayerStatus(txt) { const el = $('libPlayerStatus'); if (el) el.textContent = txt || ''; }
+function libPlayerPlace() {
+  const card = libPlayerCardEl();
+  if (!card || !libPlayerState) return;
+  const slot = $('libPlayerSlot');
+  if (slot && tab === 'live' && liveSubTab === 'playlist') {
+    const hint = $('libPlayerHint'); if (hint) hint.remove();
+    if (card.parentElement !== slot) slot.appendChild(card);
+    card.classList.remove('libp-mini'); card.classList.add('libp-inline');
+  } else {
+    if (card.parentElement !== document.body) document.body.appendChild(card);
+    card.classList.remove('libp-inline'); card.classList.add('libp-mini');
+  }
+}
+function libPlayerPersist() {
+  const card = libPlayerCardEl();
+  if (!card || !libPlayerState) return;
+  try {
+    if (libPlayerState.kind === 'youtube' && window.libYT && window.libYT.getCurrentTime) {
+      libSavedPos = { kind: 'youtube', videoId: libPlayerState.ytId, pos: window.libYT.getCurrentTime() || 0, playing: !!(window.libYT.getPlayerState && window.libYT.getPlayerState() === 1), at: Date.now() };
+    }
+  } catch (e) { libSavedPos = null; }
+  try { if (card.parentElement !== document.body) document.body.appendChild(card); card.classList.remove('libp-inline'); card.classList.add('libp-mini'); } catch (e) {}
+}
+function libPlayerRestore() {
+  libPlayerPlace();
+  libPlayerResumeAfterMove();
+}
+function libPlayerResumeAfterMove() {
+  const saved = libSavedPos;
+  if (!saved || saved.kind !== 'youtube') return;
+  setTimeout(() => {
+    if (!libPlayerState || libPlayerState.ytId !== saved.videoId || !libPlayerCardEl()) return;
+    const expected = saved.pos + (saved.playing ? (Date.now() - saved.at) / 1000 : 0);
+    try {
+      const yt = window.libYT;
+      if (!yt || !yt.getCurrentTime) throw new Error('noplayer');
+      const cur = yt.getCurrentTime() || 0;
+      if (Math.abs(cur - expected) > 2.5) yt.seekTo(expected, true);
+      if (saved.playing) yt.playVideo(); else yt.pauseVideo();
+    } catch (e) {
+      libInitYouTubePlayer(libPlayerState, saved.playing, expected);
+    }
+  }, 900);
+}
+function libPlayerTeardownMedia() {
+  try { if (window.libYT && window.libYT.destroy) window.libYT.destroy(); } catch (e) {}
+  window.libYT = null; libYTReady = false;
+  const v = $('libVideo'); if (v) { try { v.pause(); } catch (e) {} }
+  if (libPlayerState && libPlayerState.blobUrl) { try { URL.revokeObjectURL(libPlayerState.blobUrl); } catch (e) {} }
+}
+function libPlayerStopAll() {
+  libPlayerTeardownMedia();
+  libPlayerState = null; activePlaylistId = null; libSavedPos = null;
+  const card = libPlayerCardEl(); if (card) card.remove();
+}
+function libPlayerClose() {
+  libPlayerStopAll();
+  if (tab === 'live' && liveSubTab === 'playlist') render();
+  else toast('تم إغلاق المشغل');
+}
+function libPlayerOpenExternal() { const it = libPlayerState; if (it && it.url) openExternal(it.url); }
+function libNormalizePlayItem(raw) {
+  if (!raw) return null;
+  const url = String(raw.url || '').trim();
+  const ytId = extractYouTubeId(url);
+  let kind = 'external';
+  if (raw.blobUrl && !raw.localId) kind = 'direct';
+  else if (raw.localId || raw.kind === 'file') kind = 'local';
+  else if (ytId) kind = 'youtube';
+  else if (/\.(mp4|webm|ogg|mov|m4v|m3u8)(\?|#|$)/i.test(url)) kind = 'video';
+  else if (url.includes('facebook.com')) kind = 'facebook';
+  return { id: raw.id || '', title: raw.title || raw.fileName || 'فيديو', url, ytId, kind, localId: raw.localId || '', fileName: raw.fileName || '', folder: raw.folder || '', platform: raw.platform || '', blobUrl: raw.blobUrl || '' };
+}
+async function libPlayItem(raw, opts) {
+  opts = opts || {};
+  const item = libNormalizePlayItem(raw);
+  if (!item) return;
+  const autoplay = opts.autoplay !== false;
+  const prev = libPlayerState;
+  if (prev && prev.blobUrl && prev.blobUrl !== item.blobUrl) { try { URL.revokeObjectURL(prev.blobUrl); } catch (e) {} }
+  try { if (window.libYT && window.libYT.destroy) window.libYT.destroy(); } catch (e) {}
+  window.libYT = null; libYTReady = false;
+  libPlayerState = item;
+  libSavedPos = null;
+  activePlaylistId = item.id || null;
+  if (Array.isArray(opts.queueIds) && opts.queueIds.length) libQueueIds = opts.queueIds.slice();
+  libEnsurePlayerCard();
+  const titleEl = $('libPlayerTitle'); if (titleEl) titleEl.textContent = item.title;
+  const openBtn = $('libPlayerOpenBtn'); if (openBtn) openBtn.style.display = item.url ? '' : 'none';
+  libPlayerPlace();
+  const screen = $('libPlayerScreen');
+  if (!screen) return;
+  libPlayerStatus('');
+  if (item.kind === 'direct') {
+    screen.innerHTML = `<div class="video-frame"><video id="libVideo" controls playsinline src="${esc(item.blobUrl)}"></video></div>`;
+    const v = $('libVideo');
+    if (v) {
+      v.onerror = () => libPlayerStatus('تعذّر تشغيل هذا الملف — تأكد أن صيغته مدعومة في المتصفح (mp4 وwebm هما الأفضل).');
+      if (autoplay) v.play().then(() => libPlayerStatus('')).catch(() => libPlayerStatus('اضغط زر التشغيل في المشغل لبدء المشاهدة.'));
+    }
+    return;
+  }
+  if (item.kind === 'local') {
+    screen.innerHTML = `<div class="video-frame"><video id="libVideo" controls playsinline></video></div>`;
+    libPlayerStatus('جارٍ تحميل الملف من حفظ التطبيق على هذا الجهاز…');
+    const rec = await libVidGet(item.localId);
+    if (!libPlayerState || libPlayerState.localId !== item.localId) return;
+    if (!rec || !rec.blob) { libPlayerStatus('تعذّر العثور على هذا الملف المحفوظ على هذا الجهاز. أعد إضافته من مربع الإضافة.'); return; }
+    const v = $('libVideo'); if (!v) return;
+    item.blobUrl = URL.createObjectURL(rec.blob);
+    libPlayerState = item;
+    v.src = item.blobUrl;
+    v.onerror = () => libPlayerStatus('تعذّر تشغيل هذا الملف — تأكد أن صيغته مدعومة في المتصفح (mp4 وwebm هما الأفضل).');
+    if (autoplay) v.play().then(() => libPlayerStatus('')).catch(() => libPlayerStatus('اضغط زر التشغيل في المشغل لبدء المشاهدة.'));
+    return;
+  }
+  if (item.kind === 'youtube') {
+    screen.innerHTML = `<div class="video-frame"><div id="libYT" style="width:100%;height:100%"></div></div>`;
+    libInitYouTubePlayer(item, autoplay);
+    return;
+  }
+  if (item.kind === 'video') {
+    screen.innerHTML = `<div class="video-frame"><video id="libVideo" controls playsinline src="${esc(item.url)}"></video></div>`;
+    const v = $('libVideo');
+    if (v) {
+      v.onerror = () => libPlayerStatus('تعذّر تشغيل هذا الرابط مباشرة — جرّب زر «فتح خارجي».');
+      if (autoplay) v.play().then(() => libPlayerStatus('')).catch(() => libPlayerStatus('اضغط زر التشغيل في المشغل لبدء المشاهدة.'));
+    }
+    return;
+  }
+  if (item.kind === 'facebook') {
+    screen.innerHTML = `<div class="video-frame"><iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(item.url)}&show_text=false" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen title="مشغل الفيديو"></iframe></div>`;
+    libPlayerStatus('إذا لم يظهر الفيديو هنا، افتحه من زر «فتح خارجي».');
+    return;
+  }
+  screen.innerHTML = `<div class="card-soft center" style="padding:22px 14px"><div style="font-size:34px;margin-bottom:6px">📡</div><div style="font-weight:800">هذا الرابط يُفتح خارجياً</div><div class="muted small" style="margin:4px 0 12px;word-break:break-all">${esc(item.url)}</div><button class="btn-sapphire btn-auto" onclick="libPlayerOpenExternal()">↗ فتح خارجي</button></div>`;
+}
+function libFallbackYouTube(item) {
+  const screen = $('libPlayerScreen');
+  if (!screen || !libPlayerState || libPlayerState.ytId !== item.ytId) return;
+  screen.innerHTML = `<div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${item.ytId}?rel=0&modestbranding=1&playsinline=1&enablejsapi=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen title="مشغل الفيديو"></iframe></div>`;
+  libPlayerStatus('تم تفعيل المشغل الاحتياطي — يمكنك التشغيل من المشغل نفسه.');
+}
+function libInitYouTubePlayer(item, autoplay, startSeconds) {
+  const host = $('libYT');
+  if (!host || !item.ytId) return;
+  libPlayerStatus('جارٍ تحميل مشغل يوتيوب…');
+  const create = () => {
+    const h = $('libYT');
+    if (!h || !libPlayerState || libPlayerState.ytId !== item.ytId) return;
+    try { if (window.libYT && window.libYT.destroy) window.libYT.destroy(); } catch (e) {}
+    try {
+      window.libYT = new YT.Player(h, {
+        videoId: item.ytId, width: '100%', height: '100%', host: 'https://www.youtube-nocookie.com',
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, enablejsapi: 1, start: Math.max(0, Math.floor(startSeconds || 0)), ...(location.origin && location.origin.startsWith('http') ? { origin: location.origin } : {}) },
+        events: {
+          onReady: () => { libYTReady = true; libPlayerStatus(''); if (autoplay) { try { window.libYT.playVideo(); } catch (e) {} } },
+          onStateChange: e => { if (e.data === 1) libPlayerStatus(''); else if (e.data === 3) libPlayerStatus('جارٍ تحميل الفيديو…'); },
+          onError: e => { libPlayerStatus('تعذّر تشغيل هذا الفيديو داخل التطبيق (رمز ' + e.data + '). قد يكون مالكه منع التضمين — يمكنك فتحه خارجياً من زر «فتح خارجي».'); }
+        }
+      });
+    } catch (e) { libFallbackYouTube(item); }
+  };
+  if (window.YT && YT.Player) { create(); return; }
+  if (libYTScriptLoading) { libYTPending = create; return; }
+  libYTScriptLoading = true;
+  libYTPending = create;
+  const prevReady = window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady = () => { libYTScriptLoading = false; try { if (prevReady) prevReady(); } catch (e) {} try { if (libYTPending) libYTPending(); } catch (e) {} };
+  const sc = document.createElement('script');
+  sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true;
+  sc.onerror = () => { libYTScriptLoading = false; libFallbackYouTube(item); };
+  document.head.appendChild(sc);
+  setTimeout(() => { if (!window.YT && libPlayerState && libPlayerState.ytId === item.ytId) libFallbackYouTube(item); }, 8000);
+}
+function libPlaySavedById(id, autoplay) {
+  const v = libVideosCache.find(x => x.id === id);
+  if (!v) return toast('لم يعد هذا الفيديو موجوداً في القائمة');
+  libPlayItem(v, { autoplay: autoplay !== false });
+}
+function libPlayAdjacent(dir) {
+  if (!libQueueIds.length) return toast('لا توجد عناصر أخرى في القائمة الحالية');
+  let idx = libPlayerState ? libQueueIds.indexOf(libPlayerState.id) : -1;
+  if (idx < 0) idx = dir > 0 ? -1 : 0;
+  const next = libQueueIds[(idx + dir + libQueueIds.length) % libQueueIds.length];
+  libPlaySavedById(next, true);
+}
+function libPlayFolder(name) {
+  const items = libFolderItems(name);
+  if (!items.length) return toast('هذه القائمة فارغة');
+  libPlayItem(items[0], { autoplay: true, queueIds: items.map(v => v.id) });
+}
+function libQuickPlayLink() {
+  const url = val('qp_url');
+  if (!url || !/^https?:\/\//.test(url)) return toast('الصق رابط يوتيوب أو فيديو صحيحاً يبدأ بـ https://');
+  const ytId = extractYouTubeId(url);
+  libQueueIds = [];
+  libPlayItem({ title: ytId ? 'فيديو يوتيوب — تشغيل فوري' : 'فيديو من رابط مُلصق', url, platform: detectPlatform(url) }, { autoplay: true });
+}
+async function libQuickPlayFile(input) {
+  const f = input && input.files && input.files[0];
+  if (input) input.value = '';
+  if (!f) return;
+  const url = URL.createObjectURL(f);
+  libQueueIds = [];
+  await libPlayItem({ title: f.name.replace(/\.[^.]+$/, '') || f.name, fileName: f.name, blobUrl: url, url: '' }, { autoplay: true });
+}
+function libQuickPlayList() {
+  const sel = $('qp_folder');
+  const name = (sel && sel.value) || libQuickFolder || LIB_DEFAULT_FOLDER;
+  libPlayFolder(name);
+}
 
+async function saveToPlaylist(title, url) {
+  const folder = libNormFolder(libAddFolder) === libNormFolder(LIB_DEFAULT_FOLDER) ? '' : String(libAddFolder || '').trim();
+  await Store.addDoc('playlists', { uid, kind: 'link', title: title || 'فيديو محفوظ', url, platform: detectPlatform(url), folder, at: Date.now() });
+  toast('تم الحفظ في «' + (folder || LIB_DEFAULT_FOLDER) + '» 🎬');
+}
+async function addPlaylistVideo() {
+  const folderSel = $('pl_folder');
+  const folderVal = folderSel ? folderSel.value : libAddFolder;
+  libAddFolder = folderVal || '';
+  const folder = libNormFolder(folderVal) === libNormFolder(LIB_DEFAULT_FOLDER) ? '' : String(folderVal || '').trim();
+  const folderName = folder || LIB_DEFAULT_FOLDER;
+  if (libChosenAddFile) {
+    const file = libChosenAddFile;
+    const localId = 'lv_' + uidGen();
+    const saved = await libVidPut({ id: localId, blob: file, fileName: file.name, mime: file.type || '', size: file.size || 0, at: Date.now() });
+    if (!saved) return toast('تعذّر حفظ الملف على هذا الجهاز');
+    const title = val('pl_title') || file.name.replace(/\.[^.]+$/, '') || file.name;
+    const id = await Store.addDoc('playlists', { uid, kind: 'file', title, fileName: file.name, localId, size: file.size || 0, mime: file.type || '', folder, url: '', platform: 'ملف من الجهاز', at: Date.now() });
+    libChosenAddFile = null;
+    activePlaylistId = id;
+    toast('تم حفظ الملف في «' + folderName + '» ✅');
+    await render();
+    const v = libVideosCache.find(x => x.id === id);
+    if (v) libPlayItem(v, { autoplay: true });
+    return;
+  }
+  const url = val('pl_url');
+  if (!url || !/^https?:\/\//.test(url)) return toast('الصق رابط فيديو أو يوتيوب صحيحاً يبدأ بـ https:// أو اختر ملفاً من الجهاز');
+  const platform = detectPlatform(url);
+  const title = val('pl_title') || (platform === 'YouTube' ? 'فيديو يوتيوب (' + (extractYouTubeId(url) || 'جديد') + ')' : 'فيديو ' + platform);
+  const id = await Store.addDoc('playlists', { uid, kind: 'link', title, url, platform, folder, at: Date.now() });
+  activePlaylistId = id;
+  toast('تمت إضافة الفيديو إلى «' + folderName + '» ✅');
+  await render();
+  const v = libVideosCache.find(x => x.id === id);
+  if (v) libPlayItem(v, { autoplay: false });
+}
 // ==================== 14. VIEW: AUDIO PLAYER & CLOUD STORAGE (TELEGRAM + DEVICE ANY-SIZE) ====================
 async function viewAudio() {
   const [, trackDocs, cloudCfg] = await Promise.all([
@@ -11062,6 +11606,7 @@ async function viewAdmin() {
           </div>
           <div class="switch-row"><div><b class="small">🌀 إنشاء وإدارة غرف حضرة السماع</b><div class="muted" style="font-size:11px">صلاحية إنشاء الغرف ومزامنتها</div></div><button class="toggle ${mp.partyHost ? 'on' : ''}" onclick="toggleModPerm(${jsArg(d.id)},'partyHost',${!mp.partyHost})"></button></div>
           <div class="switch-row"><div><b class="small">🎬 تنظيم قائمة الأفلام والمسلسلات</b><div class="muted" style="font-size:11px">إضافة وتعديل وحذف العناوين وروابط الحلقات في المكتبة فقط</div></div><button class="toggle ${mp.mediaList ? 'on' : ''}" onclick="toggleModPerm(${jsArg(d.id)},'mediaList',${!mp.mediaList})"></button></div>
+          <div class="switch-row"><div><b class="small">📖 إضافة أقوال إلى صفحات الشخصيات</b><div class="muted" style="font-size:11px">يسمح لهذا المشرف فقط بإضافة أقوال جديدة إلى «المكتبة المشتركة» دون تعديل الأقوال القائمة أو حذفها أو إدارة الشخصيات والمجلدات. مطفأ افتراضيًا ولا يستطيع المشرف تفعيله لنفسه.</div></div><button class="toggle ${mp.encAdd ? 'on' : ''}" onclick="toggleModPerm(${jsArg(d.id)},'encAdd',${!mp.encAdd})"></button></div>
           <div class="switch-row"><div><b class="small">📘 السماح بالنسخ اليدوي من مجموعات النسخ</b><div class="muted" style="font-size:11px">مطفأ افتراضيًا — يسمح لهذا المشرف فقط بلصق وحفظ المنشورات المنقولة يدويًا من مجموعات النسخ المخصصة له بالأسفل في الأرشيف، ويُعاد التحقق عند كل حفظ فيتوقف فورًا عند إلغائه. لا يمنحه أي صلاحية إدارية أخرى، ولا يستطيع المشرف تفعيله لنفسه.</div></div><button class="toggle ${mp.fbImport ? 'on' : ''}" onclick="toggleModPerm(${jsArg(d.id)},'fbImport',${!mp.fbImport})"></button></div>
           ${mp.fbImport ? renderModCopySourceAssignHtml(d.id, mp) : ''}
         </details>`;
@@ -11607,7 +12152,7 @@ async function loadCopySources(force) {
       }
     } else if (!isTeacher && uid && !memberPreview) {
       const mod = await Store.getDoc('mods/' + uid, { fresh: !!force }).catch(() => null);
-      modPerms = { ...modPerms, fbImport: !!(mod && mod.fbImport), mediaList: !!(mod && mod.mediaList), fbCopySourceIds: Array.isArray(mod && mod.fbCopySourceIds) ? mod.fbCopySourceIds : [] };
+      modPerms = { ...modPerms, fbImport: !!(mod && mod.fbImport), mediaList: !!(mod && mod.mediaList), encAdd: !!(mod && mod.encAdd), fbCopySourceIds: Array.isArray(mod && mod.fbCopySourceIds) ? mod.fbCopySourceIds : [] };
       if (modPerms.fbImport) {
         const assigned = modPerms.fbCopySourceIds.slice(0, 20);
         const docs = await Promise.all(assigned.map(id => Store.getDoc('copySources/' + id, { fresh: !!force }).catch(() => null)));
@@ -12781,7 +13326,7 @@ async function toggleGlobalMuteMember(id, memberName, muteNow) {
 async function toggleModPerm(id, permKey, val_) {
   if (!isTeacher || memberPreview) return toast('تغيير صلاحيات المشرفين للمعلم فقط 🔒');
   const cur = await Store.getDoc('mods/' + id);
-  const next = { approve: !!cur.approve, dailyPosts: !!cur.dailyPosts, supportInbox: !!cur.supportInbox, partyHost: !!cur.partyHost, fbImport: !!cur.fbImport, mediaList: !!cur.mediaList, fbCopySourceIds: Array.isArray(cur.fbCopySourceIds) ? cur.fbCopySourceIds : [], [permKey]: val_ };
+  const next = { approve: !!cur.approve, dailyPosts: !!cur.dailyPosts, supportInbox: !!cur.supportInbox, partyHost: !!cur.partyHost, fbImport: !!cur.fbImport, mediaList: !!cur.mediaList, encAdd: !!cur.encAdd, fbCopySourceIds: Array.isArray(cur.fbCopySourceIds) ? cur.fbCopySourceIds : [], [permKey]: val_ };
   await Store.setDoc('mods/' + id, next, true);
   toast(val_ ? 'تم منح صلاحية الإشراف ⭐' : 'تم سحب الصلاحية');
   render();
