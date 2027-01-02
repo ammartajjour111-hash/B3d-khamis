@@ -10529,7 +10529,7 @@ async function viewLibrary() {
         </div>
         <p class="muted small">${highlightAr(c.about, catalogQuery)}</p>
         <div class="row course-actions" style="margin-top:8px">
-          ${(!memberPreview&&(entitledIds===null||entitledIds.has(String(c.id)))) ? `<span class="pill pill-green small">✅ مدفوع — الوصول مفتوح</span><button class="btn-sm btn-green" onclick="openPaidContent(${jsArg(c.id)})">📖 فتح المحتوى المدفوع</button>` : catalogCanPurchase(c) ? `<button class="btn-sm" onclick="openCatalogCheckout(${jsArg(c.id)})">💳 دفع / طلب الآن</button><span class="muted small">🔒 روابط المحتوى والتنزيل تفتح بعد تأكيد المعلم استلام التحويل فقط.</span>` : `<span class="muted small">الشراء غير متاح حتى يحفظ المعلم سعراً وعملة صالحين.</span>`}
+          ${(!memberPreview&&(entitledIds===null||entitledIds.has(String(c.id)))) ? `<span class="pill pill-green small">✅ مدفوع — الوصول مفتوح</span><button class="btn-sm btn-green" onclick="openPaidContent(${jsArg(c.id)})">📖 فتح المحتوى المدفوع</button>` : catalogCanPurchase(c) ? `<button class="btn-sm" onclick="openCatalogCheckout(${jsArg(c.id)})">💳 دفع / طلب الآن</button><span class="muted small">🔒 روابط المحتوى والتنزيل تفتح بعد تأكيد المعلم استلام التحويل فقط.</span>` : ``}
           ${isTeacher ? `<button class="btn-sm btn-sec" onclick="editCourse(${jsArg(c.id)})">✏️ تعديل</button><button class="btn-sm btn-rose" onclick="hideCourse(${jsArg(c.id)})">حذف</button>` : ''}
         </div>
       </div>`).join('') : `<p class="muted center">${normalizeAr(catalogQuery) ? 'لا توجد كورسات أو كتب أو خدمات مطابقة لـ «' + esc(catalogQuery) + '».' : 'لا توجد كورسات أو كتب بعد.'}</p>`}`;
