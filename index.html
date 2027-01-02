@@ -581,6 +581,10 @@ nav#nav button.on{color:var(--gold);background:rgba(245,200,76,0.12)}
 .sheet-x:active{transform:scale(.96)}
 .sheet-close-bottom{width:100%;min-height:48px;margin-top:14px;border-radius:14px;background:rgba(255,255,255,.07);color:var(--ivory);border:1px solid rgba(245,200,76,.5);font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .sheet-close-bottom:active{transform:scale(.99)}
+/* Side members drawer: slides in from the side */
+.sheet.sheet-side{align-items:stretch;justify-content:flex-start}
+.sheet.sheet-side>div{width:min(88vw,400px);max-width:400px;height:100%;max-height:100dvh;border-radius:24px 0 0 24px;border-top:0;border-inline-start:1px solid rgba(245,200,76,0.35);animation:slideSide .18s ease-out}
+@keyframes slideSide{from{transform:translateX(48px);opacity:.55}to{transform:translateX(0);opacity:1}}
 .page-close-x{top:calc(68px + env(safe-area-inset-top,0px))}
 
 /* Toast */
@@ -2841,14 +2845,14 @@ function renderSearchBar({ id, key, placeholder, matched, total, unit = 'نتي�
 // ==================== FREE DEVICE AI ASSISTANT (ZERO API KEYS, ONE-TIME CHOICE) ====================
 const AI_STORAGE_KEY = 'b3d_preferred_ai_v1';
 const AI_PROVIDERS = [
-  { id: 'meta', name: 'Meta AI', icon: '🔵', mode: 'copy', region: 'blocked', baseUrl: 'https://www.meta.ai/', playUrl: 'https://play.google.com/store/apps/details?id=com.facebook.stella', desc: 'ينسخ سؤالك ويفتح Meta AI — الصقه هناك ويجيبك' },
-  { id: 'qwen', name: 'Qwen', icon: '🟣', mode: 'copy', region: 'blocked', baseUrl: 'https://chat.qwen.ai/', playUrl: 'https://play.google.com/store/apps/details?id=com.tongyi.intl', desc: 'ينسخ سؤالك ويفتح Qwen — الصقه هناك ويجيبك' },
-  { id: 'wabi', name: 'Wabi', icon: '💬', mode: 'share', region: 'blocked', baseUrl: '', playUrl: 'https://play.google.com/store/apps/details?id=ai.wabi.android.app', desc: 'يرسل سؤالك إلى Wabi على جهازك، وإن لم يوجد يُنسخ لك' },
-  { id: 'pachat', name: 'باتشات', icon: '👥', mode: 'copy', region: 'blocked', baseUrl: 'https://pachat.ai/', playUrl: 'https://play.google.com/store/apps/details?id=ai.pachat.android', desc: 'يفتح مجموعتك في باتشات مع وكلائك — الصق السؤال فيها' },
-  { id: 'gemini', name: 'Gemini', icon: '✨', mode: 'copy', region: 'open', baseUrl: 'https://gemini.google.com/app', playUrl: 'https://play.google.com/store/apps/details?id=com.google.android.apps.bard', desc: 'ينسخ سؤالك تلقائياً ويفتح Gemini' },
-  { id: 'chatgpt', name: 'ChatGPT', icon: '🟢', mode: 'query', region: 'open', baseUrl: 'https://chatgpt.com/?q=', playUrl: 'https://play.google.com/store/apps/details?id=com.openai.chatgpt', desc: 'يفتح السؤال مباشرة في ChatGPT' },
-  { id: 'copilot', name: 'Copilot', icon: '🔷', mode: 'copy', region: 'open', baseUrl: 'https://copilot.microsoft.com/', playUrl: 'https://play.google.com/store/apps/details?id=com.microsoft.office.officehubrow', desc: 'ينسخ سؤالك ويفتح Copilot — الصقه هناك ويجيبك' },
-  { id: 'claude', name: 'Claude', icon: '🟠', mode: 'query', region: 'open', baseUrl: 'https://claude.ai/new?q=', playUrl: 'https://play.google.com/store/apps/details?id=com.anthropic.claude', desc: 'يفتح السؤال مباشرة في Claude' }
+  { id: 'meta', name: 'Meta AI', icon: '🔵', mode: 'copy', region: 'blocked', baseUrl: 'https://www.meta.ai/', playUrl: 'https://play.google.com/store/apps/details?id=com.facebook.stella', desc: 'يُنسخ سؤالك ويُفتح Meta AI؛ ألصِق السؤال هناك ليجيب عن استفسارك' },
+  { id: 'qwen', name: 'Qwen', icon: '🟣', mode: 'copy', region: 'blocked', baseUrl: 'https://chat.qwen.ai/', playUrl: 'https://play.google.com/store/apps/details?id=com.tongyi.intl', desc: 'يُنسخ سؤالك ويُفتح Qwen؛ ألصِق السؤال هناك ليجيب عن استفسارك' },
+  { id: 'wabi', name: 'Wabi', icon: '💬', mode: 'share', region: 'blocked', baseUrl: '', playUrl: 'https://play.google.com/store/apps/details?id=ai.wabi.android.app', desc: 'يُرسَل سؤالك إلى تطبيق Wabi على جهازك، وإن لم يكن مثبّتاً يُنسخ السؤال لك' },
+  { id: 'pachat', name: 'باتشات', icon: '👥', mode: 'copy', region: 'blocked', baseUrl: 'https://pachat.ai/', playUrl: 'https://play.google.com/store/apps/details?id=ai.pachat.android', desc: 'يفتح مجموعتك في باتشات؛ ألصِق السؤال فيها' },
+  { id: 'gemini', name: 'Gemini', icon: '✨', mode: 'copy', region: 'open', baseUrl: 'https://gemini.google.com/app', playUrl: 'https://play.google.com/store/apps/details?id=com.google.android.apps.bard', desc: 'يُنسخ سؤالك تلقائياً ويُفتح Gemini' },
+  { id: 'chatgpt', name: 'ChatGPT', icon: '🟢', mode: 'query', region: 'open', baseUrl: 'https://chatgpt.com/?q=', playUrl: 'https://play.google.com/store/apps/details?id=com.openai.chatgpt', desc: 'يُفتح السؤال مباشرة في ChatGPT' },
+  { id: 'copilot', name: 'Copilot', icon: '🔷', mode: 'copy', region: 'open', baseUrl: 'https://copilot.microsoft.com/', playUrl: 'https://play.google.com/store/apps/details?id=com.microsoft.office.officehubrow', desc: 'يُنسخ سؤالك ويُفتح Copilot؛ ألصِق السؤال هناك ليجيب عن استفسارك' },
+  { id: 'claude', name: 'Claude', icon: '🟠', mode: 'query', region: 'open', baseUrl: 'https://claude.ai/new?q=', playUrl: 'https://play.google.com/store/apps/details?id=com.anthropic.claude', desc: 'يُفتح السؤال مباشرة في Claude' }
 ];
 const AI_PROVIDER_MAP = Object.fromEntries(AI_PROVIDERS.map(p => [p.id, p]));
 function getPreferredAiId() {
@@ -2941,18 +2945,18 @@ function openAskAiSheet(prefill = '', contextLabel = '', forcePicker = false) {
       <div class="row-between" style="margin-bottom:8px">
         <div>
           <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 14l.7 1.8 1.8.7-1.8.7L19 19l-.7-1.8-1.8-.7 1.8-.7L19 14z"/></svg> ${esc(contextLabel || 'اسأل الذكاء الاصطناعي')}</h3>
-          <div class="muted small">يفتح الخدمة التي تختارها بلا مفتاح API؛ قد تتطلب الخدمة حساباً أو تفرض حدوداً مجانية.</div>
+          <div class="muted small">يفتح الخدمة التي تختارها دون مفتاح API؛ وقد تتطلب الخدمة حساباً أو تفرض حدوداً للاستخدام المجاني.</div>
         </div>
         ${pref ? `<button type="button" class="btn-xs btn-sec" id="aiTogglePickBtn">${showPicker ? '✓ إخفاء القائمة' : '⚙️ تغيير'}</button>` : ''}
       </div>
       ${pref && !showPicker ? `
         <div class="card-soft row-between" style="margin-bottom:10px;border-color:rgba(245,200,76,0.45);background:rgba(245,200,76,0.08)">
-          <div class="small"><b>ذكائي المفضّل:</b> ${pref.icon} ${esc(pref.name)} <span class="muted">· اضغط «تغيير» لتبديلها</span></div>
+          <div class="small"><b>الأداة المفضّلة:</b> ${pref.icon} ${esc(pref.name)} <span class="muted">· اضغط «تغيير» لتبديلها</span></div>
           <span class="pill pill-gold">محفوظ ✓</span>
         </div>` : `
         <div class="card-soft" style="margin-bottom:10px;border-color:rgba(245,200,76,0.35)">
-          <div class="small" style="color:var(--gold);font-weight:700;margin-bottom:4px">✨ اختر الأداة اللي بدك تأمّل فيها هلق:</div>
-          <div class="muted" style="font-size:11.5px;margin-bottom:6px">اختيارك يُحفظ على جهازك، وتقدر تغيّره أي وقت من هون. إذا أداة ما زبطت معك، ارجع واختار غيرها.</div>
+          <div class="small" style="color:var(--gold);font-weight:700;margin-bottom:4px">✨ اختر أداة التأمّل:</div>
+          <div class="muted" style="font-size:11.5px;margin-bottom:6px">يُحفظ اختيارك على جهازك، ويمكنك تغييره في أي وقت من هنا. إذا لم تعمل أداةٌ ما، عُد واختر غيرها.</div>
           ${['blocked','open'].map(g => `
             <div class="ai-group-title">${g === 'blocked' ? 'متاحة في البلدان المحظورة' : 'متاحة في البلدان غير المحظورة'}</div>
             <div class="ai-grid">
@@ -5303,7 +5307,7 @@ async function getVisibleNotifications() {
       visible.unshift({
         id: nid, cat: 'groups',
         title: `✋ طلب انضمام جديد: ${u.name || u.email || 'متقدم'}`,
-        body: `✉️ ${u.email || ''} · 📱 ${u.phone || '—'}${u.facebook ? ' · 📘 فيسبوك مربوط' : ''}${u.country ? ' · 🌍 ' + esc(u.country) : ''}${refTxt}`,
+        body: `✉️ ${u.email || ''}${canSeeMemberNumbers() ? ` · 📱 ${esc(u.phone || '—')}` : ''}${u.facebook ? ' · 📘 فيسبوك مربوط' : ''}${u.country ? ' · 🌍 ' + esc(u.country) : ''}${refTxt}`,
         at: u.createdAt || Date.now(),
         read: readSet.includes(nid)
       });
@@ -8353,6 +8357,7 @@ async function viewHome() {
       ${hudhudDecision ? `<div class="small muted" style="margin-top:6px">حالة المعلم: ${hudhudDecision === 'accepted' ? 'مقبول' : 'مرفوض'}</div>` : ''}
       ${(!hudhudManualToday && hudhudQuote && isTeacher && !memberPreview) ? `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px"><button onclick="hudhudSaveDecision(${jsArg(hudhudQuote.key)},'accepted')">مقبول</button><button class="btn-sec" onclick="hudhudSaveDecision(${jsArg(hudhudQuote.key)},'rejected')">مرفوض</button><button class="btn-sec" onclick="hudhudEditExplanation(${jsArg(hudhudQuote.key)})">تعليق</button><button class="btn-sec" onclick="hudhudSaveToNafahat(${jsArg(hudhudQuote.key)}, ${jsArg(hudhudQuote.content)}, ${jsArg(hudhudQuote.title || names.hudhud)}, ${jsArg((hudhudQuote.icon ? hudhudQuote.icon + ' ' : '') + hudhudQuote.figure)}, ${jsArg(hudhudQuote.source || '')})">حفظ</button></div>` : ''}
     </div>
+    ${(isTeacher || memberPreview || me.status === 'approved') ? `<div class="card"><div class="row-between" style="flex-wrap:wrap;gap:8px"><div><h3>👥 قافلة العشاق</h3><div class="muted small" style="margin-top:4px">قائمة المشتركين — اضغط أي مشترك لعرض ملفه الشخصي ومحادثته</div></div><button type="button" class="btn-sm btn-sec" onclick="openMembersDrawer()">عرض المشتركين ‹</button></div></div>` : ''}
     ${postsFeedAllowed() ? `<div class="card"><div class="row-between" style="flex-wrap:wrap;gap:8px"><h3>🕊️ الأحدث من المنشورات</h3><button type="button" class="btn-xs btn-sec" onclick="openPostsReader()">عرض الكل ↗</button></div>${homeLatestPosts.length ? homeLatestPosts.map(p => `<div class="card-soft" style="margin-top:8px;cursor:pointer" data-home-latest-post="${esc(p.id)}" onclick="openPostsReader()"><b>${esc(p.title && p.title !== 'منشور يومي' ? p.title : 'منشور')}</b><div class="muted small">${esc(p.date || '')} · ${esc(p.author || '')}</div><p class="small" style="margin-top:4px;line-height:1.7">${esc((p.body || p.text || '').slice(0, 140))}${(p.body || p.text || '').length > 140 ? '…' : ''}</p></div>`).join('') : '<p class="muted small" style="margin-top:6px">لا توجد منشورات أرشيفية بعد — سيظهر هنا الأحدث فور نشره.</p>'}</div>` : ''}
     ${offersBanner}
     ${contactCard()}`
@@ -8822,7 +8827,7 @@ async function openWhatsappMembersModal(gid) {
 
   const modal = sheet(`<div id="waModBox"></div>`);
   const draw = () => {
-    const filtered = approvedUsers.filter(u => matchAr(`${u.name || ''} ${u.email || ''} ${u.phone || ''}`, qText));
+    const filtered = approvedUsers.filter(u => matchAr(`${u.name || ''} ${u.email || ''} ${canSeeMemberNumbers() ? (u.phone || '') : ''}`, qText));
     const courseBuyers = cur.courseTag ? [...new Set(orderDocs.map(d => d.data()).filter(o => o.uid && matchAr(o.item || '', cur.courseTag)).map(o => o.uid))] : [];
     modal.querySelector('#waModBox').innerHTML = `
       <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8.5" r="3.4"/><path d="M3.2 20c1.1-3.1 3.2-4.7 5.8-4.7s4.7 1.6 5.8 4.7"/><circle cx="17.2" cy="9.3" r="2.7"/><path d="M16.8 15.4c1.9.3 3.3 1.7 4.1 4.1"/></svg> أعضاء مجموعة الواتساب</h3>
@@ -8853,7 +8858,7 @@ async function openWhatsappMembersModal(gid) {
                 <input type="checkbox" data-wa-mem="${esc(u.id)}" ${inG ? 'checked' : ''} style="width:18px;margin:0">
                 <div style="min-width:0">
                   <b class="small">${esc(u.name || u.email)}</b>
-                  <div class="muted" style="font-size:11px" dir="ltr">${esc(u.phone || u.email || '')}</div>
+                  ${canSeeMemberNumbers() ? `<div class="muted" style="font-size:11px" dir="ltr">${esc(u.phone || u.email || '')}</div>` : ''}
                 </div>
               </label>
               <div class="row" style="gap:4px;flex-shrink:0">
@@ -8942,7 +8947,7 @@ async function openRegularGroupModeration(groupId) {
 
   const modal = sheet(`<div id="grpModBox"></div>`);
   const draw = () => {
-    const filtered = approvedUsers.filter(u => matchAr(`${u.name || ''} ${u.email || ''} ${u.phone || ''}`, qText));
+    const filtered = approvedUsers.filter(u => matchAr(`${u.name || ''} ${u.email || ''} ${canSeeMemberNumbers() ? (u.phone || '') : ''}`, qText));
     modal.querySelector('#grpModBox').innerHTML = `
       <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 2.8V12c0 4.4-2.9 7.6-7 9-4.1-1.4-7-4.6-7-9V5.8L12 3z"/><path d="M9 11.8l2.2 2.2 4-4.2"/></svg> الكتم والطرد في المجموعة</h3>
       <div class="muted small" style="margin-bottom:8px">${esc(g.icon || '🤝')} ${esc(g.name)} — المطرود يُحجب عنه رابط المجموعة تماماً على مستوى قاعدة البيانات.</div>
@@ -8955,7 +8960,7 @@ async function openRegularGroupModeration(groupId) {
             <div class="row-between" style="gap:6px">
               <div style="min-width:0">
                 <b class="small">${esc(u.name || u.email)}</b>
-                <div class="muted" style="font-size:11px" dir="ltr">${esc(u.phone || u.email || '')}</div>
+                ${canSeeMemberNumbers() ? `<div class="muted" style="font-size:11px" dir="ltr">${esc(u.phone || u.email || '')}</div>` : ''}
               </div>
               <div class="row" style="gap:4px;flex-shrink:0">
                 <button type="button" class="btn-xs ${isMu ? 'btn-gold' : 'btn-sec'}" data-gm-mute="${esc(u.id)}">${isMu ? '🔊 فك كتم' : '🔇 كتم'}</button>
@@ -10015,13 +10020,13 @@ const VOICE_ROOMS_FEATURES = [
   { key: 'createRooms', icon: '🎙️', name: 'إنشاء الغرف الصوتية', desc: 'زر إنشاء غرفة يظهر داخل القسم', def: true },
   { key: 'speakerSeats', icon: '💺', name: 'مقاعد المتحدثين', desc: 'مقاعد محددة العدد للمتحدثين على المسرح', def: true },
   { key: 'raiseHand', icon: '✋', name: 'رفع اليد لطلب التحدث', desc: 'المستمع يرفع يده ويُمنح المايك من المشرف', def: false },
-  { key: 'listenOnlyDefault', icon: '🎧', name: 'الاستماع فقط افتراضياً', desc: 'من يدخل الغرفة يبدأ مستمعاً بدون مايك', def: true },
+  { key: 'listenOnlyDefault', icon: '🎧', name: 'الاستماع فقط افتراضياً', desc: 'من يدخل الغرفة يبدأ مستمعاً دون ميكروفون', def: true },
   { key: 'micPermissions', icon: '🎤', name: 'صلاحيات المايك', desc: 'لا أحد يتحدث قبل إذن المعلم أو المشرف المخول', def: true },
   { key: 'musicShare', icon: '🎵', name: 'مشاركة وتشغيل الأغاني', desc: 'تشغيل مقطع من الصوتيات للجميع داخل الغرفة', def: true },
   { key: 'songRequests', icon: '📜', name: 'طلبات الأغاني وقائمة الانتظار', desc: 'المستمعون يقترحون أغنية تلي التالية', def: false },
   { key: 'inRoomChat', icon: '💬', name: 'دردشة داخل الغرفة', desc: 'رسائل نصية بين المستمعين أثناء الجلسة', def: false },
   { key: 'reactions', icon: '❤️', name: 'التفاعلات', desc: 'قلوب وتصفيق وتفاعلات لحظية من المستمعين', def: false },
-  { key: 'moderatorControls', icon: '🛡️', name: 'تحكم المشرفين', desc: 'كتم مايك أو إخراج عضو من الغرفة', def: true },
+  { key: 'moderatorControls', icon: '🛡️', name: 'تحكم المشرفين', desc: 'كتم الميكروفون أو إخراج عضو من الغرفة', def: true },
   { key: 'roomLock', icon: '🔒', name: 'قفل الغرفة بكلمة مرور', desc: 'غرف مقفلة تُضبط كلمتها عند إنشاء الغرفة بعد ربط الصوت', def: false },
   { key: 'privateRooms', icon: '👥', name: 'الغرف الخاصة', desc: 'غرف بدعوة فقط لأعضاء محددين', def: false },
   { key: 'scheduledRooms', icon: '🗓️', name: 'الغرف المجدولة', desc: 'إعلان غرفة قادمة بموعد وتنبيه قبل بدئها', def: false },
@@ -10155,11 +10160,11 @@ async function openVoiceRoomsActivation() {
     { id: 'title', label: 'اسم القسم الظاهر (الافتراضي «الغرف الصوتية»)', value: cfg.title, placeholder: 'الغرف الصوتية' },
     { id: 'livekitUrl', label: 'رابط LiveKit (wss://...) — الافتراضي مربوط الآن بالخطة المجانية', value: cfg.livekitUrl, placeholder: VOICE_ROOMS_DEFAULT_LIVEKIT_URL },
     { id: 'tokenEndpoint', label: 'رابط خادم التوكنات (https://...) — لا يوضع أي مفتاح سري أو بيانات دفع في الموقع', value: cfg.tokenEndpoint, placeholder: VOICE_ROOMS_DEFAULT_TOKEN_ENDPOINT },
-    { id: 'plan', label: 'خطة الدفع: مجانية هلق، والترقية لاحقاً من حساب LiveKit الخاص بالمعلم متى ما بده', type: 'select', value: cfg.plan, options: [['free', 'مجانية للتجربة'], ['paid', 'مدفوعة — رقّاها المعلم من حساب LiveKit الخاص به']] },
+    { id: 'plan', label: 'خطة الدفع: مجانية الآن، والترقية لاحقاً من حساب LiveKit الخاص بالمعلم في أي وقت', type: 'select', value: cfg.plan, options: [['free', 'مجانية للتجربة'], ['paid', 'مدفوعة — رقّاها المعلم من حساب LiveKit الخاص به']] },
     { id: 'confirm', label: 'التأكيد قبل التفعيل (بدون تأكيد لا يُحفظ شيء)', type: 'select', value: 'no', options: [['no', 'لا أؤكد بعد'], ['yes', 'نعم، أؤكد التفعيل بهذه الإعدادات']] }
   ], 'تأكيد التفعيل');
   if (!res) return;
-  if (res.confirm !== 'yes') return toast('ما تم التفعيل: اختر «نعم، أؤكد التفعيل» أولاً.');
+  if (res.confirm !== 'yes') return toast('لم يتم التفعيل: اختر «نعم، أؤكد التفعيل» أولاً.');
   const title = String(res.title || '').replace(/[<>"']/g, '').trim().slice(0, 40) || VOICE_ROOMS_DEFAULT_TITLE;
   const livekitUrl = (String(res.livekitUrl || '').trim() || VOICE_ROOMS_DEFAULT_LIVEKIT_URL).slice(0, 2048);
   const tokenEndpoint = (String(res.tokenEndpoint || '').trim() || VOICE_ROOMS_DEFAULT_TOKEN_ENDPOINT).slice(0, 2048);
@@ -10182,7 +10187,7 @@ function renderVoiceRoomsTeacherCard(cfg) {
     <div class="switch-row"><div><b>ربط LiveKit</b><div class="muted small" dir="ltr">${esc(cfg.livekitUrl || 'غير مربوط بعد')}</div></div></div>
     <div class="switch-row"><div><b>خادم التوكنات</b><div class="muted small" dir="ltr">${esc(cfg.tokenEndpoint || 'غير مضاف — لا يوضع أي مفتاح سري في الموقع')}</div></div></div>
     <div class="switch-row"><div><b>الخطة والدفع</b><div class="muted small">${esc(voiceRoomsPlanLabel(cfg))} — الترقية والدفع لاحقاً من حساب LiveKit الخاص بالمعلم بدون تغيير الكود</div></div></div>
-    <div class="switch-row"><div><b>🎚️ الميزات الاختيارية</b><div class="muted small">المفعّل الآن ${voiceRoomsEnabledFeatureList(cfg).length} من ${VOICE_ROOMS_FEATURES.length} — كل ميزة تُشغّل وتُطفأ لوحدها من هنا، ولا تُظهر شيئاً للأعضاء قبل تفعيل القسم</div></div></div>
+    <div class="switch-row"><div><b>🎚️ الميزات الاختيارية</b><div class="muted small">المفعّل الآن ${voiceRoomsEnabledFeatureList(cfg).length} من ${VOICE_ROOMS_FEATURES.length} — كل ميزة تُشغّل وتُطفأ بشكل مستقل من هنا، ولا تُظهر شيئاً للأعضاء قبل تفعيل القسم</div></div></div>
     ${VOICE_ROOMS_FEATURES.map(f => { const on = voiceRoomsFeatureOn(cfg, f.key); return `<div class="switch-row"><div><b>${f.icon} ${esc(f.name)}</b><div class="muted small">${esc(f.desc)}</div></div><button type="button" class="toggle ${on ? 'on' : ''}" onclick="toggleVoiceRoomsFeature('${f.key}',${on ? 'false' : 'true'})" aria-label="${esc(f.name)}"></button></div>`; }).join('')}
     <div class="switch-row"><div><b>💺 مقاعد المتحدثين</b><div class="muted small">${cfg.speakerSlots} مقاعد في الغرفة الواحدة</div></div><button type="button" class="btn-xs btn-sec" onclick="openVoiceRoomsFeatures()">ضبط الكل</button></div>
     <p class="muted small voice-room-note" style="margin-top:8px">${linked ? 'الربط الافتراضي مفعّل: LiveKit (خطة مجانية) عبر خادم التوكنات — عميل الصوت يعمل داخل القسم، والأدوار يحددها الخادم من حساب Firebase الموثّق. لا سرّ في الموقع أبداً.' : 'القسم مخفي افتراضياً ويظهر للمعلم دائماً للتجربة. زر التفعيل أعلاه يفتح إعدادات الدفع والتأكيد قبل أي حفظ.'}</p>
@@ -10844,7 +10849,7 @@ async function viewAdmin() {
     const grp = t => `<div class="small" style="font-weight:800;margin:12px 0 4px">${t}</div>`;
     body = `<div class="card"><h3>🧭 أقسام لوحة المعلم</h3><p class="muted small">كل قسم بصفحته المستقلة — اختر قسمًا لفتحه وحده.</p>
       ${grp('🎙️ الغرف الصوتية')}
-      ${tile("adminSection='settings';teacherSettingsPage='voice';render()", '🎙️ الغرف الصوتية', 'للمعلم فقط — افتحها هنا مباشرة: التفعيل والدفع والتأكيد وكل الميزات الاختيارية، وتبقى مخفية عن الأعضاء لحد التفعيل')}
+      ${tile("adminSection='settings';teacherSettingsPage='voice';render()", '🎙️ الغرف الصوتية', 'للمعلم فقط — افتحها هنا مباشرة: التفعيل والدفع والتأكيد وكل الميزات الاختيارية، وتبقى مخفية عن الأعضاء حتى يتم التفعيل')}
       ${grp('📝 النشر والمحتوى اليومي')}
       ${tile("adminSection='content';render()", '📝 المحتوى اليومي والنشر', 'منشور اليوم ووجهات النشر والاستيراد اليدوي من فيسبوك')}
       ${tile("adminSection='social';render()", '🌐 وجهات النشر والربط', 'منصات التواصل والنشر التلقائي')}
@@ -10908,8 +10913,8 @@ async function viewAdmin() {
         <details class="card" style="${st.state === 'expired' ? 'border-color:rgba(244,63,94,0.55)' : (st.state === 'expiring' ? 'border-color:rgba(245,200,76,0.55)' : '')}">
           <summary class="row-between" style="cursor:pointer">
             <div>
-              ${userAvatarHtml({ ...u, id }, 36)} <b style="font-size:16px">${esc(u.name || '')}</b>
-              <div class="muted small">${esc(u.email)} ${u.phone ? '· 📱 ' + esc(u.phone) : ''}</div>
+              <button type="button" class="btn-sec btn-sm" style="display:inline-flex;align-items:center;gap:8px;padding:4px 6px 4px 10px" title="عرض الملف الشخصي" onclick="event.stopPropagation();openMemberProfile(${jsArg(id)}, ${jsArg(u.name || '')})">${userAvatarHtml({ ...u, id }, 36, { story: false })}<b style="font-size:16px">${esc(u.name || '')}</b></button>
+              <div class="muted small" style="margin-top:4px">${esc(u.email)} ${u.phone && canSeeMemberNumbers() ? '· 📱 ' + esc(u.phone) : ''}</div>
             </div>
             <span class="pill ${st.pill}">${st.label}</span>
           </summary>
@@ -10988,7 +10993,7 @@ async function viewAdmin() {
           '<span class="pill pill-amber">⏳ بانتظار الموافقة</span>'));
         return `<details class="card" ${isPending ? 'open style="border-color:rgba(245,200,76,0.55)"' : (isBanned ? 'style="border-color:rgba(244,63,94,0.6)"' : '')}>
           <summary class="row-between">
-            <div>${userAvatarHtml({ ...u, id: d.id }, 36)} <b>${esc(u.name || u.email || 'متقدم')}</b> ${isM ? '<span class="pill pill-blue">⭐ مشرف</span>' : ''} ${isMuted ? '<span class="pill pill-amber" style="font-size:11px">🔇 مكتوم</span>' : ''} ${u.referredBy && u.referredBy.name ? `<span class="pill pill-gold" style="font-size:11px">💌 بدعوة: ${esc(u.referredBy.name)}</span>` : ''} ${u.requestCode ? `<span class="muted" style="font-size:11px">(${esc(u.requestCode)})</span>` : ''}</div>
+            <div><button type="button" class="btn-sec btn-sm" style="display:inline-flex;align-items:center;gap:8px;padding:4px 6px 4px 10px" title="عرض الملف الشخصي" onclick="event.stopPropagation();openMemberProfile(${jsArg(d.id)}, ${jsArg(u.name || u.email || '')})">${userAvatarHtml({ ...u, id: d.id }, 36, { story: false })}<b>${esc(u.name || u.email || 'متقدم')}</b></button> ${isM ? '<span class="pill pill-blue">⭐ مشرف</span>' : ''} ${isMuted ? '<span class="pill pill-amber" style="font-size:11px">🔇 مكتوم</span>' : ''} ${u.referredBy && u.referredBy.name ? `<span class="pill pill-gold" style="font-size:11px">💌 بدعوة: ${esc(u.referredBy.name)}</span>` : ''} ${u.requestCode ? `<span class="muted" style="font-size:11px">(${esc(u.requestCode)})</span>` : ''}</div>
             ${stPill}
           </summary>
           ${renderApplicantDetailsBlock(d.id, u, true)}
@@ -11245,7 +11250,7 @@ async function viewAdmin() {
             ${open ? `<div class="card-soft" style="margin-top:10px;padding:8px 10px">${c.members.map(m => `
               <div class="row-between small" style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.06)">
                 <span>👤 ${esc(m.name || 'عضو')}</span>
-                <span class="muted" dir="ltr">${esc(m.phone || '—')}</span>
+                ${canSeeMemberNumbers() ? `<span class="muted" dir="ltr">${esc(m.phone || '—')}</span>` : ''}
               </div>`).join('')}</div>` : ''}
           </div>`;
       }).join('') : '<div class="card center muted">لا توجد نتائج مطابقة للبحث.</div>'}`;
@@ -11287,7 +11292,7 @@ async function viewAdmin() {
       body = `<div class="card">
       <h3>⚙️ إعدادات المعلم</h3>
       <p class="muted small" style="margin-bottom:8px">كل قسم بصفحته المستقلة — اضغط أي قسم لفتحه وحده.</p>
-      ${menuRow('voice', '🎙️ ' + VOICE_ROOMS_DEFAULT_TITLE, 'داخل لوحة المعلم فقط — مخفي عن الأعضاء لحد التفعيل، وكل ميزات الغرف اختيارية تُشغّل وتُطفأ من هنا')}
+      ${menuRow('voice', '🎙️ ' + VOICE_ROOMS_DEFAULT_TITLE, 'داخل لوحة المعلم فقط — مخفي عن الأعضاء حتى يتم التفعيل، وكل ميزات الغرف اختيارية تُشغّل وتُطفأ من هنا')}
       ${menuRow('general', '⚙️ إعدادات عامة للمعلم', 'رقم واتساب المعلم، الأسعار، التخزين الصوتي، المناسبات الروحية')}
       ${menuRow('grouplinks', '🔗 روابط الجروبات', 'اسم ورابط وتفعيل كل مجموعة')}
       ${menuRow('copy', '📘 مجموعات النسخ', 'غروب الفيسبوك المرتبط تلقائيًا + مجموعات نسخ إضافية للمشرفين')}
@@ -11325,7 +11330,7 @@ async function viewAdmin() {
     </div>
     <div class="card card-gold" style="margin-bottom:10px;border-color:rgba(245,200,76,0.65)">
       <div class="row-between" style="flex-wrap:wrap;gap:8px">
-        <div><b style="color:var(--gold)">🎙️ الغرف الصوتية — للمعلم فقط هلق</b><div class="small muted">مخفي عن الأعضاء لحد ما تفعّله من هنا. التفعيل يفتح إعدادات الدفع والتأكيد، والخطة مجانية للتجربة.</div></div>
+        <div><b style="color:var(--gold)">🎙️ الغرف الصوتية — للمعلم فقط حالياً</b><div class="small muted">مخفي عن الأعضاء حتى تفعّله من هنا. التفعيل يفتح إعدادات الدفع والتأكيد، والخطة مجانية للتجربة.</div></div>
         <button type="button" class="btn-sm btn-gold" onclick="adminSection='settings';teacherSettingsPage='voice';render()">🎙️ فتح الغرف الصوتية</button>
       </div>
     </div>
@@ -12992,6 +12997,7 @@ async function editPaySettings() {
   render();
 }
 
+function canSeeMemberNumbers() { return !!isTeacher && !memberPreview; }
 function renderApplicantDetailsBlock(memberId, u, allowNoteEdit) {
   const fbUrl = normalizeFacebookUrl(u.facebook || u.facebookProfile || '');
   const cleanPhone = String(u.phone || '').replace(/\D/g, '');
@@ -13005,7 +13011,7 @@ function renderApplicantDetailsBlock(memberId, u, allowNoteEdit) {
     <div class="small" style="line-height:1.85">
       <div>👤 <b>الاسم:</b> ${esc(u.name || '—')}</div>
       <div>✉️ <b>البريد:</b> <span dir="ltr">${esc(u.email || '—')}</span></div>
-      <div>📱 <b>الهاتف / واتساب:</b> <span dir="ltr">${esc(u.phone || 'غير مضاف')}</span></div>
+      ${canSeeMemberNumbers() ? `<div>📱 <b>الهاتف / واتساب:</b> <span dir="ltr">${esc(u.phone || 'غير مضاف')}</span></div>` : ''}
       <div>🌍 <b>البلد:</b> ${esc(u.country || '—')}</div>
       <div>📘 <b>حساب فيسبوك:</b> <span dir="ltr">${fbUrl ? esc(fbUrl) : 'لم يضف رابط فيسبوك'}</span></div>
       <div><b>الحالة:</b> ${stText}</div>
@@ -13018,7 +13024,7 @@ function renderApplicantDetailsBlock(memberId, u, allowNoteEdit) {
         <button class="btn-xs btn-sec" onclick="copyText(${jsArg(fbUrl)}, 'تم نسخ رابط فيسبوك')">📋 نسخ الرابط</button>` :
         `<span class="pill pill-amber">⚠️ لم يضف رابط فيسبوك</span>`}
       ${ref && ref.facebookProfile ? `<button class="btn-xs btn-sec" onclick="openExternal(${jsArg(ref.facebookProfile)})">📘 فيسبوك الداعي ↗</button>` : ''}
-      ${cleanPhone ? `<button class="btn-xs btn-sec" onclick="window.open(${jsArg("https://wa.me/" + cleanPhone)},'_blank')">💚 واتساب</button>` : ''}
+      ${cleanPhone && canSeeMemberNumbers() ? `<button class="btn-xs btn-sec" onclick="window.open(${jsArg("https://wa.me/" + cleanPhone)},'_blank')">💚 واتساب</button>` : ''}
       ${allowNoteEdit ? `<button class="btn-xs btn-sec" onclick="editTeacherNote(${jsArg(memberId)}, ${jsArg(u.name || '')}, ${jsArg(u.teacherNote || '')})">📝 ملاحظة</button>` : ''}
     </div>
   </div>`;
@@ -13035,7 +13041,7 @@ function renderApplicantProfileCard(memberId, u, hasAsked, allowNoteEdit) {
       <button class="btn-green btn-sm" style="width:100%" onclick="setMemberStatus(${jsArg(memberId)},'approved')">✅ قبول الانضمام</button>
       <button class="btn-rose btn-sm" style="width:100%" onclick="setMemberStatus(${jsArg(memberId)},'rejected')">⛔ رفض</button>
     </div>
-    ${u.phone ? `<button class="btn-xs btn-sapphire" style="width:100%;margin-top:6px" onclick="sendWelcomeWithFbGroup(${jsArg(u.phone)}, ${jsArg(u.name || '')})">💬 إرسال ترحيب + رابط غروب فيسبوك (واتساب)</button>` : ''}
+    ${u.phone && canSeeMemberNumbers() ? `<button class="btn-xs btn-sapphire" style="width:100%;margin-top:6px" onclick="sendWelcomeWithFbGroup(${jsArg(u.phone)}, ${jsArg(u.name || '')})">💬 إرسال ترحيب + رابط غروب فيسبوك (واتساب)</button>` : ''}
   </div>`;
 }
 
@@ -13592,7 +13598,7 @@ async function viewAccount() {
         <span style="color:var(--gold);font-size:20px">‹</span>
       </div>
       <div class="switch-row" style="cursor:pointer" onclick="openAskAiSheet('', 'اختيار الذكاء الاصطناعي المفضّل', true)">
-        <div><b>🤖 الذكاء الاصطناعي المفضّل على جهازك</b><div class="muted small">${getPreferredAi() ? esc(getPreferredAi().icon + ' ' + getPreferredAi().name) + ' (اضغط للتغيير)' : 'اختر أداتك وغيّرها بنفسك وقت ما بدك'}</div></div>
+        <div><b>🤖 الذكاء الاصطناعي المفضّل على جهازك</b><div class="muted small">${getPreferredAi() ? esc(getPreferredAi().icon + ' ' + getPreferredAi().name) + ' (اضغط للتغيير)' : 'اختر أداتك وغيّرها بنفسك في أي وقت'}</div></div>
         <span style="color:var(--gold);font-size:20px">‹</span>
       </div>
       <div class="switch-row" style="cursor:pointer" onclick="shareApp()">
@@ -14346,31 +14352,81 @@ async function openNotifCenter(startTab = 'feed') {
   draw(startTab);
 }
 
-// ==================== 19. MEMBERS DRAWER & PRIVATE DM CHAT ====================
+// ==================== 19. MEMBERS DRAWER, MEMBER PROFILE & PRIVATE DM CHAT ====================
+async function openMemberProfile(otherId, otherName) {
+  const oid = String(otherId || '');
+  if (!oid) return;
+  if (oid === String(uid || '')) { show('account'); return; }
+  const teacherView = !!(isTeacher && !memberPreview);
+  const [profileDoc, fullDoc, noteDoc] = await Promise.all([
+    Store.getDoc('profiles/' + oid).catch(() => ({})),
+    teacherView ? Store.getDoc('users/' + oid, { fresh: true }).catch(() => ({})) : Promise.resolve({}),
+    teacherView ? Store.getDoc('notes/' + oid).catch(() => ({})) : Promise.resolve({})
+  ]);
+  const fullU = (teacherView && fullDoc && Object.keys(fullDoc).length) ? fullDoc : null;
+  const cached = storyPeople[oid] || {};
+  const person = {
+    id: oid,
+    name: String((fullU && fullU.name) || profileDoc.name || cached.name || otherName || 'عضو'),
+    avatar: safeAvatarSrc((fullU && fullU.avatar) || profileDoc.avatar || cached.avatar),
+    statusText: String((fullU && fullU.statusText) || profileDoc.statusText || cached.statusText || ''),
+    statusUpdatedAt: (fullU && fullU.statusUpdatedAt) || profileDoc.statusUpdatedAt || cached.statusUpdatedAt || 0,
+    storyVideoUpdatedAt: (fullU && fullU.storyVideoUpdatedAt) || profileDoc.storyVideoUpdatedAt || cached.storyVideoUpdatedAt || 0,
+    storyVideoType: (fullU && fullU.storyVideoType) || profileDoc.storyVideoType || cached.storyVideoType || '',
+    storyVideoDataUrl: safeStoryVideoSrc((fullU && fullU.storyVideoDataUrl) || profileDoc.storyVideoDataUrl || cached.storyVideoDataUrl || '')
+  };
+  const hasStory = !!String(person.statusText || '').trim() || storyVideoAtOf(person) > 0 || !!safeStoryVideoSrc(person.storyVideoDataUrl);
+  const canChat = oid !== String(uid || '') && (!fullU || !fullU.status || fullU.status === 'approved');
+  let statusPill = '';
+  if (teacherView && fullU) {
+    statusPill = fullU.status === 'approved' ? '<span class="pill pill-green">✅ مقبول</span>' : (fullU.status === 'banned' ? '<span class="pill pill-rose">🚫 مطرود من التطبيق</span>' : (fullU.status === 'rejected' ? '<span class="pill pill-rose">⛔ مرفوض</span>' : '<span class="pill pill-amber">⏳ بانتظار الموافقة</span>'));
+    if (fullU.mutedGlobal) statusPill += ' <span class="pill pill-amber">🔇 مكتوم بالتطبيق</span>';
+  }
+  let subLine = '';
+  if (teacherView && fullU && getSubStats(fullU).untilMs) {
+    const st = getSubStats(fullU);
+    subLine = `<div class="card-soft small" style="margin-top:10px">💎 <b>تلغرام:</b> ${esc(st.label)}<br><span class="muted">أول تفعيل: ${fmtDate(st.firstAt)} · الانتهاء: ${fmtDate(st.untilMs)} · إجمالي: ${fullU.telegramMonthsTotal || 0} شهر</span></div>`;
+  }
+  const s = sheet(`<div class="row-between" style="margin-bottom:8px"><button type="button" class="btn-sec btn-sm" data-close>‹ رجوع</button><h3 style="margin:0">الملف الشخصي</h3><span style="min-width:64px"></span></div>
+    <div class="center">${userAvatarHtml(person, 84, { story: false })}<div style="font-size:20px;font-weight:800;margin-top:8px">${esc(person.name)}</div>${statusPill ? `<div style="margin-top:6px">${statusPill}</div>` : ''}${person.statusText ? `<div class="muted small" style="margin-top:6px">”${esc(person.statusText)}“</div>` : ''}</div>
+    <div style="display:grid;gap:8px;margin-top:14px">${canChat ? '<button type="button" id="memberProfileChatBtn" style="width:100%">💬 محادثة</button>' : ''}${hasStory ? '<button type="button" class="btn-sec" id="memberProfileStoryBtn" style="width:100%">👁️ عرض القصة</button>' : ''}</div>
+    ${subLine}${(teacherView && fullU) ? renderApplicantDetailsBlock(oid, { ...fullU, teacherNote: (noteDoc && noteDoc.text) || fullU.teacherNote || '' }, true) : ''}`);
+  const chatBtn = s.querySelector('#memberProfileChatBtn');
+  if (chatBtn) chatBtn.onclick = () => openChat(oid, person.name);
+  const storyBtn = s.querySelector('#memberProfileStoryBtn');
+  if (storyBtn) storyBtn.onclick = () => openUserStory(oid);
+}
+
 async function openMembersDrawer() {
-  const list = (await Store.getCol('profiles')).filter(d => d.id !== uid);
-  const s = sheet(`<h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8.5" r="3.4"/><path d="M3.2 20c1.1-3.1 3.2-4.7 5.8-4.7s4.7 1.6 5.8 4.7"/><circle cx="17.2" cy="9.3" r="2.7"/><path d="M16.8 15.4c1.9.3 3.3 1.7 4.1 4.1"/></svg> قافلة العشاق — مراسلة خاصة</h3>
-    <div class="card-soft" style="margin-bottom:10px;border-color:rgba(167,139,250,0.45)">
-      <b class="small">🌀 حضرة سماع خاصة مع أصدقائك</b>
-      <div class="muted small" style="margin:3px 0 8px">اختر أعضاء محددين لتستمعوا وتتحدثوا في غرفة خاصة بكم.</div>
-      <button class="btn-sm" id="drawerPrivatePartyBtn">🌀 إنشاء حضرة سماع مع أعضاء محددين</button>
-    </div>
-    <p class="muted small">اضغط على أي اسم لبدء محادثة خاصة فورية.</p>
+  const list = (await Store.getCol('profiles')).filter(d => d.id !== uid)
+    .sort((a, b) => String((a.data() && a.data().name) || '').localeCompare(String((b.data() && b.data().name) || ''), 'ar'));
+  const s = sheet(`<h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8.5" r="3.4"/><path d="M3.2 20c1.1-3.1 3.2-4.7 5.8-4.7s4.7 1.6 5.8 4.7"/><circle cx="17.2" cy="9.3" r="2.7"/><path d="M16.8 15.4c1.9.3 3.3 1.7 4.1 4.1"/></svg> قافلة العشاق — قائمة المشتركين</h3>
+    <div class="card-soft" style="margin-bottom:10px;border-color:rgba(167,139,250,0.45)"><b class="small">🌀 حضرة سماع خاصة مع أصدقائك</b><div class="muted small" style="margin:3px 0 8px">اختر أعضاء محددين لتستمعوا وتتحدثوا في غرفة خاصة بكم.</div><button class="btn-sm" id="drawerPrivatePartyBtn">🌀 إنشاء حضرة سماع مع أعضاء محددين</button></div>
+    <p class="muted small">اضغط على أي مشترك لعرض ملفه الشخصي، ومن ملفه الشخصي يمكنك بدء محادثة خاصة معه.</p>
+    <input id="mDrawerSearch" placeholder="🔍 ابحث عن مشترك بالاسم..." style="margin:8px 0">
     <div id="mDrawerList"></div>`);
+  s.classList.add('sheet-side');
   s.querySelector('#drawerPrivatePartyBtn').onclick = () => { s.remove(); partyCreatePrivate(); };
   const box = s.querySelector('#mDrawerList');
   if (!list.length) box.innerHTML = '<p class="muted center">لا يوجد أعضاء آخرون في قافلة العشاق بعد.</p>';
   list.forEach(d => {
+    const pd = d.data() || {}, pname = pd.name || 'عضو';
     const b = document.createElement('button');
-    b.className = 'btn-sec'; b.style.justifyContent = 'space-between';
-    b.innerHTML = `<span>👤 ${esc(d.data().name)}</span><span style="color:var(--gold)">مراسلة ‹</span>`;
-    b.onclick = () => { s.remove(); openChat(d.id, d.data().name); };
+    b.type = 'button'; b.className = 'btn-sec'; b.dataset.memberName = pname;
+    b.style.cssText = 'justify-content:space-between;width:100%;margin-top:6px';
+    b.innerHTML = `<span class="row" style="gap:10px;align-items:center">${userAvatarHtml({ id: d.id, name: pname, avatar: pd.avatar || '', statusText: pd.statusText || pd.authorStatus || '' }, 40, { story: false })}<span style="text-align:right"><b>${esc(pname)}</b>${pd.statusText ? `<div class="muted small">${esc(pd.statusText)}</div>` : ''}</span></span><span style="color:var(--gold)">الملف ‹</span>`;
+    b.onclick = () => openMemberProfile(d.id, pname);
     box.appendChild(b);
   });
+  const search = s.querySelector('#mDrawerSearch');
+  if (search) search.oninput = () => {
+    const q = search.value || '';
+    box.querySelectorAll('button[data-member-name]').forEach(b => { b.style.display = matchAr(b.dataset.memberName || '', q) ? '' : 'none'; });
+  };
 }
 
 async function openChat(otherId, otherName) {
-  const s = sheet(`<h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3.5 20l1.1-4.3A8.5 8.5 0 1121 11.5z"/></svg> ${esc(otherName)}</h3>
+  const s = sheet(`<div style="margin-bottom:10px"><button type="button" class="btn-sec btn-sm" data-close>‹ رجوع</button></div><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3.5 20l1.1-4.3A8.5 8.5 0 1121 11.5z"/></svg> ${esc(otherName)}</h3>
     <div class="msgs" id="chatMsgs">جارٍ التحميل...</div>
     <div class="row" style="margin-top:8px">
       <input id="chatIn" maxlength="4000" placeholder="اكتب رسالتك..." style="margin:0">
@@ -14388,6 +14444,7 @@ async function openChat(otherId, otherName) {
   const send = async () => {
     const input = s.querySelector('#chatIn');
     const text = input.value.trim(); if (!text) return;
+    if (previewBlock('إرسال الرسائل')) return;
     input.value = '';
     await Store.addDoc('messages', { members: [uid, otherId], from: uid, text, at: Date.now() });
     if (demoMode) {
