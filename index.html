@@ -390,6 +390,8 @@ input[type="range"]{padding:0;margin:0;accent-color:var(--gold);cursor:pointer;b
 .pill-rose{background:rgba(244,63,94,0.18);color:#fda4af;border:1px solid rgba(244,63,94,0.42)}
 .pill-blue{background:rgba(74,158,255,0.16);color:#93c5fd;border:1px solid rgba(74,158,255,0.38)}
 .pill-muted{background:rgba(255,255,255,0.07);color:var(--muted);border:1px solid rgba(255,255,255,0.12)}
+.groups-availability-note{white-space:normal;text-align:center;line-height:1.55;font-size:12px;max-width:min(100%,330px);overflow-wrap:anywhere}
+.pill-fit{white-space:normal;text-align:center;line-height:1.5;max-width:100%;overflow-wrap:anywhere}
 
 /* Tabs */
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin:6px 0}
@@ -602,6 +604,12 @@ nav#nav button.on{color:var(--gold);background:rgba(245,200,76,0.12)}
 .msgs{max-height:46vh;overflow-y:auto;padding:6px 0;display:flex;flex-direction:column;gap:6px}
 .msg{padding:9px 13px;border-radius:16px;background:rgba(255,255,255,0.08);max-width:82%;align-self:flex-start;font-size:14px}
 .msg.mine{background:linear-gradient(135deg,var(--ember),var(--gold));color:#090D1A;font-weight:700;align-self:flex-end}
+/* Party chat: fixed strip, newest pinned at bottom, older lifted above it */
+#partyMsgs{height:min(40vh,330px);max-height:40vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px}
+#partyMsgsInner{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:6px 0}
+#partyMsgs .msg{max-width:85%;width:fit-content;overflow-wrap:anywhere}
+.party-react-btn{min-width:56px}
+.party-react-btn.on{background:linear-gradient(135deg,var(--ember),var(--gold));color:#090D1A;border-color:transparent;font-weight:800}
 
 /* Switches */
 .switch-row{
@@ -961,6 +969,29 @@ input,select,textarea{max-width:100%}
 .course-actions .pill{flex:1 1 100%;justify-content:center;white-space:normal;text-align:center}
 .course-actions>.btn-sm{flex:1 1 0;min-width:0}
 .course-actions>.muted{flex:1 1 100%}
+</style>
+<style id="b3d-phone-fit-css">
+/* Contact card: each WhatsApp number and each email on its own full line */
+[data-contact-wa]{display:flex;flex-direction:column;gap:8px}
+[data-contact-wa] .contact-wa-btn{display:block;width:100%;text-align:center}
+.contact-stack{display:flex;flex-direction:column;gap:8px}
+.contact-row{display:block;width:100%;text-align:center;padding:10px 12px;border:1px solid var(--border-soft);border-radius:12px;background:rgba(255,255,255,0.04);font-weight:700;overflow-wrap:anywhere}
+/* Phone fit: edge-to-edge on phones, readable text, no scaled-down centered column */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:600px){
+  body{font-size:15px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+  .topbar,.demo-bar,#inAppBanner{max-width:none;width:100%;margin-inline:0}
+  main#app{max-width:none;width:100%;margin-inline:0;padding-inline:8px}
+  nav#nav .nav-inner{max-width:none;width:100%}
+  .small{font-size:13px}
+  .muted{font-size:13.5px}
+  .pill{font-size:12.5px}
+  .groups-availability-note{font-size:12.5px;max-width:100%}
+  h1{font-size:26px}
+  h2{font-size:20.5px}
+  h3{font-size:17px}
+  input,textarea,select{font-size:16px}
+}
 </style>
 </head>
 <body class="regv-a">
@@ -1822,8 +1853,8 @@ async function loadContactNumbers() {
 function contactButtonsHtml(btnClass) {
   const c = contactNumbers();
   const parts = [];
-  if (c.main) parts.push(`<a class="${btnClass}" dir="ltr" href="https://wa.me/${esc(c.main)}" target="_blank" rel="noopener">واتساب +${esc(c.main)} ↗</a>`);
-  if (c.alt) parts.push(`<a class="${btnClass}" dir="ltr" href="https://wa.me/${esc(c.alt)}" target="_blank" rel="noopener">واتساب +${esc(c.alt)} ↗</a>`);
+  if (c.main) parts.push(`<a class="${btnClass} contact-wa-btn" dir="ltr" href="https://wa.me/${esc(c.main)}" target="_blank" rel="noopener">واتساب +${esc(c.main)} ↗</a>`);
+  if (c.alt) parts.push(`<a class="${btnClass} contact-wa-btn" dir="ltr" href="https://wa.me/${esc(c.alt)}" target="_blank" rel="noopener">واتساب +${esc(c.alt)} ↗</a>`);
   return parts.join('');
 }
 function refreshContactButtons() {
@@ -2287,10 +2318,10 @@ function contactCard() {
   return `<div class="card card-sapphire">
     <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7l.6 3a2 2 0 01-.5 1.7L8.1 10a16 16 0 006 6l1.5-1.1a2 2 0 011.7-.5l3 .6a2 2 0 011.7 1.9z"/></svg> تواصل مع المعلم</h3>
     <p class="muted small">للكورسات والاستشارات فقط.</p>
-    <div class="row-wrap" style="margin-top:8px" data-contact-wa="btn-sec">${contactButtonsHtml('btn-sec')}</div>
-    <div class="small" style="margin-top:8px;line-height:1.9" dir="ltr">
-      <a href="mailto:mohamedsyd035@gmail.com">mohamedsyd035@gmail.com</a><br>
-      <a href="mailto:mohamedsyd035@yahoo.com">mohamedsyd035@yahoo.com</a>
+    <div style="margin-top:8px" data-contact-wa="btn-sec">${contactButtonsHtml('btn-sec')}</div>
+    <div class="contact-stack small" style="margin-top:8px">
+      <a class="contact-row" dir="ltr" href="mailto:mohamedsyd035@gmail.com">✉️ mohamedsyd035@gmail.com</a>
+      <a class="contact-row" dir="ltr" href="mailto:mohamedsyd035@yahoo.com">✉️ mohamedsyd035@yahoo.com</a>
     </div>
   </div>`;
 }
@@ -5541,8 +5572,10 @@ async function render() {
   // Route View
   const views = { party: viewParty, home: viewHome, posts: viewPosts, groups: viewGroups, live: viewWisdomLive, audio: viewAudio, library: viewLibrary, encyclopedia: viewEncyclopedia, admin: viewAdmin, account: viewAccount, sections: viewSections, voiceRooms: viewVoiceRooms, chess: viewChess };
   const app = $('app');
-  const pageHeadMap = { party: 'حضرة السماع', groups: 'المجموعات', live: 'Wisdom Live', audio: 'الصوتيات', library: 'الكورسات والكتب والخدمات', encyclopedia: 'المكتبة', account: 'حسابي', chess: 'الألعاب', voiceRooms: 'الغرف الصوتية' };
-  const pageHead = (!pageHeadMap[tab]) ? '' : `<div class="row-between" style="margin-bottom:10px"><h2 style="margin:0">${pageHeadMap[tab]}</h2><button type="button" class="btn-sec btn-sm" onclick="appGoBack()">‹ رجوع</button></div>`;
+  const pageHeadMap = { party: 'حضرة السماع', live: 'Wisdom Live', audio: 'الصوتيات', library: 'الكورسات والكتب والخدمات', encyclopedia: 'المكتبة', account: 'حسابي', chess: 'الألعاب', voiceRooms: 'الغرف الصوتية' };
+  const pageHead = tab === 'groups'
+    ? `<div class="row-between" style="margin-bottom:4px"><span></span><button type="button" class="btn-sec btn-sm" onclick="appGoBack()">‹ رجوع</button></div>`
+    : ((!pageHeadMap[tab]) ? '' : `<div class="row-between" style="margin-bottom:10px"><h2 style="margin:0">${pageHeadMap[tab]}</h2><button type="button" class="btn-sec btn-sm" onclick="appGoBack()">‹ رجوع</button></div>`);
   const _cacheKey = b3dPageCacheKey();
   const _isMainTab = ['home', 'posts', 'sections'].includes(tab);
   if (app && B3DPageCache.has(_cacheKey)) { try { app.innerHTML = (memberPreviewBarHtml()) + pageHead + B3DPageCache.get(_cacheKey); } catch (_) {} }
@@ -8468,9 +8501,9 @@ async function viewGroups() {
   if (approved || isTeacher) {
     const leftSet = getLeftGroupsSet();
     const activeWa = filteredWa.filter(w => isTeacher || !leftSet.has('wa:' + w.id));
-    html += `<div class="row-between" style="margin:16px 4px 6px">
+    html += `<div class="row-between" style="margin:16px 4px 6px;flex-wrap:wrap;row-gap:6px">
       <span class="muted small" style="font-weight:800">💚 مجموعات الواتساب (${activeWa.length})</span>
-      ${!isTeacher ? `<span class="pill pill-green" style="font-size:11px">تُعرض لك المجموعات المتاحة لحسابك فقط</span>` : ''}
+      ${!isTeacher ? `<span class="pill pill-green groups-availability-note">تُعرض لك المجموعات المتاحة لحسابك فقط</span>` : ''}
     </div>`;
     if (activeWa.length) {
       activeWa.forEach(w => { html += renderWhatsappGroupCard(w, false); });
@@ -8482,11 +8515,11 @@ async function viewGroups() {
   }
 
   // Telegram Exclusive Section
-  html += `<div class="row-between" style="margin:16px 4px 4px">
+  html += `<div class="row-between" style="margin:16px 4px 4px;flex-wrap:wrap;row-gap:6px">
     <span class="muted small" style="font-weight:800">💎 مجموعات قافلة العشاق في تلغرام</span>
     <div class="row" style="gap:6px">
       ${(tgActive || isTeacher) ? `<button class="btn-xs btn-sec" onclick="scrollToMaghazel()">✨ ${esc(names.maghazelVault)}</button>` : ''}
-      ${!isTeacher ? `<span class="pill ${mySub.pill}">${mySub.label}</span>` : `<span class="pill pill-gold">تحكم المعلم 👑</span>`}
+      ${!isTeacher ? `<span class="pill pill-fit ${mySub.pill}">${mySub.label}</span>` : `<span class="pill pill-gold">تحكم المعلم 👑</span>`}
     </div>
   </div>`;
 
@@ -14685,16 +14718,16 @@ function openShareToGroupSheet(title, url, note = '') {
   s.querySelector('#shCopy').onclick = () => copyText(shareText, 'تم نسخ رسالة المشاركة ✅');
 }
 
-let partyRoomId = new URLSearchParams(location.search).get('party') || '', partyStopFns = [], partyTimer = null, partyClockTimer = null, partyData = null, partyPrivateUrl = '';
+let partyRoomId = new URLSearchParams(location.search).get('party') || '', partyStopFns = [], partyTimer = null, partyClockTimer = null, partyData = null, partyPrivateUrl = '', partyYTReady = false, partyYTVideoId = '', partyYTFallbackTimer = null;
 const partyAllowed = () => isTeacher || !!modPerms.partyHost;
 const partyLocalKey = id => 'b3d_party_' + id;
 function partyDemoRead(id){try{return JSON.parse(localStorage.getItem(partyLocalKey(id))||'{"messages":[],"reactions":[],"attendees":[]}')}catch{return {messages:[],reactions:[],attendees:[]}}}
 function partyDemoWrite(id,x){localStorage.setItem(partyLocalKey(id),JSON.stringify(x));window.dispatchEvent(new StorageEvent('storage',{key:partyLocalKey(id)}));}
 function partyName(){return String(me.name||'عضو').slice(0,120)}
-function partyClean(){partyStopFns.splice(0).forEach(f=>{try{f()}catch{}});clearInterval(partyTimer);clearInterval(partyClockTimer)}
+function partyClean(){partyStopFns.splice(0).forEach(f=>{try{f()}catch{}});clearInterval(partyTimer);clearInterval(partyClockTimer);clearTimeout(partyYTFallbackTimer);try{if(window.partyYT&&window.partyYT.destroy)window.partyYT.destroy()}catch(_){}window.partyYT=null;partyYTReady=false;partyYTVideoId=''}
 function partyRoomRef(){return db.collection('partyRooms').doc(partyRoomId)}
 function openPartyRoom(id){partyRoomId=id;tab='party';try{history.replaceState({},'',location.pathname+'?party='+encodeURIComponent(id))}catch(_){}render()}
-function partyExitRoom(){partyClean();partyRoomId='';partyData=null;partyPrivateUrl='';try{history.replaceState({},'',location.pathname)}catch(_){}render()}
+function partyExitRoom(){partyClean();partyRoomId='';partyData=null;partyPrivateUrl='';window.partyStickBottom=true;try{history.replaceState({},'',location.pathname)}catch(_){}render()}
 function partyFormatClock(sec){const s=Math.max(0,Math.floor(Number(sec)||0));const m=Math.floor(s/60),r=s%60;return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0')}
 function partyCurrentPos(d){if(!d)return 0;return Math.max(0,(Number(d.position)||0)+(d.playing?Math.max(0,(Date.now()-(toMs(d.updatedAt)||Date.now()))/1000):0))}
 function partyIsKicked(d, targetUid = uid){if(!d||isTeacher)return false;return Array.isArray(d.kickedMemberIds)&&d.kickedMemberIds.includes(targetUid)}
@@ -14703,30 +14736,149 @@ function partyCanViewRoom(d){if(!d)return false;if(isTeacher)return true;if(part
 async function partyCreate(){if(!partyAllowed())return toast('إنشاء الغرف للمعلم أو المشرف المخوّل فقط');const v=await askModal('🌀 إنشاء حضرة السماع',[{id:'title',label:'عنوان الجلسة',placeholder:'عنوان'},{id:'url',label:'رابط YouTube أو صوت/فيديو مباشر أو منصة',value:liveSettings.zoomUrl||'',placeholder:'https://…'},{id:'audience',type:'select',label:'الجمهور',value:'everyone',options:[['everyone','الجميع'],['telegram','مشتركو تلغرام']]}],'إنشاء الغرفة');if(!v||!v.title||!/^https:\/\//i.test(v.url))return toast('أدخل عنواناً ورابطاً يبدأ بـ https://');await partySaveRoom({title:v.title,url:v.url,audience:v.audience==='telegram'?'telegram':'everyone',invitedUids:[]})}
 async function partyCreatePrivate(){if (previewBlock('إنشاء حضرة سماع')) return;const roster=demoMode?Object.entries((demoDB&&demoDB.profiles)||{}).map(([id,u])=>({id,name:u.name||id})).filter(x=>x.id!==uid):await db.collection('profiles').get().then(q=>q.docs.map(x=>({id:x.id,name:x.data().name||x.data().displayName||x.id})).filter(x=>x.id!==uid)).catch(()=>null);if(!roster)return toast('تعذر تحميل قائمة الأعضاء المتاحة.');const opts=roster.sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar')).map(x=>`<label class="switch-row" style="justify-content:flex-start"><input type="checkbox" data-invite-uid="${esc(x.id)}" style="width:20px;margin:0"><span>${esc(x.name)} <span class="muted small">${esc(x.id)}</span></span></label>`).join('')||'<p class="muted">لا يوجد أعضاء آخرون للاختيار.</p>';const modal=sheet(`<h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10.8" width="14" height="9.7" rx="2"/><path d="M8 10.8V7.5a4 4 0 018 0v3.3"/><path d="M12 14.8v2.4"/></svg> إنشاء حضرة سماع خاصة</h3><p class="muted small">اختر الأعضاء المدعوين. ستتاح الغرفة لك وللمدعوين وللمعلم فقط، ويصلهم تنبيه فوري بدعوتك.</p><div class="field"><label>عنوان الجلسة</label><input id="partyPrivateTitle" maxlength=160 placeholder="عنوان الجلسة"></div><div class="field"><label>رابط YouTube أو صوت/فيديو مباشر أو Zoom أو منصة</label><input id="partyPrivateUrl" placeholder="https://…"></div><div style="max-height:36vh;overflow:auto">${opts}</div><button id="partyPrivateSubmit">🔐 إنشاء الغرفة الخاصة وإرسال الدعوات</button>`);modal.querySelector('#partyPrivateSubmit').onclick=async()=>{const title=modal.querySelector('#partyPrivateTitle').value.trim(),url=modal.querySelector('#partyPrivateUrl').value.trim(),invitedUids=[...modal.querySelectorAll('[data-invite-uid]:checked')].map(x=>x.dataset.inviteUid).filter((x,i,a)=>x!==uid&&a.indexOf(x)===i).slice(0,100);if(!title||!/^https:\/\//i.test(url)||!invitedUids.length)return toast('أدخل عنواناً ورابطاً صالحاً واختر عضواً واحداً على الأقل.');modal.remove();await partySaveRoom({title,url,audience:'private',invitedUids})}}
 async function partySaveRoom(input){if(input.audience==='telegram'&&!hasActiveTelegram()&&!isTeacher)return toast('هذه الغرفة متاحة لمشتركي تلغرام');partyRoomId=uidGen().replace(/[^A-Za-z0-9_-]/g,'');const url=input.url,d={title:input.title.slice(0,160),audience:input.audience,hostUid:uid,createdAt:Date.now(),playing:false,position:0,updatedAt:Date.now()};if(d.audience==='private')d.invitedUids=input.invitedUids||[];if(demoMode){partyDemoWrite(partyRoomId,{room:{...d,url},messages:[],reactions:[],attendees:[]});if(d.audience==='private'){for(const recipientUid of d.invitedUids){await Store.addDoc('notifications',{cat:'partyInvite',target:recipientUid,roomId:partyRoomId,title:'🔐 دعوة إلى حضرة خاصة',body:`دعاك ${partyName()} إلى حضرة سماع خاصة: ${d.title}`,at:Date.now()})}}else{await Store.addDoc('notifications',{cat:'party',target:d.audience==='telegram'?'telegram':'all',roomId:partyRoomId,title:'🌀 حضرة سماع جديدة: '+d.title,body:'أُنشئت غرفة سماع جديدة متاحة لك — افتح حضرة السماع للانضمام.',at:Date.now()})}}else{const roomRef=db.collection('partyRooms').doc(partyRoomId),catalogRef=db.collection('partyRoomCatalog').doc('public'),serverTime=firebase.firestore.FieldValue.serverTimestamp();await db.runTransaction(async tx=>{let catalog=null;if(d.audience!=='private')catalog=await tx.get(catalogRef);tx.set(roomRef,{...d,createdAt:serverTime,updatedAt:serverTime});tx.set(roomRef.collection('private').doc('media'),{url,updatedAt:serverTime});if(d.audience==='private'){[uid,...d.invitedUids].filter((x,i,a)=>x&&a.indexOf(x)===i).forEach(owner=>tx.set(db.collection('users').doc(owner).collection('party_rooms').doc(partyRoomId),{roomId:partyRoomId,createdAt:serverTime}))}else{const c=catalog&&catalog.exists?catalog.data():{},field=d.audience==='telegram'?'telegramIds':'everyoneIds',ids=Array.isArray(c[field])?c[field]:[];tx.set(catalogRef,{everyoneIds:d.audience==='everyone'?[...ids.filter(x=>x!==partyRoomId),partyRoomId].slice(-100):(c.everyoneIds||[]),telegramIds:d.audience==='telegram'?[...ids.filter(x=>x!==partyRoomId),partyRoomId].slice(-100):(c.telegramIds||[]),updatedAt:serverTime})}});const notifCol=db.collection('notifications');if(d.audience==='private'){for(const recipientUid of d.invitedUids){await notifCol.add({cat:'partyInvite',target:recipientUid,roomId:partyRoomId,title:'🔐 دعوة إلى حضرة سماع خاصة',body:`دعاك ${partyName()} إلى حضرة سماع خاصة. افتح قسم حضرة السماع للانضمام.`,at:firebase.firestore.FieldValue.serverTimestamp()})}}else if(d.audience==='everyone'||d.audience==='telegram'){await notifCol.add({cat:'party',target:d.audience==='telegram'?'telegram':'all',roomId:partyRoomId,title:'🌀 حضرة سماع جديدة',body:'أُنشئت غرفة جديدة متاحة لك. افتح قسم حضرة السماع.',at:firebase.firestore.FieldValue.serverTimestamp()})}}tab='party';triggerCategoryAlert(d.audience==='private'?'partyInvite':'party',d.audience==='private'?`تم إنشاء الحضرة الخاصة وإرسال الدعوات (${(d.invitedUids||[]).length}) 🔐`:'تم إنشاء غرفة حضرة السماع وإرسال التنبيه 🌀');try{history.replaceState({},'',location.pathname+'?party='+encodeURIComponent(partyRoomId))}catch(_){}render()}
-function partyEmbed(d){const id=extractYouTubeId(d.url);if(id)return `<div class="video-frame"><div id="partyYT" style="width:100%;height:100%"></div></div>`;if(/\.(mp3|m4a|aac|wav|ogg)(\?|#|$)/i.test(d.url))return `<audio id="partyMedia" controls style="width:100%" src="${esc(d.url)}"></audio>`;if(/\.(mp4|webm|ogv)(\?|#|$)/i.test(d.url))return `<div class="video-frame"><video id="partyMedia" controls playsinline src="${esc(d.url)}"></video></div>`;return `<div class="card-soft">المزامنة هنا للتوقيت المشترك فقط؛ قد تمنع المنصة التضمين. <a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">افتح المحتوى الخارجي ↗</a></div>`}
+function partyEmbed(d){const id=extractYouTubeId(d.url);if(id)return `<div class="video-frame"><div id="partyYT" style="width:100%;height:100%"></div></div><div id="partyYTStatus" class="muted small" style="min-height:18px;margin-top:4px"></div>`;if(/\.(mp3|m4a|aac|wav|ogg)(\?|#|$)/i.test(d.url))return `<audio id="partyMedia" controls style="width:100%" src="${esc(d.url)}"></audio>`;if(/\.(mp4|webm|ogv)(\?|#|$)/i.test(d.url))return `<div class="video-frame"><video id="partyMedia" controls playsinline src="${esc(d.url)}"></video></div>`;return `<div class="card-soft">المزامنة هنا للتوقيت المشترك فقط؛ قد تمنع المنصة التضمين. <a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">افتح المحتوى الخارجي ↗</a></div>`}
 async function viewParty(){partyClean();partyPrivateUrl='';let id=partyRoomId;if(!id)return `<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="17.5" cy="16" r="2.8"/></svg> حضرة السماع</h2><div class="card card-gold"><p>استمعوا معاً إلى جلسة واحدة متزامنة مع دردشة فورية وتفاعلات وغرفة صوت اختيارية.</p><div class="row-wrap" style="gap:8px;margin:10px 0">${partyAllowed()?'<button class="btn-sm" onclick="partyCreate()">🌀 إنشاء غرفة عامة أو تلغرام</button>':''}<button class="btn-sm btn-sec" onclick="partyCreatePrivate()">🔐 إنشاء حضرة سماع خاصة</button></div><div id="partyList" style="margin-top:10px">جارٍ تحميل الغرف…</div></div>`;if(demoMode){const x=partyDemoRead(id);partyData=x.room||null;partyPrivateUrl=partyData&&partyData.url||''}else{try{const doc=await db.collection('partyRooms').doc(id).get();if(!doc.exists)partyData=null;else{partyData=doc.data();const media=await db.collection('partyRooms').doc(id).collection('private').doc('media').get();if(!media.exists)return `<div class="card card-alert">رابط الغرفة غير مهيأ بعد؛ أعد المحاولة بعد اكتمال الترحيل.</div><button class="btn-sec" onclick="partyExitRoom()">← قائمة الغرف</button>`;partyPrivateUrl=media.data().url;partyData={...partyData,url:partyPrivateUrl}}}catch(e){return `<div class="card card-alert">تعذر الاتصال بالغرفة أو قراءة بياناتها المحمية. تحقق من الشبكة والصلاحيات ثم أعد المحاولة.</div><button class="btn-sec" onclick="partyExitRoom()">← قائمة الغرف</button>`}}if(!partyData)return '<div class="card">الغرفة غير موجودة أو غير متاحة.</div><button class="btn-sec" onclick="partyExitRoom()">← قائمة الغرف</button>';if(partyData.audience==='telegram'&&!hasActiveTelegram()&&!isTeacher)return '<div class="card card-alert">هذه الغرفة مخصصة لمشتركي تلغرام.</div><button class="btn-sec" onclick="partyExitRoom()">← قائمة الغرف</button>';if(partyData.audience==='private'&&partyData.hostUid!==uid&&!(partyData.invitedUids||[]).includes(uid)&&!isTeacher)return '<div class="card card-alert">هذه الغرفة خاصة وغير متاحة لهذا الحساب.</div><button class="btn-sec" onclick="partyExitRoom()">← قائمة الغرف</button>';const d=partyData;
 const audBadge=d.audience==='private'?'<span class="pill pill-gold">🔐 حضرة خاصة</span>':(d.audience==='telegram'?'<span class="pill pill-blue">💎 قافلة العشاق</span>':'<span class="pill pill-muted">🌍 للجميع</span>');
 const canControl=isTeacher||partyData.hostUid===uid;
 if(partyIsKicked(d))return '<div class="card card-alert center"><h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg> تم طردك من هذه الغرفة</h3><p class="muted small">لم يعد بإمكانك دخول هذه الغرفة حالياً.</p></div><button class="btn-sec" onclick="partyExitRoom()">← قائمة الغرف</button>';
 const amPartyMuted=partyIsMuted(d);
-const result=`<div class="row-between" style="margin-bottom:8px"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="17.5" cy="16" r="2.8"/></svg> ${esc(d.title)}</h2><button class="btn-xs btn-sec" onclick="partyExitRoom()">← قائمة الغرف</button></div><div class="card card-gold"><div class="row-between" style="margin-bottom:8px"><div class="row-wrap" style="gap:6px"><span id="partyConn" class="pill pill-green">متصل</span>${audBadge}<span id="partyClock" class="pill pill-muted">⏱️ ${partyFormatClock(partyCurrentPos(d))} ${d.playing?'▶':'⏸'}</span></div><span id="partyCount" class="pill pill-blue">حضور: 0</span></div>${partyEmbed(d)}<div class="row-wrap" style="margin-top:10px;gap:6px">${canControl?'<button class="btn-sm" onclick="partySync(true)">▶ تشغيل/إيقاف</button><button class="btn-xs btn-sec" onclick="partySeek(-15)">⏪ -15ث</button><button class="btn-xs btn-sec" onclick="partySeek(15)">⏩ +15ث</button><button class="btn-xs btn-rose" onclick="openPartyModerationModal()">🛡️ الكتم والطرد</button>':''}<button class="btn-sm btn-sapphire" onclick="openExternal(${jsArg(d.url)})">🚀 دخول الآن</button><button class="btn-sm btn-sec" onclick="saveLiveToNafahat(${jsArg(d.title)}, ${jsArg(d.url)}, '🌀 حضرة السماع')">✨ حفظ في ${esc(names.library)}</button><button class="btn-sm btn-sec" onclick="openArchiveRecordingSheet(${jsArg(d.title)}, ${jsArg(d.url)}, '🌀 حضرة السماع')">🏛️ أرشفة التسجيل</button><button class="btn-sm btn-sec" onclick="openShareToGroupSheet(${jsArg(d.title)}, ${jsArg(location.href)}, ${jsArg(d.audience==='private'?'تنبيه: هذه الغرفة خاصة بالمدعوين فقط':'انضم إلى حضرة السماع الآن')})">📤 مشاركة إلى مجموعة</button><button class="btn-sec btn-sm" onclick="copyText(location.href,'تم نسخ رابط الدعوة')">📋 نسخ رابط الدعوة</button><button class="btn-sec btn-sm" onclick="partyJitsi()">🎙️ غرفة صوت (Jitsi)</button></div><div class="card-soft small" style="margin-top:8px;border-color:rgba(167,139,250,0.4)">💡 <b>نصيحة للخصوصية بجانب Jitsi:</b> يمكنك كمنشئ للغرفة الخاصة وضع كلمة سر داخل غرفة Jitsi لحصر الدخول بالمدعوين فقط. <span class="muted">خدمة Jitsi خارجية وقد يُشارك رابطها خارج المدعوين إن لم تُحمَ بكلمة سر.</span></div><div class="divider"></div><h3>الحضور</h3><p class="muted small">الحضور تقريبي ويُحدّث دورياً؛ لا يُضمن الاتصال المستمر أو دقة حالة الاتصال.</p><div id="partyPeople" class="row-wrap"></div><h3>ردود الفعل</h3><div id="partyMuteNotice" class="${amPartyMuted?'':'hide'} card-soft small" style="border-color:rgba(124,41,72,0.45);margin:6px 0">🔇 أنت مكتوم في هذه الغرفة — يمكنك الاستماع والقراءة فقط حالياً.</div><div class="row-wrap">${['⭐','❤️','✨','🌀'].map(e=>`<button class="btn-sec btn-sm" onclick="partyReact(${jsArg(e)})">${e}</button>`).join('')}</div><div id="partyReactions" class="row-wrap"></div><h3>الدردشة</h3><input id="partySearch" placeholder="بحث عربي في الرسائل" oninput="partyDraw()"><div id="partySearchMeta" class="muted small" style="margin:2px 0 6px"></div><div class="msgs" id="partyMsgs"></div><div class="row"><input id="partyText" maxlength="500" ${amPartyMuted?'disabled':''} placeholder="${amPartyMuted?'🔇 أنت مكتوم في هذه الغرفة':'اكتب رسالة أو رداً…'}" onkeydown="if(event.key==='Enter')partySend()"><button id="partySendBtn" class="btn-sm" ${amPartyMuted?'disabled':''} onclick="partySend()">إرسال</button></div></div>`;
+const result=`<div class="row-between" style="margin-bottom:8px"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="17.5" cy="16" r="2.8"/></svg> ${esc(d.title)}</h2><button class="btn-xs btn-sec" onclick="partyExitRoom()">← قائمة الغرف</button></div><div class="card card-gold"><div class="row-between" style="margin-bottom:8px"><div class="row-wrap" style="gap:6px"><span id="partyConn" class="pill pill-green">متصل</span>${audBadge}<span id="partyClock" class="pill pill-muted">⏱️ ${partyFormatClock(partyCurrentPos(d))} ${d.playing?'▶':'⏸'}</span></div><span id="partyCount" class="pill pill-blue">حضور: 0</span></div>${partyEmbed(d)}<div class="row-wrap" style="margin-top:10px;gap:6px">${canControl?'<button class="btn-sm" onclick="partySync(true)">▶ تشغيل/إيقاف</button><button class="btn-xs btn-sec" onclick="partySeek(-15)">⏪ -15ث</button><button class="btn-xs btn-sec" onclick="partySeek(15)">⏩ +15ث</button><button class="btn-xs btn-rose" onclick="openPartyModerationModal()">🛡️ الكتم والطرد</button>':''}<button class="btn-sm btn-green" onclick="partyPlayHere()">▶ تشغيل هنا</button><button class="btn-sm btn-sapphire" onclick="openExternal(${jsArg(d.url)})">🚀 دخول الآن</button><button class="btn-sm btn-sec" onclick="saveLiveToNafahat(${jsArg(d.title)}, ${jsArg(d.url)}, '🌀 حضرة السماع')">✨ حفظ في ${esc(names.library)}</button><button class="btn-sm btn-sec" onclick="openArchiveRecordingSheet(${jsArg(d.title)}, ${jsArg(d.url)}, '🌀 حضرة السماع')">🏛️ أرشفة التسجيل</button>${d.audience!=='private'?`<button class="btn-sm btn-sec" onclick="openShareToGroupSheet(${jsArg(d.title)}, ${jsArg(location.href)}, 'انضم إلى حضرة السماع الآن')">📤 مشاركة إلى مجموعة</button>`:''}${(d.audience!=='private'||canControl)?`<button class="btn-sec btn-sm" onclick="copyText(location.href,'تم نسخ رابط الدعوة')">📋 نسخ رابط الدعوة</button>`:''}<button class="btn-sec btn-sm" onclick="partyJitsi()">🎙️ غرفة صوت (Jitsi)</button></div><div class="card-soft small" style="margin-top:8px;border-color:rgba(167,139,250,0.4)">💡 <b>خصوصية غرفة الصوت:</b> يُشتق اسم غرفة Jitsi من رابط المحتوى المحمي، فلا يمكن معرفته من رابط الدعوة وحده. يُنصح المنشئ أيضاً بوضع كلمة مرور داخل Jitsi من أيقونة الدرع لحصر الدخول بالمدعوين فقط.</div><div class="divider"></div><h3>الحضور</h3><p class="muted small">الحضور تقريبي ويُحدّث دورياً؛ لا يُضمن الاتصال المستمر أو دقة حالة الاتصال.</p><div id="partyPeople" class="row-wrap"></div><h3>ردود الفعل</h3><div id="partyMuteNotice" class="${amPartyMuted?'':'hide'} card-soft small" style="border-color:rgba(124,41,72,0.45);margin:6px 0">🔇 أنت مكتوم في هذه الغرفة — يمكنك الاستماع والقراءة فقط حالياً.</div><div id="partyReactBar" class="row-wrap" style="gap:6px;margin:6px 0"></div><p class="muted small" style="margin:0 0 8px">التفاعل يُسجَّل باسمك، والضغط عليه مجدداً يُلغيه.</p><h3>الدردشة</h3><input id="partySearch" placeholder="بحث عربي في الرسائل" oninput="partyDraw()"><div id="partySearchMeta" class="muted small" style="margin:2px 0 6px"></div><div id="partyMsgs"><div id="partyMsgsInner"></div></div><div class="row"><input id="partyText" maxlength="500" ${amPartyMuted?'disabled':''} placeholder="${amPartyMuted?'🔇 أنت مكتوم في هذه الغرفة':'اكتب رسالة أو رداً…'}" onkeydown="if(event.key==='Enter')partySend()"><button id="partySendBtn" class="btn-sm" ${amPartyMuted?'disabled':''} onclick="partySend()">إرسال</button></div></div>`;
 setTimeout(()=>partyJoin(),0);return result}
 function partySyncMuteUI(){const muted=partyIsMuted(partyData);const n=$('partyMuteNotice'),t=$('partyText'),b=$('partySendBtn');if(n)n.classList.toggle('hide',!muted);if(t){t.disabled=muted;t.placeholder=muted?'🔇 أنت مكتوم في هذه الغرفة':'اكتب رسالة أو رداً…'}if(b)b.disabled=muted}
 async function partyJoin(){if(!partyRoomId)return;const id=partyRoomId;clearInterval(partyClockTimer);partyClockTimer=setInterval(()=>{const cl=$('partyClock');if(cl&&partyData)cl.textContent='⏱️ '+partyFormatClock(partyCurrentPos(partyData))+' '+(partyData.playing?'▶':'⏸')},1000);if(demoMode){let x=partyDemoRead(id);x.attendees=x.attendees||[];const beat=()=>{const d=partyDemoRead(id);d.attendees=(d.attendees||[]).filter(a=>a.uid!==uid);d.attendees.push({uid,name:partyName(),at:Date.now()});partyDemoWrite(id,d)};beat();const upd=()=>{const q=partyDemoRead(id);if(q.room)partyData=q.room;if(partyIsKicked(partyData)){toast('🚫 تم طردك من هذه الغرفة');return partyExitRoom()}partySyncMuteUI();partyPaint(q.messages||[],q.reactions||[],q.attendees||[]);partyApply(q.room)};window.addEventListener('storage',upd);partyStopFns.push(()=>window.removeEventListener('storage',upd));partyTimer=setInterval(()=>{beat();upd()},60000);upd();return}const ref=partyRoomRef();try{const attendeeRef=ref.collection('attendees').doc(uid);const beat=()=>attendeeRef.set({uid,name:partyName(),at:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>partyLost());await beat();partyStopFns.push(()=>attendeeRef.delete().catch(()=>{}));partyTimer=setInterval(beat,60000);partyStopFns.push(ref.onSnapshot(s=>{if(!s.exists)return;partyData={...s.data(),url:partyPrivateUrl};if(partyIsKicked(partyData)){toast('🚫 تم طردك من هذه الغرفة');return partyExitRoom()}partySyncMuteUI();partyApply(partyData);partyDraw()},err=>{if(err&&err.code==='permission-denied'){toast('🚫 لم يعد لديك إذن الوصول لهذه الغرفة');return partyExitRoom()}partyLost()}));['messages','reactions','attendees'].forEach(c=>partyStopFns.push(ref.collection(c).orderBy('at','desc').limit(c==='attendees'?200:100).onSnapshot(q=>{const a=q.docs.map(z=>({id:z.id,...z.data()}));const old=window.partyLists||{};old[c]=a;window.partyLists=old;partyPaint(old.messages||[],old.reactions||[],old.attendees||[])},()=>partyLost())))}catch(e){partyLost()}}
 function partyLost(){const e=$('partyConn');if(e){e.className='pill pill-rose';e.textContent='فقد الاتصال — قد لا تتحدث الحالة والحضور'}toast('انقطع الاتصال؛ أعد المحاولة عند عودة الشبكة')}
-function partyApply(d){if(!d)return;const cl=$('partyClock');if(cl)cl.textContent='⏱️ '+partyFormatClock(partyCurrentPos(d))+' '+(d.playing?'▶':'⏸');const media=$('partyMedia');const yt=window.partyYT;if(media){const target=partyCurrentPos(d);if(Math.abs(media.currentTime-target)>2)media.currentTime=target;if(d.playing)media.play().catch(()=>{});else media.pause()}if(yt&&yt.seekTo){const target=partyCurrentPos(d);if(Math.abs(yt.getCurrentTime()-target)>2)yt.seekTo(target,true);d.playing?yt.playVideo():yt.pauseVideo()}if(extractYouTubeId(d.url)&&!window.partyYTLoading){window.partyYTLoading=true;window.onYouTubeIframeAPIReady=()=>{window.partyYT=new YT.Player('partyYT',{videoId:extractYouTubeId(d.url),events:{onReady:()=>partyApply(partyData)}})};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)}}
-async function partySync(toggle,forcePos){if(!partyData||(!isTeacher&&partyData.hostUid!==uid))return;let playing=!!partyData.playing,pos=partyCurrentPos(partyData);const m=$('partyMedia');if(m)pos=m.currentTime;if(window.partyYT&&window.partyYT.getCurrentTime)pos=window.partyYT.getCurrentTime();if(typeof forcePos==='number')pos=Math.max(0,forcePos);if(toggle)playing=!playing;const patch={playing,position:Math.max(0,Math.round(pos*10)/10),updatedAt:Date.now()};try{if(demoMode){let x=partyDemoRead(partyRoomId);x.room={...x.room,...patch};partyDemoWrite(partyRoomId,x)}else await partyRoomRef().update({...patch,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});partyData={...partyData,...patch};partyApply(partyData)}catch(e){partyLost()}}
+function partyYTStatus(txt){const el=$('partyYTStatus');if(el)el.textContent=txt||''}
+function partyYTCommand(func,args){
+  const f=document.querySelector('iframe#partyYT');if(!f||!f.contentWindow)return;
+  try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*')}catch(_){}
+}
+function partyCreateYTPlayer(d){
+  const vid=d&&extractYouTubeId(d.url);const host=$('partyYT');if(!vid||!host)return false;
+  try{if(window.partyYT&&window.partyYT.destroy)window.partyYT.destroy()}catch(_){}
+  window.partyYT=null;partyYTReady=false;partyYTVideoId=vid;
+  const origin=location.origin&&location.origin.startsWith('http')?location.origin:undefined;
+  try{
+    window.partyYT=new YT.Player(host,{videoId:vid,width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',playerVars:{rel:0,modestbranding:1,playsinline:1,enablejsapi:1,...(origin?{origin}:{})},events:{
+      onReady:()=>{partyYTReady=true;partyYTStatus('');partyApply(partyData)},
+      onStateChange:e=>{if(e.data===1)partyYTStatus('');else if(e.data===3)partyYTStatus('جارٍ تحميل الفيديو…')},
+      onError:e=>{partyYTStatus('تعذّر تشغيل هذا الفيديو داخل التطبيق (رمز '+e.data+'). يمكنك فتحه خارجياً من زر «دخول الآن».')}
+    }});
+    return true;
+  }catch(_){return false}
+}
+function partyFallbackEmbed(d){
+  const vid=d&&extractYouTubeId(d.url);const host=$('partyYT');if(!vid||!host||document.querySelector('iframe#partyYT'))return;
+  const f=document.createElement('iframe');f.id='partyYT';f.src='https://www.youtube-nocookie.com/embed/'+vid+'?rel=0&modestbranding=1&playsinline=1&enablejsapi=1';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;f.title='مشغّل الفيديو';
+  host.replaceWith(f);
+}
+function partyYTUnavailable(d){
+  if(partyData&&$('partyYT')&&!document.querySelector('iframe#partyYT')){partyFallbackEmbed(partyData);partyYTStatus('تعذّر تحميل مشغّل يوتيوب الأساسي — تم تفعيل المشغّل الاحتياطي، ويمكنك التشغيل من المشغّل نفسه.')}
+}
+function partyEnsureYT(d){
+  if(!d)return;const vid=extractYouTubeId(d.url);if(!vid)return;
+  if(document.querySelector('iframe#partyYT'))return;
+  if(!$('partyYT'))return;
+  if(window.YT&&YT.Player){if(!partyCreateYTPlayer(d))partyFallbackEmbed(d);return}
+  if(window.partyYTLoading)return;
+  window.partyYTLoading=true;
+  const prevReady=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=()=>{window.partyYTLoading=false;try{if(prevReady)prevReady()}catch(_){} if(partyData&&$('partyYT')&&!document.querySelector('iframe#partyYT')){if(!partyCreateYTPlayer(partyData))partyFallbackEmbed(partyData)}};
+  const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';
+  sc.onerror=()=>{window.partyYTLoading=false;partyYTUnavailable(partyData)};
+  document.head.appendChild(sc);
+  clearTimeout(partyYTFallbackTimer);
+  partyYTFallbackTimer=setTimeout(()=>{window.partyYTLoading=false;partyYTUnavailable(partyData)},7000);
+}
+function partyPlayHere(){
+  if(!partyData)return toast('لا توجد جلسة مفتوحة حالياً');
+  const d=partyData;partyEnsureYT(d);
+  const target=partyCurrentPos(d);
+  try{
+    if(window.partyYT&&partyYTReady&&window.partyYT.seekTo){window.partyYT.seekTo(target,true);window.partyYT.playVideo();partyYTStatus('يتم التشغيل الآن متزامناً مع الجلسة.');return}
+  }catch(_){}
+  if(document.querySelector('iframe#partyYT')){partyYTCommand('seekTo',[target,true]);partyYTCommand('playVideo',[]);partyYTStatus('يتم التشغيل الآن متزامناً مع الجلسة.');return}
+  partyYTStatus('جارٍ تحميل المشغّل… حاول مجدداً بعد لحظات.');
+}
+function partyApply(d){
+  if(!d)return;
+  const cl=$('partyClock');if(cl)cl.textContent='⏱️ '+partyFormatClock(partyCurrentPos(d))+' '+(d.playing?'▶':'⏸');
+  const media=$('partyMedia');
+  if(media){try{const target=partyCurrentPos(d);if(Math.abs((media.currentTime||0)-target)>2)media.currentTime=target;if(d.playing){const pr=media.play();if(pr&&pr.catch)pr.catch(()=>{})}else media.pause()}catch(_){}}
+  if(extractYouTubeId(d.url)){
+    partyEnsureYT(d);
+    const yt=window.partyYT;
+    if(yt&&partyYTReady&&yt.getCurrentTime){try{const target=partyCurrentPos(d);if(Math.abs(yt.getCurrentTime()-target)>2)yt.seekTo(target,true);if(d.playing)yt.playVideo();else yt.pauseVideo()}catch(_){}}
+  }
+}
+async function partySync(toggle,forcePos){if(!partyData||(!isTeacher&&partyData.hostUid!==uid))return;let playing=!!partyData.playing,pos=partyCurrentPos(partyData);const m=$('partyMedia');if(m)pos=m.currentTime;if(window.partyYT&&partyYTReady&&window.partyYT.getCurrentTime){try{pos=window.partyYT.getCurrentTime()}catch(_){}}if(typeof forcePos==='number')pos=Math.max(0,forcePos);if(toggle)playing=!playing;const patch={playing,position:Math.max(0,Math.round(pos*10)/10),updatedAt:Date.now()};try{if(demoMode){let x=partyDemoRead(partyRoomId);x.room={...x.room,...patch};partyDemoWrite(partyRoomId,x)}else await partyRoomRef().update({...patch,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});partyData={...partyData,...patch};partyApply(partyData)}catch(e){partyLost()}}
 async function partySeek(delta){if(!partyData)return;await partySync(false,Math.max(0,partyCurrentPos(partyData)+delta))}
-function partyPaint(msgs,reacts,people){const cutoff=Date.now()-120000;const canMod=isTeacher||(partyData&&partyData.hostUid===uid);const mutedArr=(partyData&&Array.isArray(partyData.mutedMemberIds))?partyData.mutedMemberIds:[];const kickedArr=(partyData&&Array.isArray(partyData.kickedMemberIds))?partyData.kickedMemberIds:[];people=people.filter(x=>toMs(x.at)>=cutoff&&!kickedArr.includes(x.uid));const c=$('partyCount'),p=$('partyPeople');if(c)c.textContent='حضور: '+people.length;if(p)p.innerHTML=people.map(x=>{const isMu=mutedArr.includes(x.uid);const modBtns=(canMod&&x.uid&&x.uid!==uid)?` <button class="btn-xs btn-ghost" style="padding:1px 5px" title="${isMu?'فك الكتم':'كتم'}" onclick="partyToggleMute(${jsArg(x.uid)},${jsArg(x.name||'')})">${isMu?'🔊':'🔇'}</button><button class="btn-xs btn-ghost" style="padding:1px 5px;color:#fda4af" title="طرد من الغرفة" onclick="partyToggleKick(${jsArg(x.uid)},${jsArg(x.name||'')})">🚫</button>`:'';return `<span class="pill ${isMu?'pill-amber':'pill-muted'}">👤 ${esc(x.name)}${isMu?' 🔇':''}${modBtns}</span>`}).join('');const rawQ=$('partySearch')?.value||'';const filtered=msgs.filter(m=>matchAr(`${m.name||''} ${m.text||''}`,rawQ));const meta=$('partySearchMeta');if(meta)meta.textContent=normalizeAr(rawQ)?`النتائج: ${filtered.length} من ${msgs.length}`:'';const b=$('partyMsgs');if(b)b.innerHTML=filtered.length?filtered.slice(0,100).reverse().map(m=>{const isMu=mutedArr.includes(m.uid);const msgMod=(canMod&&m.uid&&m.uid!==uid)?`<span style="float:left"><button class="btn-xs btn-ghost" style="padding:1px 5px" title="${isMu?'فك الكتم':'كتم'}" onclick="partyToggleMute(${jsArg(m.uid)},${jsArg(m.name||'')})">${isMu?'🔊':'🔇'}</button><button class="btn-xs btn-ghost" style="padding:1px 5px;color:#fda4af" title="طرد من الغرفة" onclick="partyToggleKick(${jsArg(m.uid)},${jsArg(m.name||'')})">🚫</button></span>`:'';return `<div class="msg ${m.uid===uid?'mine':''}">${msgMod}<b>${highlightAr(m.name,rawQ)}</b><br>${highlightAr(m.text,rawQ)}<div class="muted small">${fmtTime(m.at)}</div></div>`}).join(''):`<p class="muted small center">${normalizeAr(rawQ)?'لا توجد رسائل مطابقة للبحث.':'ابدأ الحوار في حضرة السماع…'}</p>`;const r=$('partyReactions');if(r)r.innerHTML=reacts.slice(0,20).map(x=>`<span class="pill pill-gold">${esc(x.emoji)} ${esc(x.name)}</span>`).join('')}
+function partyPaint(msgs,reacts,people){
+  const cutoff=Date.now()-120000;
+  const canMod=isTeacher||(partyData&&partyData.hostUid===uid);
+  const mutedArr=(partyData&&Array.isArray(partyData.mutedMemberIds))?partyData.mutedMemberIds:[];
+  const kickedArr=(partyData&&Array.isArray(partyData.kickedMemberIds))?partyData.kickedMemberIds:[];
+  people=(people||[]).filter(x=>toMs(x.at)>=cutoff&&!kickedArr.includes(x.uid));
+  const c=$('partyCount'),p=$('partyPeople');
+  if(c)c.textContent='حضور: '+people.length;
+  const hidePeople=!!(partyData&&partyData.audience==='private'&&!canMod);
+  if(p)p.innerHTML=hidePeople
+    ? '<span class="pill pill-muted">🔐 أسماء الحضور مخفية في الغرف الخاصة — تظهر للمضيف والمعلم فقط</span>'
+    : (people.map(x=>{
+        const isMu=mutedArr.includes(x.uid);
+        const modBtns=(canMod&&x.uid&&x.uid!==uid)?` <button class="btn-xs btn-ghost" style="padding:1px 5px" title="${isMu?'فك الكتم':'كتم'}" onclick="partyToggleMute(${jsArg(x.uid)},${jsArg(x.name||'')})">${isMu?'🔊':'🔇'}</button><button class="btn-xs btn-ghost" style="padding:1px 5px;color:#fda4af" title="طرد من الغرفة" onclick="partyToggleKick(${jsArg(x.uid)},${jsArg(x.name||'')})">🚫</button>`:'';
+        return `<span class="pill ${isMu?'pill-amber':'pill-muted'}">👤 ${esc(x.name)}${isMu?' 🔇':''}${modBtns}</span>`;
+      }).join('')||'<span class="muted small">لا يوجد حضور حالياً.</span>');
+  // Reactions: one recorded reaction per user per emoji; counts aggregate; own active state highlighted.
+  const rMap=new Map();
+  (reacts||[]).forEach(x=>{if(!x||!x.emoji||!x.uid)return;const key=x.uid+'|'+x.emoji;const prev=rMap.get(key);if(!prev||toMs(x.at)>=toMs(prev.at))rMap.set(key,x)});
+  const counts={},namesByEmoji={},mineByEmoji={};
+  rMap.forEach(x=>{counts[x.emoji]=(counts[x.emoji]||0)+1;(namesByEmoji[x.emoji]=namesByEmoji[x.emoji]||[]).push(x.name||'عضو');if(x.uid===uid)mineByEmoji[x.emoji]=true});
+  const bar=$('partyReactBar');
+  if(bar)bar.innerHTML=['⭐','❤️','✨','🌀'].map(e=>`<button type="button" class="btn-sec btn-sm party-react-btn ${mineByEmoji[e]?'on':''}" aria-pressed="${!!mineByEmoji[e]}" title="${esc((namesByEmoji[e]||[]).join('، '))}" onclick="partyReact(${jsArg(e)})">${e} <span>${counts[e]||0}</span></button>`).join('');
+  const legacy=$('partyReactions');if(legacy)legacy.innerHTML='';
+  // Messages: fixed strip, newest at the bottom; older messages lift upward.
+  // Scrolling inside the strip is free up/down to review earlier messages;
+  // new messages keep the view pinned to the bottom unless the reader scrolled up.
+  const rawQ=$('partySearch')?.value||'';
+  const filtered=(msgs||[]).filter(m=>matchAr(`${m.name||''} ${m.text||''}`,rawQ));
+  const meta=$('partySearchMeta');if(meta)meta.textContent=normalizeAr(rawQ)?`النتائج: ${filtered.length} من ${(msgs||[]).length}`:'';
+  const inner=$('partyMsgsInner');
+  if(inner)inner.innerHTML=filtered.length?filtered.slice(-100).map(m=>{
+    const isMu=mutedArr.includes(m.uid);
+    const msgMod=(canMod&&m.uid&&m.uid!==uid)?`<span style="float:left"><button class="btn-xs btn-ghost" style="padding:1px 5px" title="${isMu?'فك الكتم':'كتم'}" onclick="partyToggleMute(${jsArg(m.uid)},${jsArg(m.name||'')})">${isMu?'🔊':'🔇'}</button><button class="btn-xs btn-ghost" style="padding:1px 5px;color:#fda4af" title="طرد من الغرفة" onclick="partyToggleKick(${jsArg(m.uid)},${jsArg(m.name||'')})">🚫</button></span>`:'';
+    return `<div class="msg ${m.uid===uid?'mine':''}">${msgMod}<b>${highlightAr(m.name,rawQ)}</b><br>${highlightAr(m.text,rawQ)}<div class="muted small">${fmtTime(m.at)}</div></div>`;
+  }).join(''):`<p class="muted small center">${normalizeAr(rawQ)?'لا توجد رسائل مطابقة للبحث.':'ابدأ الحوار في حضرة السماع…'}</p>`;
+  const box=$('partyMsgs');
+  if(box){
+    box.onscroll=()=>{window.partyStickBottom=(box.scrollHeight-box.scrollTop-box.clientHeight)<48};
+    if(window.partyStickBottom!==false)box.scrollTop=box.scrollHeight;
+  }
+}
 function partyDraw(){if(demoMode){const x=partyDemoRead(partyRoomId);partyPaint(x.messages||[],x.reactions||[],x.attendees||[])}else if(window.partyLists){partyPaint(window.partyLists.messages||[],window.partyLists.reactions||[],window.partyLists.attendees||[])}}
-async function partySend(){if(partyIsMuted(partyData))return toast('🔇 أنت مكتوم في هذه الغرفة');const el=$('partyText'),text=(el?.value||'').trim();if(!text)return;el.value='';const m={uid,name:partyName(),text:text.slice(0,500),at:Date.now()};try{if(demoMode){let x=partyDemoRead(partyRoomId);x.messages.push(m);partyDemoWrite(partyRoomId,x);partyDraw()}else await partyRoomRef().collection('messages').add({...m,at:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){if(e&&e.code==='permission-denied')return toast('🔇 لا يمكنك الإرسال حالياً');partyLost()}}
-async function partyReact(emoji){if(partyIsMuted(partyData))return toast('🔇 أنت مكتوم في هذه الغرفة');const x={uid,name:partyName(),emoji,at:Date.now()};try{if(demoMode){let d=partyDemoRead(partyRoomId);d.reactions.push(x);partyDemoWrite(partyRoomId,d);partyDraw()}else await partyRoomRef().collection('reactions').add({...x,at:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){if(e&&e.code==='permission-denied')return toast('🔇 لا يمكنك التفاعل حالياً');partyLost()}}
+async function partySend(){if(partyIsMuted(partyData))return toast('🔇 أنت مكتوم في هذه الغرفة');const el=$('partyText'),text=(el?.value||'').trim();if(!text)return;el.value='';window.partyStickBottom=true;const m={uid,name:partyName(),text:text.slice(0,500),at:Date.now()};try{if(demoMode){let x=partyDemoRead(partyRoomId);x.messages.push(m);partyDemoWrite(partyRoomId,x);partyDraw()}else await partyRoomRef().collection('messages').add({...m,at:firebase.firestore.FieldValue.serverTimestamp()})}catch(e){if(e&&e.code==='permission-denied')return toast('🔇 لا يمكنك الإرسال حالياً');partyLost()}}
+async function partyReact(emoji){
+  if(partyIsMuted(partyData))return toast('🔇 أنت مكتوم في هذه الغرفة');
+  try{
+    if(demoMode){
+      let d=partyDemoRead(partyRoomId);d.reactions=d.reactions||[];
+      const mine=d.reactions.some(x=>x.uid===uid&&x.emoji===emoji);
+      d.reactions=mine?d.reactions.filter(x=>!(x.uid===uid&&x.emoji===emoji)):([...d.reactions,{uid,name:partyName(),emoji,at:Date.now()}]);
+      partyDemoWrite(partyRoomId,d);partyDraw();return;
+    }
+    const ref=partyRoomRef().collection('reactions');
+    const mineDocs=((window.partyLists&&window.partyLists.reactions)||[]).filter(x=>x.id&&x.uid===uid&&x.emoji===emoji);
+    if(mineDocs.length){await Promise.all(mineDocs.map(x=>ref.doc(x.id).delete()));return}
+    const docId='u_'+String(uid).replace(/[^A-Za-z0-9_-]/g,'-').slice(0,60)+'_'+[...emoji].map(ch=>ch.codePointAt(0).toString(16)).join('_');
+    await ref.doc(docId).set({uid,name:partyName(),emoji,at:firebase.firestore.FieldValue.serverTimestamp()});
+  }catch(e){if(e&&e.code==='permission-denied')return toast('🔇 لا يمكنك التفاعل حالياً');partyLost()}
+}
 async function partySaveModerationLists(mutedArr,kickedArr){if(!partyData||(!isTeacher&&partyData.hostUid!==uid))return;const patch={mutedMemberIds:[...new Set(mutedArr)].slice(0,500),kickedMemberIds:[...new Set(kickedArr)].slice(0,500),updatedAt:Date.now()};if(demoMode){let x=partyDemoRead(partyRoomId);x.room={...x.room,...patch};partyDemoWrite(partyRoomId,x)}else await partyRoomRef().update({...patch,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});partyData={...partyData,...patch};partyDraw()}
 async function partyToggleMute(targetUid,targetName){if(!partyData||(!isTeacher&&partyData.hostUid!==uid)||!targetUid||targetUid===uid)return;const cur=Array.isArray(partyData.mutedMemberIds)?[...partyData.mutedMemberIds]:[];const has=cur.includes(targetUid);const next=has?cur.filter(x=>x!==targetUid):[...cur,targetUid];await partySaveModerationLists(next,partyData.kickedMemberIds||[]);toast(has?`🔊 تم فك كتم «${targetName||targetUid}» في الغرفة`:`🔇 تم كتم «${targetName||targetUid}» في الغرفة`)}
 async function partyToggleKick(targetUid,targetName){if(!partyData||(!isTeacher&&partyData.hostUid!==uid)||!targetUid||targetUid===uid)return;const cur=Array.isArray(partyData.kickedMemberIds)?[...partyData.kickedMemberIds]:[];const has=cur.includes(targetUid);const next=has?cur.filter(x=>x!==targetUid):[...cur,targetUid];await partySaveModerationLists(partyData.mutedMemberIds||[],next);toast(has?`↩️ تم السماح لـ «${targetName||targetUid}» بالعودة للغرفة`:`🚫 تم طرد «${targetName||targetUid}» من الغرفة`)}
 async function openPartyModerationModal(){if(!partyData||(!isTeacher&&partyData.hostUid!==uid))return;const roster=demoMode?Object.entries((demoDB&&demoDB.users)||{}).filter(([id,u])=>id!==uid&&!isTeacherUser(u)).map(([id,u])=>({id,name:u.name||u.email||id})):(await Store.getCol('profiles')).map(d=>({id:d.id,name:d.data().name||d.id})).filter(x=>x.id!==uid);const mutedSet=new Set(Array.isArray(partyData.mutedMemberIds)?partyData.mutedMemberIds:[]);const kickedSet=new Set(Array.isArray(partyData.kickedMemberIds)?partyData.kickedMemberIds:[]);let q='';const modal=sheet('<div id="pModBox"></div>');const draw=()=>{const list=roster.filter(x=>matchAr(x.name+' '+x.id,q));modal.querySelector('#pModBox').innerHTML=`<h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 2.8V12c0 4.4-2.9 7.6-7 9-4.1-1.4-7-4.6-7-9V5.8L12 3z"/><path d="M9 11.8l2.2 2.2 4-4.2"/></svg> إدارة الكتم والطرد في الغرفة</h3><div class="muted small" style="margin-bottom:8px">${esc(partyData.title)}</div><input id="pModQ" placeholder="🔍 ابحث عن عضو..." value="${esc(q)}" style="margin-bottom:8px"><div style="max-height:38vh;overflow:auto;display:flex;flex-direction:column;gap:6px">${list.length?list.map(x=>{const m=mutedSet.has(x.id),k=kickedSet.has(x.id);return `<div class="card-soft" style="padding:8px 10px;margin:0;${k?'border-color:rgba(244,63,94,0.5)':''}"><div class="row-between"><div><b class="small">${esc(x.name)}</b></div><div class="row" style="gap:4px"><button type="button" class="btn-xs ${m?'btn-gold':'btn-sec'}" data-pm="${esc(x.id)}">${m?'🔊 فك كتم':'🔇 كتم'}</button><button type="button" class="btn-xs ${k?'btn-green':'btn-rose'}" data-pk="${esc(x.id)}">${k?'↩️ إعادة':'🚫 طرد'}</button></div></div></div>`}).join(''):'<div class="muted small center">لا يوجد عضو مطابق.</div>'}</div><button id="pModSave" style="margin-top:10px">💾 حفظ إعدادات الغرفة</button>`;const inp=modal.querySelector('#pModQ');inp.oninput=e=>{const pos=e.target.selectionStart;q=e.target.value;draw();const n=modal.querySelector('#pModQ');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}};modal.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{const id=b.dataset.pm;mutedSet.has(id)?mutedSet.delete(id):mutedSet.add(id);draw()});modal.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const id=b.dataset.pk;kickedSet.has(id)?kickedSet.delete(id):kickedSet.add(id);draw()});modal.querySelector('#pModSave').onclick=async()=>{await partySaveModerationLists([...mutedSet],[...kickedSet]);modal.remove();toast('تم حفظ الكتم والطرد للغرفة ✅')}};draw()}
-function partyJitsi(){
-  const room='b3d-'+partyRoomId.replace(/[^A-Za-z0-9]/g,'').slice(0,35);
+async function partyJitsi(){
+  let room='b3d-'+partyRoomId.replace(/[^A-Za-z0-9]/g,'').slice(0,35);
+  try{const dig=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(room+'|'+((partyData&&partyData.url)||'')));room='b3d-'+[...new Uint8Array(dig)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('')}catch(_){}
   const name=encodeURIComponent(partyName().replace(/[<>"'&]/g,'').slice(0,60));
   const modal=sheet(`<h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7"/></svg> غرفة الصوت في Jitsi</h3><p class="small">لخصوصية إضافية داخل المكالمة: اضغط أيقونة الدرع (Security) أسفل شاشة الصوت لإضافة كلمة مرور للغرفة.</p><p class="muted small">Jitsi خدمة خارجية؛ خصوصية غرفة التطبيق لا تحمي المكالمة تلقائياً.</p><button id="partyOpenJitsi">🎙️ فتح غرفة الصوت</button>`);
   modal.querySelector('#partyOpenJitsi').onclick=()=>{window.open('https://meet.jit.si/'+room+'#userInfo.displayName=%22'+name+'%22','_blank','noopener,noreferrer');modal.remove()};
